@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Badge } from "@/components/ui/Badge";
 import { Card, CardLink } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDue, formatRupees } from "@/lib/format";
@@ -29,9 +30,7 @@ export function PendingPaymentsCard({
       className={className}
       aside={
         money && money.pendingPaise > 0 ? (
-          <span className="text-warning">
-            {formatRupees(money.pendingPaise)} total
-          </span>
+          <Badge tone="warning">{formatRupees(money.pendingPaise)} total</Badge>
         ) : undefined
       }
       footer={

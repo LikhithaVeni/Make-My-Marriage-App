@@ -341,8 +341,26 @@ export async function weddingDayContacts(
     );
 }
 
-/** How many vendors the wedding has, for the dashboard. */
-export async function vendorCount(ctx: WeddingContext): Promise<number> {
+/** Booking statuses the dashboard counts as booked or still being asked. */
+const BOOKED = new Set<BookingStatus>(["BOOKED", "ADVANCE_PAID", "FULLY_PAID"]);
+const ENQUIRING = new Set<BookingStatus>(["ENQUIRED", "QUOTED"]);
+
+/**
+ * How many vendors the wedding has, and how many are booked or still at
+ * enquiry or quote, for the dashboard's Vendors tile. Cancelled ones count
+ * only in the total.
+ */
+export async function vendorTotals(
+  ctx: WeddingContext,
+): Promise<{ total: number; booked: number; enquiring: number }> {
   const { Vendor } = await models();
-  return Vendor.countDocuments({ weddingId: ctx.weddingId });
+  const vendors = await Vendor.find(
+    { weddingId: ctx.weddingId },
+    { bookingStatus: 1 },
+  );
+  return {
+    total: vendors.length,
+    booked: vendors.filter((v) => BOOKED.has(v.bookingStatus)).length,
+    enquiring: vendors.filter((v) => ENQUIRING.has(v.bookingStatus)).length,
+  };
 }

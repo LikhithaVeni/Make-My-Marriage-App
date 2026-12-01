@@ -1,5 +1,5 @@
 import { cardSurface } from "@/components/ui/Card";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { ProgressBar, progressPercent } from "@/components/ui/ProgressBar";
 import { formatDate } from "@/lib/format";
 import type { Dashboard } from "@/modules/dashboard";
 
@@ -18,8 +18,10 @@ interface CountdownCardProps {
 }
 
 /**
- * The dashboard's top card: the PRD's Countdown and Task progress cards side by
- * side, as in the Stitch design. The cover image waits for wedding settings.
+ * The dashboard's top card, laid out as the Stitch dashboard (decision 79):
+ * the PRD's Countdown on the left, Task progress on the right, and the task
+ * counts by status as a row of chips. The cover image waits for photo
+ * storage.
  */
 export function CountdownCard({ countdown, tasks }: CountdownCardProps) {
   const total = tasks.todo + tasks.inProgress + tasks.completed;
@@ -33,28 +35,36 @@ export function CountdownCard({ countdown, tasks }: CountdownCardProps) {
   return (
     <section aria-labelledby="card-countdown" className={`p-6 ${cardSurface}`}>
       <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-        <div>
+        <div className="min-w-0">
           <h2
             id="card-countdown"
             className="text-caption font-medium tracking-wider text-text-muted uppercase"
           >
-            {countdown.title}
+            Wedding countdown
           </h2>
           <p className="mt-2 font-display text-title text-text">
             {countdownLabel(countdown.daysLeft)}
           </p>
-          <p className="mt-1 text-small text-text-muted">
+          <p className="mt-1 text-small wrap-anywhere text-text-muted">
+            {/* The top bar's subtitle names the wedding from 640px up. */}
+            <span className="sm:hidden">{countdown.title} · </span>
             {formatDate(countdown.date, "long")} · {countdown.city}
           </p>
         </div>
 
-        <div className="md:w-80">
+        <div className="md:w-96 md:pt-2">
           {total === 0 ? (
             <p className="text-small text-text-muted">No tasks yet</p>
           ) : (
             <>
-              <p className="text-small text-text">
-                {tasks.completed} of {total} tasks done
+              <p className="flex items-baseline justify-between gap-4 text-small">
+                <span className="text-text">
+                  {tasks.completed.toLocaleString("en-IN")} of{" "}
+                  {total.toLocaleString("en-IN")} tasks completed
+                </span>
+                <span className="font-medium text-accent">
+                  {progressPercent(tasks.completed, total)}%
+                </span>
               </p>
               <div className="mt-2">
                 <ProgressBar
@@ -68,18 +78,22 @@ export function CountdownCard({ countdown, tasks }: CountdownCardProps) {
         </div>
       </div>
 
-      <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-border pt-6 sm:grid-cols-4">
+      <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-6">
         {counts.map(({ label, value, danger }) => (
-          <div key={label}>
+          <div key={label} className="flex items-center gap-2">
             <dt
-              className={`text-small ${danger ? "text-danger" : "text-text-muted"}`}
+              className={`text-small font-medium ${danger ? "text-danger" : "text-text"}`}
             >
               {label}
             </dt>
             <dd
-              className={`mt-1 font-display text-heading ${danger ? "text-danger" : "text-text"}`}
+              className={`inline-flex min-w-7 justify-center rounded-full border px-2 text-caption font-medium ${
+                danger
+                  ? "border-danger/30 text-danger"
+                  : "border-border text-text-muted"
+              }`}
             >
-              {value}
+              {value.toLocaleString("en-IN")}
             </dd>
           </div>
         ))}

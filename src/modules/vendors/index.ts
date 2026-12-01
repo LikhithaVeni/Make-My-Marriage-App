@@ -5,7 +5,7 @@ export {
   getVendor,
   listVendors,
   updateVendor,
-  vendorCount,
+  vendorTotals,
   vendorNamesOf,
   weddingDayContacts,
   type PaidByVendor,

@@ -16,10 +16,12 @@ import { createActivityIndexes } from "@/modules/activity";
 import { createAuthIndexes } from "@/modules/auth";
 import { createEventIndexes } from "@/modules/events";
 import { createExpenseIndexes } from "@/modules/expenses";
+import { createNotificationIndexes } from "@/modules/notifications";
 import { createTaskIndexes } from "@/modules/tasks";
 import { createVendorIndexes } from "@/modules/vendors";
 import { createWeddingIndexes } from "@/modules/wedding";
 import { connectDb } from "@/platform/db";
+import { createJobIndexes } from "@/platform/jobs";
 import { createRateLimitIndexes } from "@/platform/rate-limit";
 
 function targetUri(): { uri: string; database: string; host: string } {
@@ -54,6 +56,8 @@ async function main() {
     await createExpenseIndexes(mongoose);
     await createVendorIndexes(mongoose);
     await createActivityIndexes(mongoose);
+    await createNotificationIndexes(mongoose);
+    await createJobIndexes(mongoose);
     await createRateLimitIndexes(mongoose);
 
     const db = mongoose.connection.db!;
