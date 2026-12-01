@@ -1,3 +1,7 @@
-// Permission rules mapping notifications actions to roles, matching the Authorization
-// summary in docs/API Design v1.md.
-export {};
+// Permission rules for notifications (API Design: "All organisers").
+import type { Policy } from "@/platform/rbac";
+
+export const notificationsPolicy = {
+  "notifications.list": ["ADMIN", "MANAGER", "PHOTOGRAPHER"],
+  "notifications.read": ["ADMIN", "MANAGER", "PHOTOGRAPHER"],
+} as const satisfies Policy;

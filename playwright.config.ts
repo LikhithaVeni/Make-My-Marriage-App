@@ -45,6 +45,8 @@ export default defineConfig({
       ...(isCI ? {} : { NEXT_DIST_DIR: ".next-e2e" }),
       RESEND_API_KEY: "",
       GMAIL_APP_PASSWORD: "",
+      // A test-only secret, so tests can call the job runner (decision 78).
+      JOB_SECRET: "e2e-only-job-secret-not-used-anywhere-else",
     },
     timeout: 120_000,
   },

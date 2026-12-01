@@ -20,6 +20,7 @@ import {
   type MembershipLookup,
 } from "@/modules/auth";
 import { changesOf, quoted, recordActivity } from "@/modules/activity";
+import { notifyMemberJoined } from "@/modules/notifications";
 import { connectDb } from "@/platform/db";
 import { sendEmail } from "@/platform/email";
 import { AppError } from "@/platform/errors";
@@ -439,6 +440,19 @@ function isObjectId(id: string): boolean {
   return /^[0-9a-f]{24}$/i.test(id);
 }
 
+/**
+ * A wedding's Admins, for notices only Admins get (a member joined, an
+ * email that kept failing).
+ */
+export async function adminIdsOf(weddingId: string): Promise<string[]> {
+  const { Membership } = await models();
+  const admins = await Membership.find(
+    { weddingId, role: "ADMIN" },
+    { userId: 1 },
+  );
+  return admins.map((admin) => admin.userId.toString());
+}
+
 /** An Admin or Manager, as the task assignee picker shows them. */
 export interface Organiser {
   id: string;
@@ -771,6 +785,11 @@ export async function acceptInvite(
       did: `joined as ${ROLE_NAMES[invite.role]}`,
     },
   );
+  await notifyMemberJoined({
+    weddingId,
+    adminIds: await adminIdsOf(weddingId),
+    member: { userId: user.id, name: invite.name, role: invite.role },
+  });
   return { weddingId, role: invite.role };
 }
 

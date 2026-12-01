@@ -9,7 +9,8 @@ import type { ClientSession, QueryFilter } from "mongoose";
 import { todayInKolkata } from "@/lib/format";
 import { changesOf, quoted, recordActivity } from "@/modules/activity";
 import { eventNamesOf, type EventLinks } from "@/modules/events";
-import { organisersOf } from "@/modules/wedding";
+import { notifyTaskAssigned } from "@/modules/notifications";
+import { getWedding, organisersOf } from "@/modules/wedding";
 import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
 import type { WeddingContext } from "@/platform/rbac";
@@ -271,6 +272,7 @@ export async function createTask(
     updatedBy: ctx.userId,
   });
   const assignee = input.assigneeId && found.organisers.get(input.assigneeId);
+  if (input.assigneeId) await tellAssignee(ctx, task, found);
   await recordActivity(ctx, {
     action: "CREATE",
     entity: { type: "TASK", id: task._id.toString(), label: task.title },
@@ -340,6 +342,9 @@ export async function updateTask(
     const assigneeChange = changes.find(
       (change) => change.field === "assigneeId",
     );
+    if (assigneeChange && updated.assigneeId) {
+      await tellAssignee(ctx, updated, found);
+    }
     const assignee =
       updated.assigneeId && found.organisers.get(updated.assigneeId.toString());
     const did = statusChange
@@ -401,6 +406,40 @@ export async function deleteTask(
     entity: { type: "TASK", id: task._id.toString(), label: task.title },
     did: `deleted the task ${quoted(task.title)}`,
   });
+}
+
+/**
+ * PRD "Notifications": the assignee gets an in-app notice and one email
+ * (never for assigning yourself). Never throws.
+ */
+async function tellAssignee(
+  ctx: WeddingContext,
+  task: TaskDoc,
+  found: Lookups,
+): Promise<void> {
+  if (!task.assigneeId) return;
+  try {
+    const wedding = await getWedding(ctx);
+    await notifyTaskAssigned({
+      weddingId: ctx.weddingId,
+      weddingTitle: wedding.title,
+      task: {
+        id: task._id.toString(),
+        title: task.title,
+        dueDate: task.dueDate ?? null,
+        eventName:
+          (task.eventId && found.events.get(task.eventId.toString())?.name) ||
+          null,
+      },
+      assigneeId: task.assigneeId.toString(),
+      assignedBy: {
+        userId: ctx.userId,
+        name: found.organisers.get(ctx.userId)?.name ?? "Someone",
+      },
+    });
+  } catch (err) {
+    console.error("Couldn't tell the assignee:", err);
+  }
 }
 
 const STATUS_NAMES: Record<Status, string> = {
