@@ -9,7 +9,8 @@ import type { ClientSession, QueryFilter } from "mongoose";
 import { todayInKolkata } from "@/lib/format";
 import { changesOf, quoted, recordActivity } from "@/modules/activity";
 import { eventNamesOf, type EventLinks } from "@/modules/events";
-import { organisersOf } from "@/modules/wedding";
+import { notifyTaskAssigned } from "@/modules/notifications";
+import { getWedding, organisersOf } from "@/modules/wedding";
 import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
 import type { WeddingContext } from "@/platform/rbac";
@@ -271,6 +272,7 @@ export async function createTask(
     updatedBy: ctx.userId,
   });
   const assignee = input.assigneeId && found.organisers.get(input.assigneeId);
+  if (input.assigneeId) await tellAssignee(ctx, task, found);
   await recordActivity(ctx, {
     action: "CREATE",
     entity: { type: "TASK", id: task._id.toString(), label: task.title },
@@ -340,6 +342,9 @@ export async function updateTask(
     const assigneeChange = changes.find(
       (change) => change.field === "assigneeId",
     );
+    if (assigneeChange && updated.assigneeId) {
+      await tellAssignee(ctx, updated, found);
+    }
     const assignee =
       updated.assigneeId && found.organisers.get(updated.assigneeId.toString());
     const did = statusChange
@@ -403,6 +408,40 @@ export async function deleteTask(
   });
 }
 
+/**
+ * PRD "Notifications": the assignee gets an in-app notice and one email
+ * (never for assigning yourself). Never throws.
+ */
+async function tellAssignee(
+  ctx: WeddingContext,
+  task: TaskDoc,
+  found: Lookups,
+): Promise<void> {
+  if (!task.assigneeId) return;
+  try {
+    const wedding = await getWedding(ctx);
+    await notifyTaskAssigned({
+      weddingId: ctx.weddingId,
+      weddingTitle: wedding.title,
+      task: {
+        id: task._id.toString(),
+        title: task.title,
+        dueDate: task.dueDate ?? null,
+        eventName:
+          (task.eventId && found.events.get(task.eventId.toString())?.name) ||
+          null,
+      },
+      assigneeId: task.assigneeId.toString(),
+      assignedBy: {
+        userId: ctx.userId,
+        name: found.organisers.get(ctx.userId)?.name ?? "Someone",
+      },
+    });
+  } catch (err) {
+    console.error("Couldn't tell the assignee:", err);
+  }
+}
+
 const STATUS_NAMES: Record<Status, string> = {
   TODO: "To Do",
   IN_PROGRESS: "In Progress",
@@ -437,6 +476,18 @@ export interface TaskOverview {
     priority: Priority;
     eventName: string | null;
   }[];
+  /**
+   * The viewer's open tasks by tab: all, overdue, and due in the next 7 days
+   * (today included; overdue ones are counted only as overdue).
+   */
+  mineCounts: { open: number; overdue: number; dueThisWeek: number };
+}
+
+/** The calendar date `days` after `date`, both "YYYY-MM-DD". */
+function addDays(date: string, days: number): string {
+  const at = new Date(`${date}T00:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + days);
+  return at.toISOString().slice(0, 10);
 }
 
 /** The default list order's key (due date, priority, id) for any task shape. */
@@ -484,13 +535,24 @@ export async function taskOverview(
     if (isOverdue(task, today)) counts.overdue++;
   }
 
-  const mine = tasks
+  const open = tasks
     .filter(
       (task) =>
         task.assigneeId?.toString() === ctx.userId &&
         task.status !== "COMPLETED",
     )
-    .map((task) => ({ task, overdue: isOverdue(task, today) }))
+    .map((task) => ({ task, overdue: isOverdue(task, today) }));
+  const weekEnd = addDays(today, 7);
+  const mineCounts = {
+    open: open.length,
+    overdue: open.filter(({ overdue }) => overdue).length,
+    dueThisWeek: open.filter(
+      ({ task, overdue }) =>
+        !overdue && Boolean(task.dueDate) && task.dueDate! < weekEnd,
+    ).length,
+  };
+
+  const mine = open
     .sort(
       (a, b) =>
         Number(b.overdue) - Number(a.overdue) ||
@@ -507,7 +569,7 @@ export async function taskOverview(
         (task.eventId && eventName.get(task.eventId.toString())) || null,
     }));
 
-  return { counts, mine };
+  return { counts, mine, mineCounts };
 }
 
 /**

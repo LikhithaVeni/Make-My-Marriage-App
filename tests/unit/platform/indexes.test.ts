@@ -4,10 +4,12 @@ import { createActivityIndexes } from "@/modules/activity";
 import { createAuthIndexes } from "@/modules/auth";
 import { createEventIndexes } from "@/modules/events";
 import { createExpenseIndexes } from "@/modules/expenses";
+import { createNotificationIndexes } from "@/modules/notifications";
 import { createTaskIndexes } from "@/modules/tasks";
 import { createVendorIndexes } from "@/modules/vendors";
 import { createWeddingIndexes } from "@/modules/wedding";
 import { connectDb } from "@/platform/db";
+import { createJobIndexes } from "@/platform/jobs";
 import { createRateLimitIndexes } from "@/platform/rate-limit";
 
 import { startTestDb, TEST_DB_URI } from "../helpers/test-db";
@@ -62,6 +64,8 @@ describe.skipIf(!TEST_DB_URI)("index setup", () => {
       await createExpenseIndexes(mongoose);
       await createVendorIndexes(mongoose);
       await createActivityIndexes(mongoose);
+      await createNotificationIndexes(mongoose);
+      await createJobIndexes(mongoose);
       await createRateLimitIndexes(mongoose);
     }
 
@@ -79,6 +83,13 @@ describe.skipIf(!TEST_DB_URI)("index setup", () => {
       ["tokenHash:1 unique", "weddingId:1,status:1"].sort(),
     );
     expect(await indexesOf("weddings")).toEqual(["slug:1 unique"]);
+    expect(await indexesOf("notifications")).toEqual([
+      "recipientId:1,readAt:1,_id:-1",
+    ]);
+    expect(await indexesOf("jobs")).toEqual(
+      ["finishedAt:1", "idempotencyKey:1 unique", "status:1,runAfter:1"].sort(),
+    );
+    expect(await indexesOf("counters")).toEqual(["expiresAt:1 ttl"]);
     expect(await indexesOf("activityLog")).toEqual(
       [
         "weddingId:1,_id:-1",

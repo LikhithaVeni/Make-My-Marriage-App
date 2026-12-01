@@ -33,12 +33,53 @@ branch), **Next**, **Later**.
 | Expenses (`/expenses`)                         | Done        | `feature/expenses`, PR #19        | 2026-11-18 |
 | Vendors (`/vendors`)                           | Done        | `feature/vendors`, PR #20         | 2026-11-18 |
 | Clearer "Get started" checklist                | Done        | `fix/getting-started`, PR #22     | 2026-11-18 |
-| Activity log (`/activity`)                     | In progress | `feature/activity-log`            | 2026-11-18 |
+| Activity log (`/activity`)                     | Done        | `feature/activity-log`, PR #23    | 2026-12-01 |
+| Notifications and jobs runner                  | In progress | `feature/notifications`           | 2026-12-01 |
+| Dashboard matches the new Stitch design        | In progress | `feature/dashboard-stitch`        | 2026-12-02 |
 | Landing page: features, how it works, footer   | Later       | —                                 | —          |
 
 ## Log
 
-### 2026-11-18: Activity log (In progress)
+### 2026-12-01: Dashboard matches the new Stitch design (In progress)
+
+- **Shell:** icons in the menu, a user card with your role, a top-bar
+  subtitle (wedding and date), a **+ New** menu (event, task, expense,
+  vendor, as your role allows) and an account avatar.
+- **Cards:** countdown with "X of Y tasks completed" and status chips;
+  totals tiles with icons, "Next: Haldi", vendors "booked · enquiring" and
+  the pending badge; My tasks tabs (All / Overdue / This week); **Live now**
+  on an event that is under way; recent activity full width.
+- **RSVP summary, Invitations, Gallery and Wedding website** now hold their
+  place and say which phase brings them (no made-up numbers).
+- Left out until their features exist: the livestream banner, search and
+  the storage meter.
+- Tested: unit and database tests for the tab counts, live events and the
+  vendor split; the dashboard browser tests; looked at 1440 px and 360 px.
+- Decision 79.
+
+### 2026-12-01: Notifications and jobs runner (In progress)
+
+- **The bell** in the top bar works: an unread count, the latest notices,
+  tap to open, Mark all as read; it checks every 60 seconds.
+- **Notices:** a task assigned to you (with who, the event and the due
+  date), a family member joined (to Admins), an email that kept failing
+  (to Admins). Never for assigning yourself.
+- **Task-assigned emails** go through the new job queue and are sent
+  straight away; failed ones retry (1, 5, 30 minutes, up to 5 times) with a
+  daily limit of 450 emails.
+- **Job runner** `POST /api/jobs/run` with `JOB_SECRET`; a scheduler should
+  call it every 5 minutes (setup steps in decision 78).
+- Tested: queue (duplicates, backoff, failing for good, waiting for
+  tomorrow, crashed runs, the daily limit), notices and emails with real
+  accounts, privacy between people, a browser test of the bell and the
+  runner; checked at 360 px and on desktop. Testing found two queue bugs,
+  fixed. 223 unit and database tests pass.
+- **Waiting for:** the owner's check, merge and release; then
+  `pnpm db:indexes --database mmm_prod` (notifications, jobs, counters),
+  `JOB_SECRET` in Vercel, and the cron job.
+- Decision 78.
+
+### 2026-11-18: Activity log (Done, PR #23)
 
 - **Activity** in the sidebar: every change to events, tasks, expenses,
   vendors, members and the wedding, as a sentence with who did it ("Priya
@@ -54,6 +95,8 @@ branch), **Next**, **Later**.
   width). QA found a plain-data bug and several long-name overflows on
   phones; fixed, and a new browser test opens eleven pages at 360 px with
   the longest names.
+- Released with the clearer checklist in PR #24. Run `pnpm db:indexes
+--database mmm_prod` for the `activityLog` indexes if not done yet.
 - Decision 77.
 
 ### 2026-11-18: Clearer "Get started" checklist (Done, PR #22)
@@ -485,37 +528,45 @@ branch), **Next**, **Later**.
 
 ## Up next
 
-1. **Activity log:** the owner's check, merge, release, then run
-   `pnpm db:indexes --database mmm_prod` for the `activityLog` indexes.
-2. **Notifications and jobs runner:** the bell, task-assigned notices and
-   emails through the job queue (Phase 1's last feature).
-3. **Production housekeeping:** a production-only Atlas user, and an
+1. **Notifications and jobs runner:** the owner's check, merge, release;
+   run `pnpm db:indexes --database mmm_prod`; add `JOB_SECRET` in Vercel
+   and set up the 5-minute cron job (decision 78). Phase 1 is then done.
+2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
+3. **Dashboard to the new Stitch design:** the owner's check, then commit
+   and PR (decision 79).
+4. **Phase 2:** guests and CSV import, invitations, website, RSVP.
 
 ## Roadmap
 
 From System Design, "Build order". Each item gets a summary row once work on
 it starts.
 
-| Phase                         | Features                                                                                                                                 |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Preview and Production environments                                                                  |
-| Phase 1 (Dec 2026 – Apr 2027) | Auth → wedding and members → events → tasks → notifications and jobs runner → expenses → vendors → activity log → dashboard on real data |
-| Phase 2 (May – Sep 2027)      | Guests and CSV import → invitations → public and personal website → RSVP → headcount exports                                             |
-| Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                  |
-| Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                  |
+| Phase                         | Features                                                                                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                       |
+| Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
+| Phase 2 (May – Sep 2027)      | Guests and CSV import → invitations → public and personal website → RSVP → headcount exports                                                             |
+| Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                  |
+| Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                  |
 
 The dashboard UI and the landing page were built ahead of this order, at the
 owner's request, so the family could see the look early.
 The dashboard switched to real data after Tasks (decision 73); from there
-the order is expenses → vendors → activity log → notifications and jobs
-runner, each switching on its dashboard card.
+the order was expenses → vendors → activity log, each switching on its
+dashboard card. Phase 1 is complete except notifications and the jobs
+runner, which comes next (ahead of its December start).
 
 ## Temporary until a later feature
 
-| What                        | Goes away with                    |
-| --------------------------- | --------------------------------- |
-| Dashboard shows sample data | Events, tasks, expenses and so on |
+| What                                                                            | Goes away with                                         |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Dashboard Guests tile says "Comes with the guest list"                          | Guests (Phase 2)                                       |
+| Sidebar items marked "Soon": Guests, Invitations, Gallery, Website & livestream | Their Phase 2 and 3 features                           |
+| Verification, reset and invite emails skip the job queue                        | A later change (decision 78)                           |
+| Receipts, vendor documents and the wedding's cover image can't be uploaded      | File storage (R2, Phase 3)                             |
+| Wedding-day contacts list only vendors                                          | Phone numbers on accounts (not in Database Design yet) |
+| The event QR code, WhatsApp share and livestream banner                         | Gallery, Invitations and Website                       |
 
 ## Housekeeping
 
@@ -531,6 +582,17 @@ runner, each switching on its dashboard card.
   rewritten; delete it and the dev server rebuilds it.
 - **CI test database:** add `MONGODB_TEST_URI` as a GitHub secret so CI runs
   the database and logged-in end-to-end tests.
+- **Production database user:** the live site still uses the development
+  Atlas user (on its own `mmm_prod` database); create a production-only user
+  and update `MONGODB_URI` in Vercel (decision 67).
+- **Uptime monitor:** a free monitor (e.g. UptimeRobot) on
+  `https://make-my-marriage-app.vercel.app/api/health`, alerting after two
+  failures in a row (decision 23).
+- **Small improvement:** a fake or used password-reset link shows the form
+  and fails only on saving; it could say the link isn't valid straight away
+  (found in the deployment QA).
+- **End-to-end tests** retry once, locally as in CI; Playwright marks any test
+  that needed it as flaky (decision 75).
 
 - **Rotate the Stitch API key.** It was shared in a chat. The key lives only
   in the user-level Claude settings and must never be committed.
@@ -543,5 +605,6 @@ runner, each switching on its dashboard card.
   `feature/members`, `feature/email`, `feature/wedding-settings`,
   `feature/deploy`, `docs/deployment-done`, `fix/db-indexes`, `fix/app-url`,
   `feature/events`, `feature/tasks`, `fix/next-security`,
-  `feature/dashboard-real`, `feature/expenses` and `feature/vendors` are fully merged into `dev` and can be deleted on
+  `feature/dashboard-real`, `feature/expenses`, `feature/vendors`,
+  `fix/getting-started` and `feature/activity-log` are fully merged into `dev` and can be deleted on
   GitHub.

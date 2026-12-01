@@ -28,6 +28,16 @@ test("every card shows, and unbuilt ones say what they come with", async ({
   }
   await expect(page.getByText(/days to go/)).toBeVisible();
   await expect(page.getByText("Comes with the guest list")).toBeVisible();
+  // Stitch's Phase 2 and 3 cards hold their place and say so (decision 79).
+  for (const heading of [
+    "RSVP summary",
+    "Invitations",
+    "Gallery",
+    "Wedding website",
+  ]) {
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+  }
+  await expect(page.getByText("Comes with RSVPs in Phase 2")).toBeVisible();
   // The signed-in wedding heads the menu.
   await expect(page.getByText("E2E weds Test").first()).toBeVisible();
 });
@@ -88,8 +98,13 @@ test("a new wedding's dashboard fills in as events and tasks are added", async (
   await expect(page.getByText("2 of 4 done")).toBeVisible();
   const myTasks = page.getByRole("region", { name: "My tasks" });
   await expect(myTasks.getByText("Book the DJ")).toBeVisible();
-  await expect(myTasks.getByText("Overdue · 10 Jan")).toBeVisible();
-  await expect(myTasks.getByText("1 overdue")).toBeVisible();
+  await expect(myTasks.getByText("Due 10 Jan")).toBeVisible();
+  // Stitch's tabs (decision 79): the overdue one shows just that task.
+  await myTasks.getByRole("button", { name: "Overdue (1)" }).click();
+  await expect(myTasks.getByText("Book the DJ")).toBeVisible();
+  await myTasks.getByRole("button", { name: "This week (0)" }).click();
+  await expect(myTasks.getByText("Nothing due this week")).toBeVisible();
+  await myTasks.getByRole("button", { name: "All (1)" }).click();
   const upcoming = page.getByRole("region", { name: "Upcoming events" });
   await expect(upcoming.getByText("Sangeet")).toBeVisible();
   await expect(
@@ -109,7 +124,15 @@ test("a new wedding's dashboard fills in as events and tasks are added", async (
   const data = (await api.json()).data;
   expect(data).toMatchObject({
     tasks: { todo: 1, inProgress: 0, completed: 0, overdue: 1 },
-    totals: { members: 1, events: 1, vendors: 0, households: null },
+    myTaskCounts: { open: 1, overdue: 1, dueThisWeek: 0 },
+    totals: {
+      members: 1,
+      events: 1,
+      vendors: 0,
+      vendorsBooked: 0,
+      vendorsEnquiring: 0,
+      households: null,
+    },
     money: { spentPaise: 0, pendingPaise: 0, pendingPayments: [] },
     weddingDayContacts: [],
     recentActivity: expect.any(Array),

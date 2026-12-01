@@ -84,12 +84,15 @@ async function sendThroughResend(
   }
 }
 
+/** What happened to an email that didn't throw. */
+export type EmailOutcome = "SENT" | "NOT_CONFIGURED";
+
 /**
- * Sends one email. It never throws: an email that can't be sent must not
- * undo what caused it (a sign-up, an invite, a reset), so a failure is
- * logged, and the user can ask again (Resend, Resend email).
+ * Sends one email and reports what happened, throwing when the provider
+ * fails, so the job queue can retry it (decision 78). In development the
+ * email is also printed in the terminal.
  */
-export async function sendEmail(
+export async function deliverEmail(
   email: Email,
   {
     env = getServerEnv(),
@@ -97,43 +100,56 @@ export async function sendEmail(
     fetchImpl = fetch,
     gmailSend,
   }: SendOptions = {},
-): Promise<void> {
+): Promise<EmailOutcome> {
   if (nodeEnv !== "production") {
     console.info(
-      `\n[email] To: ${email.to}\nSubject: ${email.subject}\n\n${email.text}\n`,
+      `
+[email] To: ${email.to}
+Subject: ${email.subject}
+
+${email.text}
+`,
     );
   }
-
-  try {
-    if (isConfigured("gmail", env)) {
-      const message: GmailMessage = {
-        from: {
-          name: env.EMAIL_FROM_NAME || DEFAULT_FROM_NAME,
-          address: env.GMAIL_USER!,
-        },
-        to: email.to,
-        subject: email.subject,
-        text: email.text,
-      };
-      const send =
-        gmailSend ??
-        ((m: GmailMessage) =>
-          gmailTransporter(env.GMAIL_USER!, env.GMAIL_APP_PASSWORD!).sendMail(
-            m,
-          ));
-      await send(message);
-      return;
-    }
-    if (isConfigured("email", env)) {
-      await sendThroughResend(email, env, fetchImpl);
-      return;
-    }
-  } catch (err) {
-    console.error(`[email] Couldn't send "${email.subject}".`, err);
-    return;
+  if (isConfigured("gmail", env)) {
+    const message: GmailMessage = {
+      from: {
+        name: env.EMAIL_FROM_NAME || DEFAULT_FROM_NAME,
+        address: env.GMAIL_USER!,
+      },
+      to: email.to,
+      subject: email.subject,
+      text: email.text,
+    };
+    const send =
+      gmailSend ??
+      ((m: GmailMessage) =>
+        gmailTransporter(env.GMAIL_USER!, env.GMAIL_APP_PASSWORD!).sendMail(m));
+    await send(message);
+    return "SENT";
   }
-
+  if (isConfigured("email", env)) {
+    await sendThroughResend(email, env, fetchImpl);
+    return "SENT";
+  }
   if (nodeEnv === "production") {
     console.warn(`[email] Not sent ("${email.subject}"): email isn't set up.`);
+  }
+  return "NOT_CONFIGURED";
+}
+
+/**
+ * Sends one email. It never throws: an email that can't be sent must not
+ * undo what caused it (a sign-up, an invite, a reset), so a failure is
+ * logged, and the user can ask again (Resend, Resend email).
+ */
+export async function sendEmail(
+  email: Email,
+  options: SendOptions = {},
+): Promise<void> {
+  try {
+    await deliverEmail(email, options);
+  } catch (err) {
+    console.error(`[email] Couldn't send "${email.subject}".`, err);
   }
 }

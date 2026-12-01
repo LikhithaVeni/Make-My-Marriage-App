@@ -24,6 +24,7 @@ import {
   updateVendor,
   updateVendorSchema,
   vendorsPolicy,
+  vendorTotals,
   weddingDayContacts,
 } from "@/modules/vendors";
 import { AppError } from "@/platform/errors";
@@ -186,6 +187,19 @@ describe.skipIf(!TEST_DB_URI)("vendors service", () => {
     expect(await names({ q: "bloom" })).toEqual(["Bloom Decor"]);
     expect(await names({ q: "43210" })).toEqual(["Bloom Decor"]);
     expect(await names({ q: ".*" })).toEqual([]);
+
+    // The dashboard's Vendors tile (decision 79): cancelled ones count only
+    // in the total; enquired and quoted are still being asked.
+    await vendor(ctx, {
+      name: "Gone Band",
+      serviceType: "Music",
+      bookingStatus: "CANCELLED",
+    });
+    expect(await vendorTotals(ctx)).toEqual({
+      total: 4,
+      booked: 1,
+      enquiring: 2,
+    });
   });
 
   it("shows paid against agreed from its Paid expenses (PRD key flow F4)", async () => {
