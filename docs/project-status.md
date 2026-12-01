@@ -501,25 +501,31 @@ branch), **Next**, **Later**.
 From System Design, "Build order". Each item gets a summary row once work on
 it starts.
 
-| Phase                         | Features                                                                                                                                 |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Preview and Production environments                                                                  |
-| Phase 1 (Dec 2026 – Apr 2027) | Auth → wedding and members → events → tasks → notifications and jobs runner → expenses → vendors → activity log → dashboard on real data |
-| Phase 2 (May – Sep 2027)      | Guests and CSV import → invitations → public and personal website → RSVP → headcount exports                                             |
-| Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                  |
-| Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                  |
+| Phase                         | Features                                                                                                                                                 |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                       |
+| Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
+| Phase 2 (May – Sep 2027)      | Guests and CSV import → invitations → public and personal website → RSVP → headcount exports                                                             |
+| Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                  |
+| Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                  |
 
 The dashboard UI and the landing page were built ahead of this order, at the
 owner's request, so the family could see the look early.
 The dashboard switched to real data after Tasks (decision 73); from there
-the order is expenses → vendors → activity log → notifications and jobs
-runner, each switching on its dashboard card.
+the order was expenses → vendors → activity log, each switching on its
+dashboard card. Phase 1 is complete except notifications and the jobs
+runner, which comes next (ahead of its December start).
 
 ## Temporary until a later feature
 
-| What                        | Goes away with                    |
-| --------------------------- | --------------------------------- |
-| Dashboard shows sample data | Events, tasks, expenses and so on |
+| What                                                                            | Goes away with                                         |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Dashboard Guests tile says "Comes with the guest list"                          | Guests (Phase 2)                                       |
+| Sidebar items marked "Soon": Guests, Invitations, Gallery, Website & livestream | Their Phase 2 and 3 features                           |
+| No notice or email when a task is assigned; the bell does nothing               | Notifications and jobs runner (next)                   |
+| Receipts, vendor documents and the wedding's cover image can't be uploaded      | File storage (R2, Phase 3)                             |
+| Wedding-day contacts list only vendors                                          | Phone numbers on accounts (not in Database Design yet) |
+| The event QR code, WhatsApp share and livestream banner                         | Gallery, Invitations and Website                       |
 
 ## Housekeeping
 
@@ -535,6 +541,17 @@ runner, each switching on its dashboard card.
   rewritten; delete it and the dev server rebuilds it.
 - **CI test database:** add `MONGODB_TEST_URI` as a GitHub secret so CI runs
   the database and logged-in end-to-end tests.
+- **Production database user:** the live site still uses the development
+  Atlas user (on its own `mmm_prod` database); create a production-only user
+  and update `MONGODB_URI` in Vercel (decision 67).
+- **Uptime monitor:** a free monitor (e.g. UptimeRobot) on
+  `https://make-my-marriage-app.vercel.app/api/health`, alerting after two
+  failures in a row (decision 23).
+- **Small improvement:** a fake or used password-reset link shows the form
+  and fails only on saving; it could say the link isn't valid straight away
+  (found in the deployment QA).
+- **End-to-end tests** retry once, locally as in CI; Playwright marks any test
+  that needed it as flaky (decision 75).
 
 - **Rotate the Stitch API key.** It was shared in a chat. The key lives only
   in the user-level Claude settings and must never be committed.
