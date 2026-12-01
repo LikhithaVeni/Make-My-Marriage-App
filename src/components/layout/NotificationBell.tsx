@@ -131,7 +131,7 @@ export function NotificationBell() {
     unread === 0 ? "Notifications" : `Notifications, ${unread} unread`;
 
   return (
-    <div ref={wrapper} className="relative -mr-2 ml-auto shrink-0">
+    <div ref={wrapper} className="relative shrink-0">
       <button
         type="button"
         aria-label={label}

@@ -60,6 +60,7 @@ export const sampleDashboard: Dashboard = {
       eventName: null,
     },
   ],
+  myTaskCounts: { open: 12, overdue: 2, dueThisWeek: 1 },
   tasks: { todo: 42, inProgress: 9, completed: 31, overdue: 4 },
   upcomingEvents: [
     {
@@ -69,6 +70,7 @@ export const sampleDashboard: Dashboard = {
       endAt: "2028-01-26T12:00:00+05:30",
       venueName: "The Royal Pavilion",
       dressCode: "Traditional yellow",
+      live: false,
     },
     {
       id: "event_mehendi",
@@ -77,6 +79,7 @@ export const sampleDashboard: Dashboard = {
       endAt: "2028-01-26T20:00:00+05:30",
       venueName: "The Royal Pavilion",
       dressCode: "Green and festive",
+      live: false,
     },
     {
       id: "event_sangeet",
@@ -85,12 +88,15 @@ export const sampleDashboard: Dashboard = {
       endAt: "2028-01-27T23:30:00+05:30",
       venueName: "ITC Kohenur",
       dressCode: "Indo-western",
+      live: false,
     },
   ],
   totals: {
     members: 6,
     events: 5,
     vendors: 14,
+    vendorsBooked: 11,
+    vendorsEnquiring: 3,
     households: 1180,
     people: 3420,
   },
@@ -199,9 +205,18 @@ export const emptySampleDashboard: Dashboard = {
   today: SAMPLE_AS_OF,
   countdown: sampleDashboard.countdown,
   myTasks: [],
+  myTaskCounts: { open: 0, overdue: 0, dueThisWeek: 0 },
   tasks: { todo: 0, inProgress: 0, completed: 0, overdue: 0 },
   upcomingEvents: [],
-  totals: { members: 1, events: 0, vendors: 0, households: 0, people: 0 },
+  totals: {
+    members: 1,
+    events: 0,
+    vendors: 0,
+    vendorsBooked: 0,
+    vendorsEnquiring: 0,
+    households: 0,
+    people: 0,
+  },
   rsvp: { replied: 0, pending: 0, byEvent: [] },
   money: { spentPaise: 0, pendingPaise: 0, nextDue: null, pendingPayments: [] },
   weddingDayContacts: [

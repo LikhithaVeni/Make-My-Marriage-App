@@ -476,6 +476,18 @@ export interface TaskOverview {
     priority: Priority;
     eventName: string | null;
   }[];
+  /**
+   * The viewer's open tasks by tab: all, overdue, and due in the next 7 days
+   * (today included; overdue ones are counted only as overdue).
+   */
+  mineCounts: { open: number; overdue: number; dueThisWeek: number };
+}
+
+/** The calendar date `days` after `date`, both "YYYY-MM-DD". */
+function addDays(date: string, days: number): string {
+  const at = new Date(`${date}T00:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + days);
+  return at.toISOString().slice(0, 10);
 }
 
 /** The default list order's key (due date, priority, id) for any task shape. */
@@ -523,13 +535,24 @@ export async function taskOverview(
     if (isOverdue(task, today)) counts.overdue++;
   }
 
-  const mine = tasks
+  const open = tasks
     .filter(
       (task) =>
         task.assigneeId?.toString() === ctx.userId &&
         task.status !== "COMPLETED",
     )
-    .map((task) => ({ task, overdue: isOverdue(task, today) }))
+    .map((task) => ({ task, overdue: isOverdue(task, today) }));
+  const weekEnd = addDays(today, 7);
+  const mineCounts = {
+    open: open.length,
+    overdue: open.filter(({ overdue }) => overdue).length,
+    dueThisWeek: open.filter(
+      ({ task, overdue }) =>
+        !overdue && Boolean(task.dueDate) && task.dueDate! < weekEnd,
+    ).length,
+  };
+
+  const mine = open
     .sort(
       (a, b) =>
         Number(b.overdue) - Number(a.overdue) ||
@@ -546,7 +569,7 @@ export async function taskOverview(
         (task.eventId && eventName.get(task.eventId.toString())) || null,
     }));
 
-  return { counts, mine };
+  return { counts, mine, mineCounts };
 }
 
 /**

@@ -8,7 +8,11 @@ interface RecentActivityCardProps {
   className?: string;
 }
 
-/** The latest changes from the activity log, newest first (PRD, "Recent activity"). */
+/**
+ * The latest changes from the activity log, newest first (PRD, "Recent
+ * activity"), full width with the log link in the header as in the Stitch
+ * dashboard (decision 79).
+ */
 export function RecentActivityCard({
   activity,
   className,
@@ -16,8 +20,9 @@ export function RecentActivityCard({
   return (
     <Card
       title="Recent activity"
+      description="Every change by the family, newest first"
       className={className}
-      footer={
+      aside={
         <CardLink
           label="View full activity log"
           href="/activity"

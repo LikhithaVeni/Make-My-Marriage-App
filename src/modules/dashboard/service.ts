@@ -10,7 +10,7 @@ import { recentActivity } from "@/modules/activity";
 import { eventOverview } from "@/modules/events";
 import { expenseSummary } from "@/modules/expenses";
 import { taskOverview } from "@/modules/tasks";
-import { vendorCount, weddingDayContacts } from "@/modules/vendors";
+import { vendorTotals, weddingDayContacts } from "@/modules/vendors";
 import { getWedding, organisersOf } from "@/modules/wedding";
 import type { WeddingContext } from "@/platform/rbac";
 
@@ -37,7 +37,7 @@ export async function getDashboard(
     eventOverview(ctx, now),
     taskOverview(ctx, now, MY_TASKS_LIMIT),
     expenseSummary(ctx),
-    vendorCount(ctx),
+    vendorTotals(ctx),
     weddingDayContacts(ctx),
     recentActivity(ctx, 10),
   ]);
@@ -53,12 +53,18 @@ export async function getDashboard(
       coverUrl: null,
     },
     myTasks: tasks.mine,
+    myTaskCounts: tasks.mineCounts,
     tasks: tasks.counts,
-    upcomingEvents: events.upcoming,
+    upcomingEvents: events.upcoming.map((event) => ({
+      ...event,
+      live: new Date(event.startAt) <= now,
+    })),
     totals: {
       members: organisers.length,
       events: events.count,
-      vendors,
+      vendors: vendors.total,
+      vendorsBooked: vendors.booked,
+      vendorsEnquiring: vendors.enquiring,
       households: null,
       people: null,
     },

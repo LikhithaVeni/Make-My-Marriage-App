@@ -14,7 +14,7 @@ export function Sidebar({ brand }: { brand: WeddingBrand }) {
       <div className="flex flex-1 flex-col pt-4">
         <NavLinks />
       </div>
-      <AccountFooter userName={brand.userName} />
+      <AccountFooter userName={brand.userName} role={brand.role} />
     </aside>
   );
 }

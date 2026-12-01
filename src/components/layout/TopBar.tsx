@@ -1,13 +1,34 @@
 import { MobileNav } from "@/components/layout/MobileNav";
+import { NewMenu, TopBarAvatar } from "@/components/layout/NewMenu";
 import { NotificationBell } from "@/components/layout/NotificationBell";
 
-/** Page header with the page title, the mobile menu button and the notifications bell. */
-export function TopBar({ title }: { title: string }) {
+interface TopBarProps {
+  title: string;
+  /** A short line under the title, e.g. "KaLi's era · 28 Jan 2028". */
+  subtitle?: string;
+}
+
+/**
+ * Page header: the mobile menu button, the page title, then the bell, the
+ * "+ New" menu and the account avatar (Stitch dashboard; decision 79).
+ */
+export function TopBar({ title, subtitle }: TopBarProps) {
   return (
     <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 md:px-8">
       <MobileNav />
-      <h1 className="truncate font-display text-heading">{title}</h1>
-      <NotificationBell />
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate font-display text-heading">{title}</h1>
+        {subtitle && (
+          <p className="hidden truncate text-caption text-text-muted sm:block">
+            {subtitle}
+          </p>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center gap-1 md:gap-2">
+        <NotificationBell />
+        <NewMenu />
+        <TopBarAvatar />
+      </div>
     </header>
   );
 }

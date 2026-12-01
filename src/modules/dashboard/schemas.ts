@@ -43,6 +43,13 @@ export const dashboardSchema = z.object({
       }),
     )
     .max(MY_TASKS_LIMIT),
+  // The viewer's open tasks by My tasks tab (decision 79): all, overdue, and
+  // due in the next 7 days without being overdue. Not capped like myTasks.
+  myTaskCounts: z.object({
+    open: count,
+    overdue: count,
+    dueThisWeek: count,
+  }),
   // Overdue tasks are also counted in todo or inProgress.
   tasks: z.object({
     todo: count,
@@ -59,6 +66,8 @@ export const dashboardSchema = z.object({
         endAt: dateTime,
         venueName: z.string().min(1),
         dressCode: z.string().nullable(),
+        // Under way right now: started and not yet ended (decision 79).
+        live: z.boolean(),
       }),
     )
     .max(3),
@@ -68,6 +77,10 @@ export const dashboardSchema = z.object({
     events: count,
     // Vendors, then Guests (Phase 2).
     vendors: count.nullable(),
+    // Booked (booked, advance paid, fully paid) and still enquiring
+    // (enquired, quoted); cancelled vendors count only in `vendors`.
+    vendorsBooked: count.nullable(),
+    vendorsEnquiring: count.nullable(),
     households: count.nullable(),
     people: count.nullable(),
   }),

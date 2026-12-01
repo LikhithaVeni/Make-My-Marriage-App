@@ -96,7 +96,11 @@ export function MobileNav() {
           <div className="flex flex-1 flex-col overflow-y-auto pt-4">
             <NavLinks onNavigate={close} />
           </div>
-          <AccountFooter userName={brand.userName} onNavigate={close} />
+          <AccountFooter
+            userName={brand.userName}
+            role={brand.role}
+            onNavigate={close}
+          />
         </div>
       </dialog>
     </>

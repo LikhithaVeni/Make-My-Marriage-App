@@ -35,9 +35,27 @@ branch), **Next**, **Later**.
 | Clearer "Get started" checklist                | Done        | `fix/getting-started`, PR #22     | 2026-11-18 |
 | Activity log (`/activity`)                     | Done        | `feature/activity-log`, PR #23    | 2026-12-01 |
 | Notifications and jobs runner                  | In progress | `feature/notifications`           | 2026-12-01 |
+| Dashboard matches the new Stitch design        | In progress | `feature/dashboard-stitch`        | 2026-12-02 |
 | Landing page: features, how it works, footer   | Later       | —                                 | —          |
 
 ## Log
+
+### 2026-12-01: Dashboard matches the new Stitch design (In progress)
+
+- **Shell:** icons in the menu, a user card with your role, a top-bar
+  subtitle (wedding and date), a **+ New** menu (event, task, expense,
+  vendor, as your role allows) and an account avatar.
+- **Cards:** countdown with "X of Y tasks completed" and status chips;
+  totals tiles with icons, "Next: Haldi", vendors "booked · enquiring" and
+  the pending badge; My tasks tabs (All / Overdue / This week); **Live now**
+  on an event that is under way; recent activity full width.
+- **RSVP summary, Invitations, Gallery and Wedding website** now hold their
+  place and say which phase brings them (no made-up numbers).
+- Left out until their features exist: the livestream banner, search and
+  the storage meter.
+- Tested: unit and database tests for the tab counts, live events and the
+  vendor split; the dashboard browser tests; looked at 1440 px and 360 px.
+- Decision 79.
 
 ### 2026-12-01: Notifications and jobs runner (In progress)
 
@@ -515,7 +533,9 @@ branch), **Next**, **Later**.
    and set up the 5-minute cron job (decision 78). Phase 1 is then done.
 2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-3. **Phase 2:** guests and CSV import, invitations, website, RSVP.
+3. **Dashboard to the new Stitch design:** the owner's check, then commit
+   and PR (decision 79).
+4. **Phase 2:** guests and CSV import, invitations, website, RSVP.
 
 ## Roadmap
 

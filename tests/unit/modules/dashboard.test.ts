@@ -301,7 +301,25 @@ describe.skipIf(!TEST_DB_URI)("getDashboard (real data)", () => {
       venueName: "Haldi hall",
       dressCode: "Yellow",
     });
-    expect(dashboard.totals).toMatchObject({ members: 2, events: 5 });
+    // The Puja is under way at NOW, so it shows "Live now" (decision 79).
+    expect(dashboard.upcomingEvents.map((e) => e.live)).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    // My tasks tabs: 2 overdue; "Book caterer" is due after this week.
+    expect(dashboard.myTaskCounts).toEqual({
+      open: 4,
+      overdue: 2,
+      dueThisWeek: 0,
+    });
+    expect(dashboard.totals).toMatchObject({
+      members: 2,
+      events: 5,
+      vendors: 0,
+      vendorsBooked: 0,
+      vendorsEnquiring: 0,
+    });
 
     // The Manager sees the same wedding, with their own tasks.
     const theirs = await getDashboard(manager, NOW);

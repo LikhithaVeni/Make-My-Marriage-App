@@ -2,6 +2,8 @@ import Link from "next/link";
 
 interface CardProps {
   title: string;
+  /** A short muted line under the title. */
+  description?: string;
   /** Right side of the header: a count, a badge or a short note. */
   aside?: React.ReactNode;
   /** Bottom row, separated by a rule; usually a CardLink. */
@@ -18,7 +20,14 @@ function headingId(title: string): string {
 }
 
 /** A titled white panel on the ivory page (docs/design-system.md, "Cards"). */
-export function Card({ title, aside, footer, className, children }: CardProps) {
+export function Card({
+  title,
+  description,
+  aside,
+  footer,
+  className,
+  children,
+}: CardProps) {
   const id = headingId(title);
 
   return (
@@ -28,12 +37,17 @@ export function Card({ title, aside, footer, className, children }: CardProps) {
     >
       {/* The note wraps under the title when a phone is too narrow for both. */}
       <header className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-        <h2
-          id={id}
-          className="min-w-0 font-display text-heading wrap-anywhere text-text"
-        >
-          {title}
-        </h2>
+        <div className="min-w-0">
+          <h2
+            id={id}
+            className="font-display text-heading wrap-anywhere text-text"
+          >
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-1 text-small text-text-muted">{description}</p>
+          )}
+        </div>
         {aside && (
           <div className="max-w-full shrink-0 pt-1 text-small text-text-muted">
             {aside}
