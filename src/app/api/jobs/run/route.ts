@@ -62,3 +62,19 @@ export async function POST(request: Request) {
     return errorResponse(err, { requestId, headers });
   }
 }
+
+/**
+ * Every other method answers 404 too, rather than Next.js's automatic 405,
+ * which would show that the address exists (API Design).
+ */
+function hidden(): Response {
+  return errorResponse(new AppError("NOT_FOUND", 404, "Not found."), {
+    requestId: createRequestId(),
+    headers,
+  });
+}
+
+export const GET = hidden;
+export const PUT = hidden;
+export const PATCH = hidden;
+export const DELETE = hidden;

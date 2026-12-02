@@ -9,35 +9,35 @@ branch), **Next**, **Later**.
 
 ## Summary
 
-| Feature                                        | Status      | Branch / PR                       | Updated    |
-| ---------------------------------------------- | ----------- | --------------------------------- | ---------- |
-| Foundation scaffold                            | Done        | `dev` (first commits)             | 2026-11-03 |
-| Dashboard (sample data)                        | Done        | `feature/dashboard`, PR #1        | 2026-11-04 |
-| Landing page (homepage), sign-up and log-in UI | Done        | `feature/landing`, PR #2          | 2026-11-05 |
-| Permission checks and rate limits (platform)   | Done        | `feature/auth-api`, PR #3         | 2026-11-11 |
-| Accounts: database, sign-up and log-in API     | Done        | `feature/auth-api`, PR #3         | 2026-11-11 |
-| Dashboard only after login (`proxy.ts`)        | Done        | `feature/auth-api`, PR #3         | 2026-11-11 |
-| Create wedding (`/wedding/new`)                | Done        | `feature/auth-api`, PR #3         | 2026-11-11 |
-| Email verification and forgot password         | Done        | `feature/auth-api`, PR #3         | 2026-11-11 |
-| Landing page knows who's signed in             | Done        | `feature/landing-session`, PR #4  | 2026-11-11 |
-| Members and invites                            | Done        | `feature/members`, PR #5          | 2026-11-13 |
-| Email (Gmail, or Resend)                       | Done        | `feature/email`, PR #6            | 2026-11-15 |
-| Wedding settings (`/settings/wedding`)         | Done        | `feature/wedding-settings`, PR #7 | 2026-11-16 |
-| Deployment (Vercel, Production from `main`)    | Done        | `feature/deploy`, PR #8           | 2026-11-16 |
-| Database indexes in production (`db:indexes`)  | Done        | `fix/db-indexes`, PR #9           | 2026-11-16 |
-| Emailed links never use localhost on Vercel    | Done        | `fix/app-url`, PR #10             | 2026-11-17 |
-| Events (`/events`)                             | Done        | `feature/events`, PR #12          | 2026-11-17 |
-| Tasks (`/tasks`)                               | Done        | `feature/tasks`, PR #14           | 2026-11-17 |
-| Next.js security upgrade (16.4.3 → 16.4.5)     | Done        | `fix/next-security`, PR #16       | 2026-11-17 |
-| Dashboard on real data                         | Done        | `feature/dashboard-real`, PR #18  | 2026-11-18 |
-| Expenses (`/expenses`)                         | Done        | `feature/expenses`, PR #19        | 2026-11-18 |
-| Vendors (`/vendors`)                           | Done        | `feature/vendors`, PR #20         | 2026-11-18 |
-| Clearer "Get started" checklist                | Done        | `fix/getting-started`, PR #22     | 2026-11-18 |
-| Activity log (`/activity`)                     | Done        | `feature/activity-log`, PR #23    | 2026-12-01 |
-| Notifications and jobs runner                  | In progress | `feature/notifications`           | 2026-12-01 |
-| Dashboard matches the new Stitch design        | In progress | `feature/dashboard-stitch`        | 2026-12-02 |
-| Guests (`/guests`)                             | In progress | `feature/guests`                  | 2026-12-02 |
-| Landing page: features, how it works, footer   | Later       | —                                 | —          |
+| Feature                                        | Status      | Branch / PR                        | Updated    |
+| ---------------------------------------------- | ----------- | ---------------------------------- | ---------- |
+| Foundation scaffold                            | Done        | `dev` (first commits)              | 2026-11-03 |
+| Dashboard (sample data)                        | Done        | `feature/dashboard`, PR #1         | 2026-11-04 |
+| Landing page (homepage), sign-up and log-in UI | Done        | `feature/landing`, PR #2           | 2026-11-05 |
+| Permission checks and rate limits (platform)   | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Accounts: database, sign-up and log-in API     | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Dashboard only after login (`proxy.ts`)        | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Create wedding (`/wedding/new`)                | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Email verification and forgot password         | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Landing page knows who's signed in             | Done        | `feature/landing-session`, PR #4   | 2026-11-11 |
+| Members and invites                            | Done        | `feature/members`, PR #5           | 2026-11-13 |
+| Email (Gmail, or Resend)                       | Done        | `feature/email`, PR #6             | 2026-11-15 |
+| Wedding settings (`/settings/wedding`)         | Done        | `feature/wedding-settings`, PR #7  | 2026-11-16 |
+| Deployment (Vercel, Production from `main`)    | Done        | `feature/deploy`, PR #8            | 2026-11-16 |
+| Database indexes in production (`db:indexes`)  | Done        | `fix/db-indexes`, PR #9            | 2026-11-16 |
+| Emailed links never use localhost on Vercel    | Done        | `fix/app-url`, PR #10              | 2026-11-17 |
+| Events (`/events`)                             | Done        | `feature/events`, PR #12           | 2026-11-17 |
+| Tasks (`/tasks`)                               | Done        | `feature/tasks`, PR #14            | 2026-11-17 |
+| Next.js security upgrade (16.4.3 → 16.4.5)     | Done        | `fix/next-security`, PR #16        | 2026-11-17 |
+| Dashboard on real data                         | Done        | `feature/dashboard-real`, PR #18   | 2026-11-18 |
+| Expenses (`/expenses`)                         | Done        | `feature/expenses`, PR #19         | 2026-11-18 |
+| Vendors (`/vendors`)                           | Done        | `feature/vendors`, PR #20          | 2026-11-18 |
+| Clearer "Get started" checklist                | Done        | `fix/getting-started`, PR #22      | 2026-11-18 |
+| Activity log (`/activity`)                     | Done        | `feature/activity-log`, PR #23     | 2026-12-01 |
+| Notifications and jobs runner                  | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
+| Dashboard matches the new Stitch design        | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
+| Guests (`/guests`)                             | In progress | `feature/guests`                   | 2026-12-02 |
+| Landing page: features, how it works, footer   | Later       | —                                  | —          |
 
 ## Log
 
@@ -53,7 +53,7 @@ branch), **Next**, **Later**.
   Excel/CSV import and export.
 - Decision 80.
 
-### 2026-12-01: Dashboard matches the new Stitch design (In progress)
+### 2026-12-02: Dashboard matches the new Stitch design (Done, PR #25)
 
 - **Shell:** icons in the menu, a user card with your role, a top-bar
   subtitle (wedding and date), a **+ New** menu (event, task, expense,
@@ -70,7 +70,7 @@ branch), **Next**, **Later**.
   vendor split; the dashboard browser tests; looked at 1440 px and 360 px.
 - Decision 79.
 
-### 2026-12-01: Notifications and jobs runner (In progress)
+### 2026-12-02: Notifications and jobs runner (Done, PR #25)
 
 - **The bell** in the top bar works: an unread count, the latest notices,
   tap to open, Mark all as read; it checks every 60 seconds.
@@ -87,7 +87,13 @@ branch), **Next**, **Later**.
   accounts, privacy between people, a browser test of the bell and the
   runner; checked at 360 px and on desktop. Testing found two queue bugs,
   fixed. 223 unit and database tests pass.
-- **Waiting for:** the owner's check, merge and release; then
+- Merged into `dev` with the dashboard redesign in PR #25 (2026-12-02).
+- **QA after release (2026-12-02):** five more browser tests (API rules,
+  who gets a notice and when, privacy between weddings, paging, the bell on
+  a 360 px phone) all pass; live checks without a login pass. Found and
+  fixed: `GET /api/jobs/run` answered 405, showing the runner exists; every
+  method but a correct `POST` now answers 404.
+- **Waiting for:** the release to `main`; then
   `pnpm db:indexes --database mmm_prod` (notifications, jobs, counters),
   `JOB_SECRET` in Vercel, and the cron job.
 - Decision 78.
@@ -541,14 +547,12 @@ branch), **Next**, **Later**.
 
 ## Up next
 
-1. **Notifications and jobs runner:** the owner's check, merge, release;
-   run `pnpm db:indexes --database mmm_prod`; add `JOB_SECRET` in Vercel
-   and set up the 5-minute cron job (decision 78). Phase 1 is then done.
+1. **Production setup for notifications** (released in PR #26): run
+   `pnpm db:indexes --database mmm_prod`, add `JOB_SECRET` in Vercel and
+   set up the 5-minute cron job (decision 78).
 2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-3. **Dashboard to the new Stitch design:** the owner's check, then commit
-   and PR (decision 79).
-4. **Phase 2:** guests (G1, data and API, in progress; then G2 screens, G3
+3. **Phase 2:** guests (G1, data and API, in progress; then G2 screens, G3
    import and export), invitations, website, RSVP (decision 80).
 
 ## Roadmap
@@ -556,20 +560,20 @@ branch), **Next**, **Later**.
 From System Design, "Build order". Each item gets a summary row once work on
 it starts.
 
-| Phase                         | Features                                                                                                                                                 |
-| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                       |
-| Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
-| Phase 2 (May – Sep 2027)      | Guests and CSV import → invitations → public and personal website → RSVP → headcount exports                                                             |
-| Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                  |
-| Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                  |
+| Phase                         | Features                                                                                                                                                   |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                         |
+| Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner ✔ → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
+| Phase 2 (May – Sep 2027)      | Guests and CSV import → invitations → public and personal website → RSVP → headcount exports                                                               |
+| Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                    |
+| Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                    |
 
 The dashboard UI and the landing page were built ahead of this order, at the
 owner's request, so the family could see the look early.
 The dashboard switched to real data after Tasks (decision 73); from there
 the order was expenses → vendors → activity log, each switching on its
-dashboard card. Phase 1 is complete except notifications and the jobs
-runner, which comes next (ahead of its December start).
+dashboard card. Notifications and the jobs runner came last; Phase 1 was
+released on 2 December 2026 (PR #26), months ahead of plan.
 
 ## Temporary until a later feature
 

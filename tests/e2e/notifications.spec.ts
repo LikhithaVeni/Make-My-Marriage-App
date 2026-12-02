@@ -85,6 +85,9 @@ test("an assignee sees the task in the bell, opens it and marks it read", async 
   // The job runner: hidden without the secret, and runs with it.
   const anon = await playwright.request.newContext({ baseURL });
   expect((await anon.post("/api/jobs/run")).status()).toBe(404);
+  // Other methods don't give the address away either (405 would).
+  expect((await anon.get("/api/jobs/run")).status()).toBe(404);
+  expect((await anon.delete("/api/jobs/run")).status()).toBe(404);
   expect(
     (
       await anon.post("/api/jobs/run", { headers: { "X-Job-Secret": "wrong" } })
