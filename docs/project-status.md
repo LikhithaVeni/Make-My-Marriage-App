@@ -36,9 +36,22 @@ branch), **Next**, **Later**.
 | Activity log (`/activity`)                     | Done        | `feature/activity-log`, PR #23    | 2026-12-01 |
 | Notifications and jobs runner                  | In progress | `feature/notifications`           | 2026-12-01 |
 | Dashboard matches the new Stitch design        | In progress | `feature/dashboard-stitch`        | 2026-12-02 |
+| Guests (`/guests`)                             | In progress | `feature/guests`                  | 2026-12-02 |
 | Landing page: features, how it works, footer   | Later       | —                                 | —          |
 
 ## Log
+
+### 2026-12-02: Guests (In progress)
+
+- **G1, the data and API, is built:** households with phone (checked for
+  duplicates), email, side, how many are invited and which events; search
+  by name or phone; filters by side, event, RSVP, invitation status and
+  "no email"; adding or removing many households from an event; stats by
+  side and per event; a new invitation link (Admins). Deleting an event
+  takes it off households' invitations.
+- **Next:** G2, the screens and the dashboard's Guests tile; then G3,
+  Excel/CSV import and export.
+- Decision 80.
 
 ### 2026-12-01: Dashboard matches the new Stitch design (In progress)
 
@@ -535,7 +548,8 @@ branch), **Next**, **Later**.
    uptime monitor on `/api/health` (decision 67).
 3. **Dashboard to the new Stitch design:** the owner's check, then commit
    and PR (decision 79).
-4. **Phase 2:** guests and CSV import, invitations, website, RSVP.
+4. **Phase 2:** guests (G1, data and API, in progress; then G2 screens, G3
+   import and export), invitations, website, RSVP (decision 80).
 
 ## Roadmap
 

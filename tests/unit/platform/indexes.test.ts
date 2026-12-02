@@ -4,6 +4,7 @@ import { createActivityIndexes } from "@/modules/activity";
 import { createAuthIndexes } from "@/modules/auth";
 import { createEventIndexes } from "@/modules/events";
 import { createExpenseIndexes } from "@/modules/expenses";
+import { createGuestIndexes } from "@/modules/guests";
 import { createNotificationIndexes } from "@/modules/notifications";
 import { createTaskIndexes } from "@/modules/tasks";
 import { createVendorIndexes } from "@/modules/vendors";
@@ -63,6 +64,7 @@ describe.skipIf(!TEST_DB_URI)("index setup", () => {
       await createTaskIndexes(mongoose);
       await createExpenseIndexes(mongoose);
       await createVendorIndexes(mongoose);
+      await createGuestIndexes(mongoose);
       await createActivityIndexes(mongoose);
       await createNotificationIndexes(mongoose);
       await createJobIndexes(mongoose);
@@ -95,6 +97,16 @@ describe.skipIf(!TEST_DB_URI)("index setup", () => {
         "weddingId:1,_id:-1",
         "weddingId:1,entity.type:1,_id:-1",
         "weddingId:1,actor.id:1,_id:-1",
+      ].sort(),
+    );
+    expect(await indexesOf("guests")).toEqual(
+      [
+        "_fts:text,_ftsx:1",
+        "token:1 unique",
+        "weddingId:1,invitedEventIds:1",
+        "weddingId:1,inviteStatus:1",
+        "weddingId:1,phone:1 unique",
+        "weddingId:1,side:1,name:1",
       ].sort(),
     );
     expect(await indexesOf("vendors")).toEqual(
