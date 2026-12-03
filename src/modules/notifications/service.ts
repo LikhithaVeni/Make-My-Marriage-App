@@ -135,14 +135,29 @@ async function notify(
 
 // ----------------------------------------------------------------- emails
 
-/** The `EMAIL_SEND` payload (Database Design "jobs"). */
-interface EmailPayload {
-  template: "TASK_ASSIGNED";
-  to: string;
-  data: Record<string, string | null>;
-}
+/**
+ * The `EMAIL_SEND` payload (Database Design "jobs"): a task notice made
+ * here, or a message another module wrote (invitations; decision 83).
+ */
+export type EmailPayload =
+  | {
+      template: "TASK_ASSIGNED";
+      to: string;
+      data: Record<string, string | null>;
+    }
+  | {
+      template: "MESSAGE";
+      to: string;
+      subject: string;
+      text: string;
+      /** Who it's for, shown to Admins if it fails, e.g. a household's name. */
+      label?: string;
+    };
 
 function render(payload: EmailPayload): Email {
+  if (payload.template === "MESSAGE") {
+    return { to: payload.to, subject: payload.subject, text: payload.text };
+  }
   const data = payload.data;
   // TASK_ASSIGNED, the only template queued so far (decision 78).
   const lines = [

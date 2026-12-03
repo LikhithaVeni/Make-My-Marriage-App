@@ -7,6 +7,7 @@ export {
   notifyMemberJoined,
   notifyTaskAssigned,
   sendEmailJob,
+  type EmailPayload,
   type NotificationPage,
   type NotificationView,
 } from "./service";

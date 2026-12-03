@@ -1,2 +1,22 @@
 // Public entry point of the invitations module: exports its service and types.
-export { openInvitation, type InvitationView } from "./service";
+export {
+  bulkSend,
+  emailQueue,
+  invitationJobHandlers,
+  openInvitation,
+  sendInvitation,
+  sendReminder,
+  whatsappInvitation,
+  type BulkSendResult,
+  type EmailQueue,
+  type InvitationView,
+} from "./service";
+export { invitationEmail, whatsappText, whatsappUrl } from "./messages";
+export { invitationsPolicy } from "./policy";
+export {
+  bulkSendSchema,
+  MESSAGE_KINDS,
+  whatsappSchema,
+  type BulkSendInput,
+  type WhatsappInput,
+} from "./schemas";

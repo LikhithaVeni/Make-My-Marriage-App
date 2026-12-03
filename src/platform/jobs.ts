@@ -392,3 +392,78 @@ export async function failedJobsOf(weddingId: string, limit = 20) {
     .sort({ finishedAt: -1 })
     .limit(limit);
 }
+
+/**
+ * Queues many jobs in one write (an Admin's bulk send expands into one
+ * email per household). Jobs whose idempotency key is already queued are
+ * left out; returns how many were added.
+ */
+export async function enqueueJobs(
+  jobs: NewJob[],
+  now = new Date(),
+): Promise<number> {
+  if (jobs.length === 0) return 0;
+  const { Job } = jobModels(await connectDb());
+  await Job.init();
+  const docs = jobs.map((job) => ({
+    type: job.type,
+    payload: job.payload,
+    ...(job.weddingId && { weddingId: job.weddingId }),
+    ...(job.idempotencyKey && { idempotencyKey: job.idempotencyKey }),
+    status: "QUEUED",
+    runAfter: job.runAfter ?? now,
+    attempts: 0,
+  }));
+  try {
+    return (await Job.insertMany(docs, { ordered: false })).length;
+  } catch (err) {
+    const failed = err as {
+      insertedDocs?: unknown[];
+      writeErrors?: { code?: number; err?: { code?: number } }[];
+    };
+    const errors = failed.writeErrors ?? [];
+    if (
+      !failed.insertedDocs ||
+      errors.some((e) => (e.code ?? e.err?.code) !== DUPLICATE_KEY)
+    ) {
+      throw err;
+    }
+    return failed.insertedDocs.length;
+  }
+}
+
+/**
+ * A wedding's jobs of one type: waiting, done since `since`, and failed
+ * for good with the most recent first (API Design `GET /invitations/queue`).
+ */
+export async function jobSummaryOf(
+  weddingId: string,
+  type: JobType,
+  since: Date,
+  failedLimit = 20,
+): Promise<{
+  queued: number;
+  doneSince: number;
+  failed: JobDoc[];
+  failedCount: number;
+}> {
+  const { Job } = jobModels(await connectDb());
+  const [queued, doneSince, failedCount, failed] = await Promise.all([
+    Job.countDocuments({
+      weddingId,
+      type,
+      status: { $in: ["QUEUED", "RUNNING"] },
+    }),
+    Job.countDocuments({
+      weddingId,
+      type,
+      status: "DONE",
+      finishedAt: { $gte: since },
+    }),
+    Job.countDocuments({ weddingId, type, status: "FAILED" }),
+    Job.find({ weddingId, type, status: "FAILED" })
+      .sort({ finishedAt: -1 })
+      .limit(failedLimit),
+  ]);
+  return { queued, doneSince, failed, failedCount };
+}
