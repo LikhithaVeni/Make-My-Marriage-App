@@ -55,6 +55,10 @@ export default async function GuestsPage(props: PageProps<"/guests">) {
   const filtered = [...search.keys()].some((key) => key !== "cursor");
   const more = new URLSearchParams(search);
   if (page.nextCursor) more.set("cursor", page.nextCursor);
+  const download = new URLSearchParams(search);
+  download.delete("cursor");
+  download.set("format", "xlsx");
+  const isAdmin = ctx.role === "ADMIN";
 
   return (
     <>
@@ -76,7 +80,24 @@ export default async function GuestsPage(props: PageProps<"/guests">) {
               </div>
             ))}
           </dl>
-          <ButtonLink href="/guests/new">Add household</ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href="/guests/new">Add household</ButtonLink>
+            {isAdmin && (
+              <ButtonLink href="/guests/import" variant="secondary">
+                Import
+              </ButtonLink>
+            )}
+            {stats.households > 0 && (
+              // A file download, so a plain link rather than client navigation.
+              <a
+                href={`/api/v1/guests/export?${download.toString()}`}
+                download
+                className={buttonClass("secondary")}
+              >
+                Download Excel
+              </a>
+            )}
+          </div>
         </div>
 
         <details className={`group p-4 ${cardSurface}`} open={filtered}>
@@ -224,9 +245,20 @@ export default async function GuestsPage(props: PageProps<"/guests">) {
             ) : (
               <EmptyState
                 title="No guests yet"
-                description="Add each household with how many are invited and which events. Importing from Excel comes next."
+                description={
+                  isAdmin
+                    ? "Add each household with how many are invited and which events, or import them from an Excel or CSV file."
+                    : "Add each household with how many are invited and which events."
+                }
               >
-                <ButtonLink href="/guests/new">Add household</ButtonLink>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <ButtonLink href="/guests/new">Add household</ButtonLink>
+                  {isAdmin && (
+                    <ButtonLink href="/guests/import" variant="secondary">
+                      Import from Excel
+                    </ButtonLink>
+                  )}
+                </div>
               </EmptyState>
             )
           ) : (

@@ -36,7 +36,7 @@ branch), **Next**, **Later**.
 | Activity log (`/activity`)                     | Done        | `feature/activity-log`, PR #23     | 2026-12-01 |
 | Notifications and jobs runner                  | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
 | Dashboard matches the new Stitch design        | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
-| Guests (`/guests`)                             | In progress | `feature/guests-ui`                | 2026-12-02 |
+| Guests (`/guests`)                             | In progress | `feature/guests-import`            | 2026-12-02 |
 | Landing page: features, how it works, footer   | Later       | —                                  | —          |
 
 ## Log
@@ -49,8 +49,18 @@ branch), **Next**, **Later**.
   "no email"; adding or removing many households from an event; stats by
   side and per event; a new invitation link (Admins). Deleting an event
   takes it off households' invitations.
-- G1 merged in PR #28.
-- **G2, the screens, is built:** the guest list with totals, search and
+- G1 merged in PR #28; G2 merged in PR #29.
+- **G3, import and export, is built (decision 81):** Admins import an
+  Excel or CSV file (up to 2 MB and 3,000 households): a check shows the
+  rows ready to add, phones already on the list (skip or update them) and
+  rows needing a fix with reasons, before anything is saved. **Download
+  Excel** (Admins and Managers) gives the filtered list with each event's
+  answers, in columns that import back. Uses ExcelJS.
+- Tested: unit and database tests of the row checks, CSV and Excel
+  reading, the size guards, saving, skipping, updating and the export; a
+  browser test of the import on a 360 px phone, the download and a
+  Manager's limits.
+- **G2, the screens:** the guest list with totals, search and
   filters, select households and invite them to an event (or take them
   off); add and edit a household (the wedding-day event ticked for a new
   one); the household page with its events, answers and invitation link
@@ -58,8 +68,10 @@ branch), **Next**, **Later**.
   dashboard's Guests tile and "Add guests" step count households.
 - Tested: browser tests of the API and of the screens on a 360 px phone;
   looked at on desktop and phone.
-- **Next:** G3, Excel/CSV import and export.
-- Decision 80.
+- **Next:** release Guests to production, then run
+  `pnpm db:indexes --database mmm_prod` for the guests indexes; then
+  Invitations.
+- Decisions 80 and 81.
 
 ### 2026-12-02: Dashboard matches the new Stitch design (Done, PR #25)
 
@@ -560,8 +572,8 @@ branch), **Next**, **Later**.
    set up the 5-minute cron job (decision 78).
 2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-3. **Phase 2:** guests (G1 merged, G2 screens in review; then G3 import
-   and export with `exceljs`), invitations, website, RSVP (decision 80).
+3. **Phase 2:** guests (G1 and G2 merged, G3 import and export in
+   review; decisions 80–81), then invitations, website, RSVP.
 
 ## Roadmap
 

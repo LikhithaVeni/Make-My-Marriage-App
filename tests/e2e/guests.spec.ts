@@ -313,3 +313,165 @@ test("an Admin adds, finds, bulk-invites, edits and deletes households on a phon
     page.getByText("household · 4 people", { exact: true }),
   ).toBeVisible();
 });
+
+test("an Admin imports households from a CSV on a phone and downloads Excel", async ({
+  page,
+  playwright,
+  baseURL,
+}) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  // The seeded "other" wedding is on 1 March 2028.
+  const weddingId = await seedOtherWedding();
+  const tag = randomBytes(3).toString("hex");
+  const signUp = async (
+    request: APIRequestContext,
+    role: "ADMIN" | "MANAGER",
+    name: string,
+  ) => {
+    const email = `guests.import.${role.toLowerCase()}.${tag}@example.com`;
+    const token = await seedInvite({ email, role, weddingId, name });
+    const res = await request.post(`/api/v1/auth/signup?invite=${token}`, {
+      headers: { ...csrf, ...ownVisitor() },
+      data: { name, email, password: "e2e-guests-password" },
+    });
+    expect(res.status()).toBe(201);
+  };
+  await signUp(page.request, "ADMIN", "Likhitha");
+  for (const [name, date] of [
+    ["Haldi", "2028-02-28"],
+    ["Pelli", "2028-03-01"],
+  ]) {
+    const res = await page.request.post("/api/v1/events", {
+      headers: csrf,
+      data: {
+        name,
+        startAt: `${date}T10:00:00+05:30`,
+        endAt: `${date}T14:00:00+05:30`,
+        venue: { name: "Hall", address: "Road" },
+      },
+    });
+    expect(res.status()).toBe(201);
+  }
+  const kapoor = await page.request.post("/api/v1/guests", {
+    headers: csrf,
+    data: {
+      name: "Kapoor family",
+      phone: "9876500001",
+      side: "BRIDE",
+      allowedCount: 2,
+      invitedEventIds: [
+        (await (await page.request.get("/api/v1/events")).json()).data[0].id,
+      ],
+    },
+  });
+  expect(kapoor.status()).toBe(201);
+
+  await page.goto("/guests");
+  await page.getByRole("link", { name: "Import", exact: true }).click();
+  await expect(page).toHaveURL(/\/guests\/import$/);
+
+  // A file that isn't Excel or CSV is refused before anything is read.
+  await page.getByLabel("Excel or CSV file").setInputFiles({
+    name: "guests.xls",
+    mimeType: "application/vnd.ms-excel",
+    buffer: Buffer.from("not a spreadsheet"),
+  });
+  await page.getByRole("button", { name: "Check the file" }).click();
+  await expect(
+    page.getByText(/Choose an Excel \(\.xlsx\) or CSV file/),
+  ).toBeVisible();
+
+  const csv = [
+    "Name,Phone,Side,People,Events",
+    'Ramesh Sharma family,98765 43210,Groom,4,"Haldi, Pelli"',
+    "Iyer family,+91 91234 56780,Bride's side,3,",
+    "Kapoor parivar,98765 00001,Bride,5,Pelli",
+    "Broken row,12345,Both,2,Mehndi",
+  ].join("\r\n");
+  await page.getByLabel("Excel or CSV file").setInputFiles({
+    name: "guests.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv),
+  });
+  await page.getByRole("button", { name: "Check the file" }).click();
+
+  const counts = page.getByRole("definition");
+  await expect(page.getByText("Checked guests.csv")).toBeVisible();
+  await expect(counts.nth(0)).toHaveText("2");
+  await expect(counts.nth(1)).toHaveText("1");
+  await expect(counts.nth(2)).toHaveText("1");
+  await expect(page.getByText("Row 5 · Broken row")).toBeVisible();
+  await expect(
+    page.getByText("Phone: Enter a phone number like 98765 43210"),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Events: No event called “Mehndi”/),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Kapoor family" })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Import 2 households" }),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: /Update them/ }).check();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await page.getByRole("button", { name: "Import 3 households" }).click();
+  await expect(
+    page.getByText("Added 2 households. Updated 1 household."),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Go to the guest list" }).click();
+  const list = page.getByRole("region", { name: "Guest list" });
+  await expect(list.getByRole("link")).toHaveCount(3);
+  await expect(list.getByText("Kapoor parivar")).toBeVisible();
+  // No events in the file: the wedding-day event.
+  await expect(
+    list.getByRole("link", { name: /Iyer family/ }).getByText("Pelli"),
+  ).toBeVisible();
+
+  // Download Excel carries the filters on screen.
+  await page.goto("/guests?side=BRIDE");
+  const href = await page
+    .getByRole("link", { name: "Download Excel" })
+    .getAttribute("href");
+  expect(href).toBe("/api/v1/guests/export?side=BRIDE&format=xlsx");
+  const file = await page.request.get(href!);
+  expect(file.status()).toBe(200);
+  expect(file.headers()["content-type"]).toContain("spreadsheetml");
+  expect(file.headers()["content-disposition"]).toMatch(
+    /attachment; filename="guests-\d{4}-\d{2}-\d{2}\.xlsx"/,
+  );
+  expect((await file.body()).subarray(0, 2).toString()).toBe("PK");
+
+  // Activity names the import and links to the list.
+  await page.goto("/activity");
+  await expect(
+    page.getByRole("link", {
+      name: /imported a guest spreadsheet: 2 households added, 1 updated/,
+    }),
+  ).toHaveAttribute("href", "/guests");
+
+  // A Manager can download but not import.
+  const manager = await playwright.request.newContext({ baseURL });
+  await signUp(manager, "MANAGER", "Priya");
+  expect(
+    (await manager.get("/api/v1/guests/export?format=xlsx")).status(),
+  ).toBe(200);
+  const refused = await manager.post("/api/v1/guests/import/preview", {
+    headers: csrf,
+    multipart: {
+      file: { name: "g.csv", mimeType: "text/csv", buffer: Buffer.from(csv) },
+    },
+  });
+  expect(refused.status()).toBe(403);
+  expect(
+    (
+      await manager.post("/api/v1/guests/import/commit", {
+        headers: csrf,
+        data: { rows: [] },
+      })
+    ).status(),
+  ).toBe(403);
+  await manager.dispose();
+});

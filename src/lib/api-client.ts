@@ -49,6 +49,25 @@ export function patchJson<T>(path: string, body: unknown): Promise<T> {
   return sendJson<T>("PATCH", path, body);
 }
 
+/**
+ * POSTs a form with a file (`multipart/form-data`) and returns the
+ * response's `data`, or throws an ApiError.
+ */
+export async function postForm<T>(path: string, form: FormData): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(path, {
+      method: "POST",
+      headers: { "X-Requested-With": "mmm" },
+      body: form,
+      credentials: "same-origin",
+    });
+  } catch {
+    throw networkError();
+  }
+  return readResponse<T>(response);
+}
+
 /** DELETEs a resource (204 No Content), or throws an ApiError. */
 export function deleteJson(path: string): Promise<void> {
   return sendJson<void>("DELETE", path, undefined);
@@ -74,13 +93,19 @@ async function sendJson<T>(
       credentials: "same-origin",
     });
   } catch {
-    throw new ApiError(
-      "NETWORK_ERROR",
-      "Couldn't reach the server. Check your connection and try again.",
-      0,
-    );
+    throw networkError();
   }
+  return readResponse<T>(response);
+}
 
+const networkError = () =>
+  new ApiError(
+    "NETWORK_ERROR",
+    "Couldn't reach the server. Check your connection and try again.",
+    0,
+  );
+
+async function readResponse<T>(response: Response): Promise<T> {
   const payload: unknown = await response.json().catch(() => null);
   if (!response.ok) {
     const error = (payload as ErrorPayload | null)?.error;
@@ -94,7 +119,11 @@ async function sendJson<T>(
     }
     // No envelope, e.g. a route that doesn't exist yet.
     throw new ApiError(
-      response.status === 404 ? "NOT_FOUND" : "INTERNAL_ERROR",
+      response.status === 404
+        ? "NOT_FOUND"
+        : response.status === 413
+          ? "FILE_TOO_LARGE"
+          : "INTERNAL_ERROR",
       "Something went wrong. Please try again.",
       response.status,
     );
