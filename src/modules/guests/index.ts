@@ -8,12 +8,15 @@ export {
   guestEventLinks,
   guestStats,
   guestTotals,
+  householdByToken,
   listGuests,
+  recordFirstOpen,
   regenerateToken,
   updateGuest,
   type GuestPage,
   type GuestStats,
   type GuestView,
+  type InvitedHousehold,
 } from "./service";
 export {
   checkImport,

@@ -21,6 +21,16 @@ export interface WeddingContext {
   role: Role;
 }
 
+/**
+ * A guest household acting through its invitation link (System Design:
+ * the token lookup gives `{ guestId, weddingId }`; it allows only the
+ * invitation, RSVP and guest-gallery actions).
+ */
+export interface GuestContext {
+  guestId: string;
+  weddingId: string;
+}
+
 /** A module's `policy.ts`: each action and the roles allowed to do it. */
 export type Policy = Readonly<Record<string, readonly Role[]>>;
 

@@ -9,6 +9,7 @@ export {
   getWedding,
   listMembers,
   membershipOf,
+  monogramOf,
   organisersOf,
   previewInvite,
   removeMember,
