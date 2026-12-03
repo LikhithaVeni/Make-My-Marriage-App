@@ -184,6 +184,7 @@ describe.skipIf(!TEST_DB_URI)("getDashboard (real data)", () => {
         households: 0,
         people: 0,
       },
+      invitations: { notSent: 0, sent: 0, opened: 0, noEmail: 0 },
       rsvp: null,
       // Expenses exist: nothing spent or due yet (decision 74).
       money: {

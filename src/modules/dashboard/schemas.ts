@@ -84,6 +84,15 @@ export const dashboardSchema = z.object({
     households: count.nullable(),
     people: count.nullable(),
   }),
+  // Invitations (decision 84): households by invitation status.
+  invitations: z
+    .object({
+      notSent: count,
+      sent: count,
+      opened: count,
+      noEmail: count,
+    })
+    .nullable(),
   // RSVP (Phase 2).
   rsvp: z
     .object({

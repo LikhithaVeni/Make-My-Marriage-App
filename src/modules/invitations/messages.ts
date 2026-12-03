@@ -4,6 +4,7 @@
 import {
   formatDate,
   formatDayHeading,
+  formatTimeFrom,
   formatTimeRange,
   kolkataDateOf,
 } from "@/lib/format";
@@ -117,10 +118,37 @@ export function whatsappText(input: {
 }
 
 /**
+ * An event's details to share on WhatsApp (PRD "Events share": Admin,
+ * Manager): name, day and time, venue and directions. No household link,
+ * so it suits a family group chat (decision 84).
+ */
+export function eventShareText(event: {
+  name: string;
+  startAt: string;
+  endAt: string;
+  muhurthamAt: string | null;
+  venue: { name: string; address: string; mapUrl: string };
+  dressCode: string | null;
+}): string {
+  return [
+    `*${oneLine(event.name)}*`,
+    `${formatDayHeading(kolkataDateOf(event.startAt))}, ${formatTimeRange(event.startAt, event.endAt)}`,
+    ...(event.muhurthamAt
+      ? [`Muhurtham: ${formatTimeFrom(event.startAt, event.muhurthamAt)}`]
+      : []),
+    `${oneLine(event.venue.name)}, ${oneLine(event.venue.address)}`,
+    ...(event.dressCode ? [`Dress code: ${oneLine(event.dressCode)}`] : []),
+    `Directions: ${event.venue.mapUrl}`,
+  ].join("\n");
+}
+
+/**
  * A wa.me link that opens a chat with the household with the message
  * typed in (PRD: "opens WhatsApp with their phone number and a pre-filled
  * message containing their link"). The organiser presses Send.
  */
-export function whatsappUrl(phone: string, text: string): string {
-  return `https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`;
+export function whatsappUrl(phone: string | null, text: string): string {
+  // With no number, WhatsApp asks who to send it to.
+  const to = phone ? phone.replace(/\D/g, "") : "";
+  return `https://wa.me/${to}?text=${encodeURIComponent(text)}`;
 }

@@ -71,6 +71,7 @@ export async function getDashboard(
       households: guests.households,
       people: guests.people,
     },
+    invitations: guests.invitations,
     rsvp: null,
     // "Spent" is what's Paid; "pending" what's Pending (decision 39).
     money: {

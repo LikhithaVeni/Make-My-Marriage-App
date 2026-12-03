@@ -8,6 +8,7 @@ import {
   bulkSend,
   bulkSendSchema,
   emailQueue,
+  eventShareText,
   invitationEmail,
   invitationsPolicy,
   sendInvitation,
@@ -99,6 +100,33 @@ describe("the words", () => {
     const url = whatsappUrl("+919876543210", text);
     expect(url.startsWith("https://wa.me/919876543210?text=")).toBe(true);
     expect(decodeURIComponent(url.split("?text=")[1]!)).toBe(text);
+  });
+
+  it("an event's details to share with anyone, without a personal link", () => {
+    const text = eventShareText({
+      name: "Pelli",
+      startAt: "2028-01-28T13:30:00.000Z",
+      endAt: "2028-01-28T17:30:00.000Z",
+      muhurthamAt: "2028-01-28T16:54:00.000Z",
+      venue: {
+        name: "Royal Pavilion",
+        address: "Banjara Hills,\nHyderabad",
+        mapUrl: "https://maps.example/x",
+      },
+      dressCode: "Traditional",
+    });
+    expect(text).toBe(
+      [
+        "*Pelli*",
+        "Friday, 28 January 2028, 7:00 PM – 11:00 PM",
+        "Muhurtham: 10:24 PM",
+        "Royal Pavilion, Banjara Hills, Hyderabad",
+        "Dress code: Traditional",
+        "Directions: https://maps.example/x",
+      ].join("\n"),
+    );
+    // No number: WhatsApp asks who to send it to.
+    expect(whatsappUrl(null, "hi")).toBe("https://wa.me/?text=hi");
   });
 
   it("who may send, and what a request may say", () => {

@@ -64,6 +64,9 @@ export interface GuestView {
   /** The household's invitation page (PRD: `/i/<token>`). */
   inviteUrl: string;
   sentAt: string | null;
+  /** How the invitation went out so far. */
+  sentVia: ("EMAIL" | "WHATSAPP")[];
+  lastReminderAt: string | null;
   firstOpenedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -148,6 +151,8 @@ function toView(guest: GuestDoc, events: EventNames): GuestView {
     inviteStatus: guest.inviteStatus,
     inviteUrl: `${getPublicEnv().appUrl}/i/${guest.token}`,
     sentAt: guest.sentAt?.toISOString() ?? null,
+    sentVia: [...(guest.sentVia ?? [])],
+    lastReminderAt: guest.lastReminderAt?.toISOString() ?? null,
     firstOpenedAt: guest.firstOpenedAt?.toISOString() ?? null,
     createdAt: guest.createdAt.toISOString(),
     updatedAt: guest.updatedAt.toISOString(),
@@ -891,22 +896,52 @@ export async function guestStats(ctx: WeddingContext): Promise<GuestStats> {
   return stats;
 }
 
-/** Households and people invited, for the dashboard's Guests tile. */
-export async function guestTotals(
-  ctx: WeddingContext,
-): Promise<{ households: number; people: number }> {
+/**
+ * Households and people invited, for the dashboard's Guests tile, and
+ * households by invitation status for its Invitations card (decision 84).
+ */
+export async function guestTotals(ctx: WeddingContext): Promise<{
+  households: number;
+  people: number;
+  invitations: Record<"notSent" | "sent" | "opened" | "noEmail", number>;
+}> {
   const { Guest } = await models();
-  const [row] = await Guest.aggregate<{ households: number; people: number }>([
+  const is = (status: InviteStatus) => ({
+    $sum: { $cond: [{ $eq: ["$inviteStatus", status] }, 1, 0] },
+  });
+  const [row] = await Guest.aggregate<{
+    households: number;
+    people: number;
+    notSent: number;
+    sent: number;
+    opened: number;
+    noEmail: number;
+  }>([
     { $match: { weddingId: new Types.ObjectId(ctx.weddingId) } },
     {
       $group: {
         _id: null,
         households: { $sum: 1 },
         people: { $sum: "$allowedCount" },
+        notSent: is("NOT_SENT"),
+        sent: is("SENT"),
+        opened: is("OPENED"),
+        noEmail: {
+          $sum: { $cond: [{ $ifNull: ["$email", false] }, 0, 1] },
+        },
       },
     },
   ]);
-  return { households: row?.households ?? 0, people: row?.people ?? 0 };
+  return {
+    households: row?.households ?? 0,
+    people: row?.people ?? 0,
+    invitations: {
+      notSent: row?.notSent ?? 0,
+      sent: row?.sent ?? 0,
+      opened: row?.opened ?? 0,
+      noEmail: row?.noEmail ?? 0,
+    },
+  };
 }
 
 /**

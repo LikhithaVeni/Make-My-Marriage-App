@@ -37,14 +37,28 @@ branch), **Next**, **Later**.
 | Notifications and jobs runner                  | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
 | Dashboard matches the new Stitch design        | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
 | Guests (`/guests`)                             | Done        | PRs #28, #29, #30                  | 2026-12-03 |
-| Invitations (`/i/<token>`, sending)            | In progress | `feature/invitations-send`         | 2026-12-04 |
+| Invitations (`/i/<token>`, sending)            | In progress | `feature/invitations-ui`           | 2026-12-04 |
 | Landing page: features, how it works, footer   | Later       | —                                  | —          |
 
 ## Log
 
 ### 2026-12-04: Invitations (In progress)
 
-- **I2, sending, is built (decision 83):** email one household's
+- **I3, the screens, is built (decision 84):** each household's page
+  shows how and when it was sent, with Email the invitation, Share on
+  WhatsApp and, once invited, Remind by email or WhatsApp; Admins email
+  invitations or reminders to the households selected on the guest list;
+  the **Invitations** page (now in the menu) shows counts, lets Admins
+  email everyone not sent yet or remind everyone who hasn't answered
+  (by side or event, with a confirm), shows the email queue, and lists
+  households without email to share on WhatsApp one tap at a time; the
+  dashboard's Invitations card shows real counts; an event's page shares
+  its details on WhatsApp.
+- Tested: a browser test on a 360 px phone of every screen (WhatsApp
+  answered locally, email off), the Manager's limits, and the event
+  share; looked at on phone and desktop.
+- I2 merged in PR #34.
+- **I2, sending (decision 83):** email one household's
   invitation or a reminder (Admins and Managers); a WhatsApp link with
   the invitation or reminder typed in, which marks the household Sent;
   Admins bulk-email invitations or reminders to chosen households or a
@@ -67,9 +81,8 @@ branch), **Next**, **Later**.
   first open once, previews not counted); browser tests of the page on a
   360 px phone, a replaced link, and the public API's privacy and rate
   limit; looked at on phone and desktop.
-- **Next:** I3, the organisers' screens (buttons on the household page,
-  bulk sending on the guest list, the Invitations page). RSVP comes
-  after the website.
+- **Next:** merge I3; Invitations is then done. Then the wedding
+  website, then RSVP.
 
 ### 2026-12-03: Guests (Done, PRs #28, #29, #30)
 
@@ -611,8 +624,8 @@ branch), **Next**, **Later**.
    uptime monitor on `/api/health` (decision 67).
 3. **Guests indexes in production** (released in PR #32): run
    `pnpm db:indexes --database mmm_prod` if not done yet.
-4. **Phase 2:** invitations (I1 page merged, I2 sending in review, I3
-   screens next), then website, RSVP and headcount exports.
+4. **Phase 2:** invitations (I1 and I2 merged, I3 screens in review),
+   then website, RSVP and headcount exports.
 
 ## Roadmap
 
@@ -638,11 +651,11 @@ released on 2 December 2026 (PR #26), months ahead of plan.
 
 | What                                                                       | Goes away with                                         |
 | -------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Sidebar items marked "Soon": Invitations, Gallery, Website & livestream    | Their Phase 2 and 3 features                           |
+| Sidebar items marked "Soon": Gallery, Website & livestream                 | Their Phase 2 and 3 features                           |
 | Verification, reset and invite emails skip the job queue                   | A later change (decision 78)                           |
 | Receipts, vendor documents and the wedding's cover image can't be uploaded | File storage (R2, Phase 3)                             |
 | Wedding-day contacts list only vendors                                     | Phone numbers on accounts (not in Database Design yet) |
-| The event QR code, WhatsApp share and livestream banner                    | Gallery, Invitations and Website                       |
+| The event QR code and livestream banner                                    | Gallery and Website                                    |
 
 ## Housekeeping
 

@@ -11,8 +11,7 @@ const actionClass =
 
 /**
  * A household's invitation link (PRD: `/i/<token>`), with Copy and, for
- * Admins, a new link when it has been forwarded. The invitation page itself
- * comes with Invitations (decision 80).
+ * Admins, a new link when it has been forwarded (decisions 80, 82).
  */
 export function InvitationLink({
   guestId,

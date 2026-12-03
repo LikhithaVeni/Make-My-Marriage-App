@@ -29,9 +29,12 @@ const households = (n: number) => (n === 1 ? "1 household" : `${n} households`);
 export function GuestList({
   guests,
   events,
+  canBulkSend = false,
 }: {
   guests: GuestView[];
   events: { id: string; name: string }[];
+  /** Admins email invitations and reminders to the selected (decision 83). */
+  canBulkSend?: boolean;
 }) {
   const router = useRouter();
   const eventFieldId = useId();
@@ -83,6 +86,36 @@ export function GuestList({
     }
   }
 
+  async function send(type: "INVITE" | "REMINDER") {
+    setPending(true);
+    setProblem(null);
+    setMessage(null);
+    try {
+      const result = await postJson<{
+        queued: number;
+        withoutEmail: number;
+        skipped: number;
+      }>("/api/v1/invitations/bulk", { type, guestIds: selected });
+      const what = type === "INVITE" ? "invitation" : "reminder";
+      const parts = [
+        result.queued > 0
+          ? `Emailing ${result.queued} ${what}${result.queued === 1 ? "" : "s"}.`
+          : `No ${what}s to email.`,
+        result.withoutEmail > 0 &&
+          `${households(result.withoutEmail)} without email: share on WhatsApp from their page.`,
+        result.skipped > 0 &&
+          `${households(result.skipped)} skipped: not invited yet, already answered, or reminded in the last 3 days.`,
+      ];
+      setMessage(parts.filter(Boolean).join(" "));
+      setSelected([]);
+      router.refresh();
+    } catch (error) {
+      setProblem(problemMessage(error));
+    } finally {
+      setPending(false);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -106,7 +139,7 @@ export function GuestList({
       {selected.length > 0 && (
         <div
           role="group"
-          aria-label="Change events for the selected households"
+          aria-label="Actions for the selected households"
           className="flex flex-col gap-3 rounded-control border border-accent/30 bg-accent-tint p-3 sm:flex-row sm:flex-wrap sm:items-center"
         >
           <span className="text-small font-medium text-text">
@@ -149,6 +182,26 @@ export function GuestList({
               Take off event
             </button>
           </div>
+          {canBulkSend && (
+            <div className="flex flex-wrap gap-2 sm:basis-full">
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => send("INVITE")}
+                className={buttonClass("secondary")}
+              >
+                Email invitations
+              </button>
+              <button
+                type="button"
+                disabled={pending}
+                onClick={() => send("REMINDER")}
+                className={buttonClass("secondary")}
+              >
+                Email reminders
+              </button>
+            </div>
+          )}
           {problem && (
             <p role="alert" className="text-small text-danger">
               {problem}

@@ -30,7 +30,7 @@ const mainItems: NavItem[] = [
     label: "Invitations",
     href: "/invitations",
     icon: "mail",
-    available: false,
+    available: true,
   },
   { label: "Expenses", href: "/expenses", icon: "wallet", available: true },
   { label: "Vendors", href: "/vendors", icon: "store", available: true },
