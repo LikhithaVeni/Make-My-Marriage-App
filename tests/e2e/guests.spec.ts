@@ -176,3 +176,140 @@ test("organisers manage households through the API", async ({
   expect((await admin.get(`/api/v1/guests/${rao.id}`)).status()).toBe(404);
   for (const c of [admin, manager, anon]) await c.dispose();
 });
+
+test("an Admin adds, finds, bulk-invites, edits and deletes households on a phone", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  // The seeded "other" wedding is on 1 March 2028.
+  const weddingId = await seedOtherWedding();
+  const tag = randomBytes(3).toString("hex");
+  const email = `guests.ui.${tag}@example.com`;
+  const token = await seedInvite({
+    email,
+    role: "ADMIN",
+    weddingId,
+    name: "Likhitha",
+  });
+  const signedUp = await page.request.post(
+    `/api/v1/auth/signup?invite=${token}`,
+    {
+      headers: { ...csrf, ...ownVisitor() },
+      data: { name: "Likhitha", email, password: "e2e-guests-password" },
+    },
+  );
+  expect(signedUp.status()).toBe(201);
+  const event = async (name: string, date: string) =>
+    (
+      await (
+        await page.request.post("/api/v1/events", {
+          headers: csrf,
+          data: {
+            name,
+            startAt: `${date}T10:00:00+05:30`,
+            endAt: `${date}T14:00:00+05:30`,
+            venue: { name: "Hall", address: "Road" },
+          },
+        })
+      ).json()
+    ).data.id as string;
+  await event("Sangeet", "2028-02-28");
+  await event("Pelli", "2028-03-01");
+
+  // Empty list, then the form: the wedding-day event (Pelli) is ticked.
+  await page.goto("/guests");
+  await expect(page.getByText("No guests yet")).toBeVisible();
+  await page.getByRole("link", { name: "Add household" }).first().click();
+  await expect(page.getByRole("checkbox", { name: /Pelli/ })).toBeChecked();
+  await expect(
+    page.getByRole("checkbox", { name: /Sangeet/ }),
+  ).not.toBeChecked();
+
+  // Missing side and a bad phone are named on their fields.
+  await page.getByLabel("Household name").fill("Ramesh Sharma family");
+  await page.getByLabel("Phone").fill("12345");
+  await page.getByRole("button", { name: "Add household" }).click();
+  await expect(
+    page.getByText("Enter a phone number like 98765 43210"),
+  ).toBeVisible();
+  await page.getByLabel("Phone").fill("98765 43210");
+  await page.getByLabel("Side").selectOption("GROOM");
+  await page.getByLabel("People invited").selectOption("4");
+  await page.getByRole("button", { name: "Add household" }).click();
+  await expect(page).toHaveURL(/\/guests\/[0-9a-f]{24}$/);
+  await expect(
+    page.getByRole("heading", { name: "Ramesh Sharma family" }),
+  ).toBeVisible();
+  await expect(page.getByText("4 people")).toBeVisible();
+  await expect(page.getByText(/\/i\/[\w-]{43}/)).toBeVisible();
+
+  // The same phone again points to the household that has it.
+  await page.goto("/guests/new");
+  await page.getByLabel("Household name").fill("Sharma again");
+  await page.getByLabel("Phone").fill("+91 98765-43210");
+  await page.getByLabel("Side").selectOption("BRIDE");
+  await page.getByRole("button", { name: "Add household" }).click();
+  await expect(
+    page.getByText("A household with this phone is already on the list"),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Open that household" }),
+  ).toBeVisible();
+
+  // A second household, then the list: search and bulk invite.
+  await page.getByLabel("Household name").fill("Rao family");
+  await page.getByLabel("Phone").fill("99000 11111");
+  await page.getByRole("button", { name: "Add household" }).click();
+  await expect(page).toHaveURL(/\/guests\/[0-9a-f]{24}$/);
+
+  await page.goto("/guests?q=rao");
+  const list = page.getByRole("region", { name: "Guest list" });
+  await expect(list.getByText("Rao family")).toBeVisible();
+  await expect(list.getByText("Ramesh Sharma family")).toHaveCount(0);
+
+  await page.goto("/guests");
+  await list.getByRole("checkbox", { name: "Select all on this page" }).check();
+  await page
+    .getByLabel("Event", { exact: true })
+    .selectOption({ label: "Sangeet" });
+  await page.getByRole("button", { name: "Invite to event" }).click();
+  await expect(
+    page.getByText("Invited 2 households to Sangeet."),
+  ).toBeVisible();
+  await page.goto(
+    "/guests?eventId=" +
+      (await page.request
+        .get("/api/v1/guests")
+        .then((r) => r.json())
+        .then(
+          (b) =>
+            b.data[0].invitedEvents.find(
+              (e: { name: string }) => e.name === "Sangeet",
+            ).id,
+        )),
+  );
+  await expect(list.getByRole("link")).toHaveCount(2);
+  // Nothing on a 360 px phone is wider than the screen.
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+
+  // Edit, then delete.
+  await list.getByRole("link", { name: /Rao family/ }).click();
+  await page.getByRole("link", { name: "Edit" }).click();
+  await page.getByLabel("Email (optional)").fill("rao@example.com");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("rao@example.com")).toBeVisible();
+  await page.getByRole("button", { name: "Delete household" }).click();
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page).toHaveURL(/\/guests$/);
+  await expect(list.getByText("Rao family")).toHaveCount(0);
+
+  // The dashboard counts them, and "Add guests" is done.
+  await page.goto("/dashboard");
+  await expect(page.getByText("1 household added")).toBeVisible();
+  await expect(
+    page.getByText("household · 4 people", { exact: true }),
+  ).toBeVisible();
+});

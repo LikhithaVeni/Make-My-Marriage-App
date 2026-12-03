@@ -22,3 +22,16 @@ export const RSVP_LABELS: Record<GuestRsvpStatus, string> = {
   ATTENDING: "Attending",
   NOT_ATTENDING: "Not attending",
 };
+
+/** Badge tones (docs/design-system.md, "Badge"). */
+export const INVITE_STATUS_TONES = {
+  NOT_SENT: "neutral",
+  SENT: "warning",
+  OPENED: "success",
+} as const;
+
+export const RSVP_TONES = {
+  PENDING: "warning",
+  ATTENDING: "success",
+  NOT_ATTENDING: "neutral",
+} as const;

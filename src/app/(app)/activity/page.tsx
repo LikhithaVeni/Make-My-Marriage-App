@@ -35,6 +35,7 @@ const AREAS: { type: EntityType; label: string }[] = [
   { type: "TASK", label: "Tasks" },
   { type: "EXPENSE", label: "Expenses" },
   { type: "VENDOR", label: "Vendors" },
+  { type: "GUEST", label: "Guests" },
   { type: "MEMBER", label: "Members" },
   { type: "WEDDING", label: "Wedding details" },
 ];
@@ -50,6 +51,7 @@ function linkOf(entry: ActivityView): string | null {
     TASK: `/tasks/${entry.entity.id}`,
     EXPENSE: `/expenses/${entry.entity.id}`,
     VENDOR: `/vendors/${entry.entity.id}`,
+    GUEST: `/guests/${entry.entity.id}`,
   };
   return paths[entry.entity.type] ?? null;
 }

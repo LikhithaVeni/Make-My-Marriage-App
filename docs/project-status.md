@@ -36,7 +36,7 @@ branch), **Next**, **Later**.
 | Activity log (`/activity`)                     | Done        | `feature/activity-log`, PR #23     | 2026-12-01 |
 | Notifications and jobs runner                  | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
 | Dashboard matches the new Stitch design        | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
-| Guests (`/guests`)                             | In progress | `feature/guests`                   | 2026-12-02 |
+| Guests (`/guests`)                             | In progress | `feature/guests-ui`                | 2026-12-02 |
 | Landing page: features, how it works, footer   | Later       | —                                  | —          |
 
 ## Log
@@ -49,8 +49,16 @@ branch), **Next**, **Later**.
   "no email"; adding or removing many households from an event; stats by
   side and per event; a new invitation link (Admins). Deleting an event
   takes it off households' invitations.
-- **Next:** G2, the screens and the dashboard's Guests tile; then G3,
-  Excel/CSV import and export.
+- G1 merged in PR #28.
+- **G2, the screens, is built:** the guest list with totals, search and
+  filters, select households and invite them to an event (or take them
+  off); add and edit a household (the wedding-day event ticked for a new
+  one); the household page with its events, answers and invitation link
+  (Copy; a new link and delete for Admins). Guests is on in the menu; the
+  dashboard's Guests tile and "Add guests" step count households.
+- Tested: browser tests of the API and of the screens on a 360 px phone;
+  looked at on desktop and phone.
+- **Next:** G3, Excel/CSV import and export.
 - Decision 80.
 
 ### 2026-12-02: Dashboard matches the new Stitch design (Done, PR #25)
@@ -552,8 +560,8 @@ branch), **Next**, **Later**.
    set up the 5-minute cron job (decision 78).
 2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-3. **Phase 2:** guests (G1, data and API, in progress; then G2 screens, G3
-   import and export), invitations, website, RSVP (decision 80).
+3. **Phase 2:** guests (G1 merged, G2 screens in review; then G3 import
+   and export with `exceljs`), invitations, website, RSVP (decision 80).
 
 ## Roadmap
 
@@ -577,14 +585,13 @@ released on 2 December 2026 (PR #26), months ahead of plan.
 
 ## Temporary until a later feature
 
-| What                                                                            | Goes away with                                         |
-| ------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Dashboard Guests tile says "Comes with the guest list"                          | Guests (Phase 2)                                       |
-| Sidebar items marked "Soon": Guests, Invitations, Gallery, Website & livestream | Their Phase 2 and 3 features                           |
-| Verification, reset and invite emails skip the job queue                        | A later change (decision 78)                           |
-| Receipts, vendor documents and the wedding's cover image can't be uploaded      | File storage (R2, Phase 3)                             |
-| Wedding-day contacts list only vendors                                          | Phone numbers on accounts (not in Database Design yet) |
-| The event QR code, WhatsApp share and livestream banner                         | Gallery, Invitations and Website                       |
+| What                                                                       | Goes away with                                         |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| Sidebar items marked "Soon": Invitations, Gallery, Website & livestream    | Their Phase 2 and 3 features                           |
+| Verification, reset and invite emails skip the job queue                   | A later change (decision 78)                           |
+| Receipts, vendor documents and the wedding's cover image can't be uploaded | File storage (R2, Phase 3)                             |
+| Wedding-day contacts list only vendors                                     | Phone numbers on accounts (not in Database Design yet) |
+| The event QR code, WhatsApp share and livestream banner                    | Gallery, Invitations and Website                       |
 
 ## Housekeeping
 
