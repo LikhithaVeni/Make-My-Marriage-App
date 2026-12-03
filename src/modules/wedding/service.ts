@@ -83,7 +83,9 @@ function toView(wedding: WeddingDoc): WeddingView {
 }
 
 /** The couple's initials, bride first: "LK" for Likhitha and Kaushik. */
-function monogramOf(wedding: Pick<WeddingDoc, "brideName" | "groomName">) {
+export function monogramOf(
+  wedding: Pick<WeddingDoc, "brideName" | "groomName">,
+) {
   const initial = (name: string) => name.trim().charAt(0).toUpperCase();
   return initial(wedding.brideName) + initial(wedding.groomName);
 }
@@ -239,7 +241,9 @@ export async function createWedding(
 }
 
 /** The caller's wedding (API Design `GET /wedding`). */
-export async function getWedding(ctx: WeddingContext): Promise<WeddingView> {
+export async function getWedding(
+  ctx: Pick<WeddingContext, "weddingId">,
+): Promise<WeddingView> {
   const { Wedding } = await models();
   const wedding = await Wedding.findById(ctx.weddingId);
   if (!wedding) {

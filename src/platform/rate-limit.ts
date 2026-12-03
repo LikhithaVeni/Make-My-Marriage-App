@@ -19,6 +19,12 @@ export const AUTH_RATE_LIMIT: RateLimitRule = {
   windowMs: 15 * 60_000,
 };
 
+/** Every `/public/*` route and page: 30 per minute per IP (API Design). */
+export const PUBLIC_RATE_LIMIT: RateLimitRule = {
+  limit: 30,
+  windowMs: 60_000,
+};
+
 export interface Hit {
   /** Requests so far in the current window, including this one. */
   count: number;

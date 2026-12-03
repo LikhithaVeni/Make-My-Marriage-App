@@ -22,7 +22,7 @@ import { eventNamesOf, type EventLinks } from "@/modules/events";
 import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
 import { getPublicEnv } from "@/platform/public-env";
-import type { WeddingContext } from "@/platform/rbac";
+import type { GuestContext, WeddingContext } from "@/platform/rbac";
 
 import {
   type GuestDoc,
@@ -601,6 +601,74 @@ export async function exportGuests(
     ],
     rows,
   );
+}
+
+/** What a household's own invitation page shows of it (PRD "Invitation page"). */
+export interface InvitedHousehold {
+  ctx: GuestContext;
+  name: string;
+  allowedCount: number;
+  invitedEventIds: string[];
+  firstOpenedAt: string | null;
+}
+
+/** Tokens are 32 random bytes in base64url: 43 characters. */
+const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * The household a link belongs to, or null for an unknown, replaced or
+ * malformed link (System Design: the token lookup gives `{ guestId,
+ * weddingId }`). The token is the household's only way in.
+ */
+export async function householdByToken(
+  token: string,
+): Promise<InvitedHousehold | null> {
+  if (!TOKEN_SHAPE.test(token)) return null;
+  const { Guest } = await models();
+  const guest = await Guest.findOne(
+    { token },
+    {
+      weddingId: 1,
+      name: 1,
+      allowedCount: 1,
+      invitedEventIds: 1,
+      firstOpenedAt: 1,
+    },
+  );
+  if (!guest) return null;
+  return {
+    ctx: {
+      guestId: guest._id.toString(),
+      weddingId: guest.weddingId.toString(),
+    },
+    name: guest.name,
+    allowedCount: guest.allowedCount,
+    invitedEventIds: guest.invitedEventIds.map(String),
+    firstOpenedAt: guest.firstOpenedAt?.toISOString() ?? null,
+  };
+}
+
+/**
+ * The household opened its link for the first time: status becomes "Link
+ * opened" (PRD "Invitation status"). Later opens change nothing; returns
+ * whether this was the first.
+ */
+export async function recordFirstOpen(
+  ctx: GuestContext,
+  now = new Date(),
+): Promise<boolean> {
+  const { Guest } = await models();
+  const result = await Guest.updateOne(
+    {
+      _id: ctx.guestId,
+      weddingId: ctx.weddingId,
+      firstOpenedAt: { $exists: false },
+    },
+    { $set: { firstOpenedAt: now, inviteStatus: "OPENED" } },
+    // Not an organiser's change, so updatedAt keeps the last real edit.
+    { timestamps: false },
+  );
+  return result.modifiedCount === 1;
 }
 
 export interface GuestStats {

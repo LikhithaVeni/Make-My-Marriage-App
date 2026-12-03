@@ -5,6 +5,7 @@ export {
   deleteEvent,
   eventNamesOf,
   eventOverview,
+  eventsForGuest,
   getEvent,
   listEvents,
   updateEvent,
@@ -12,6 +13,7 @@ export {
   type EventLinks,
   type EventOverview,
   type EventView,
+  type GuestEventView,
 } from "./service";
 export { googleMapsSearch } from "@/lib/maps";
 export { createEventIndexes } from "./model";
