@@ -11,7 +11,12 @@ export {
   type EmailQueue,
   type InvitationView,
 } from "./service";
-export { invitationEmail, whatsappText, whatsappUrl } from "./messages";
+export {
+  eventShareText,
+  invitationEmail,
+  whatsappText,
+  whatsappUrl,
+} from "./messages";
 export { invitationsPolicy } from "./policy";
 export {
   bulkSendSchema,

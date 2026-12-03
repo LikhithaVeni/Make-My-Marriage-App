@@ -3,11 +3,17 @@ import Link from "next/link";
 
 import { DeleteGuestButton } from "@/components/guests/DeleteGuestButton";
 import { InvitationLink } from "@/components/guests/InvitationLink";
+import { SendInvitation } from "@/components/guests/SendInvitation";
 import { TopBar } from "@/components/layout/TopBar";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
-import { formatPhone, formatTimeAgo } from "@/lib/format";
+import {
+  formatDayMonth,
+  formatPhone,
+  formatTimeAgo,
+  kolkataDateOf,
+} from "@/lib/format";
 import {
   INVITE_STATUS_LABELS,
   INVITE_STATUS_TONES,
@@ -44,12 +50,26 @@ const people = (n: number) => (n === 1 ? "1 person" : `${n} people`);
 
 /**
  * One household (API Design `GET /guests/{id}`): details, its answer for
- * each invited event, and its invitation link (PRD "Guest record").
+ * each invited event, and its invitation: send by email or WhatsApp,
+ * remind, and the link (PRD "Guest record", "Sending invitations").
  */
 export default async function GuestPage(props: PageProps<"/guests/[id]">) {
   const ctx = await guestsContext("guests.view");
   const guest = await guestOr404(ctx, (await props.params).id);
   const isAdmin = ctx.role === "ADMIN";
+  const on = (instant: string) => formatDayMonth(kolkataDateOf(instant));
+  const via = guest.sentVia
+    .map((channel) => (channel === "EMAIL" ? "email" : "WhatsApp"))
+    .join(" and ");
+  const sentLine = [
+    guest.sentAt
+      ? `Sent${via ? ` by ${via}` : ""} on ${on(guest.sentAt)}`
+      : "Not sent yet.",
+    guest.firstOpenedAt && `Link opened on ${on(guest.firstOpenedAt)}`,
+    guest.lastReminderAt && `Last reminder on ${on(guest.lastReminderAt)}`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <>
@@ -135,17 +155,32 @@ export default async function GuestPage(props: PageProps<"/guests/[id]">) {
           </p>
         </Card>
 
-        <Card title="Invitation link" className="max-w-3xl">
-          <InvitationLink
+        <Card title="Invitation" className="max-w-3xl">
+          <p className="mb-4 text-small text-text-muted">{sentLine}</p>
+          <SendInvitation
             guestId={guest.id}
-            url={guest.inviteUrl}
-            canRenew={isAdmin}
+            name={guest.name}
+            hasEmail={guest.email !== null}
+            invited={guest.inviteStatus !== "NOT_SENT"}
+            pending={guest.rsvp.some((answer) => answer.status === "PENDING")}
+            hasEvents={guest.rsvp.length > 0}
+            sentByEmail={guest.sentVia.includes("EMAIL")}
+            sentByWhatsapp={guest.sentVia.includes("WHATSAPP")}
           />
-          <p className="mt-3 text-small text-text-muted">
-            Their personal invitation page, with RSVP, comes with Invitations;
-            this link will open it. Sending by email and WhatsApp comes then
-            too.
-          </p>
+          <div className="mt-6 border-t border-border pt-4">
+            <h3 className="mb-2 text-small font-medium text-text">
+              Their personal link
+            </h3>
+            <InvitationLink
+              guestId={guest.id}
+              url={guest.inviteUrl}
+              canRenew={isAdmin}
+            />
+            <p className="mt-2 text-small text-text-muted">
+              Opening it yourself shows a preview and doesn&apos;t count as them
+              opening it.
+            </p>
+          </div>
         </Card>
 
         {isAdmin && (

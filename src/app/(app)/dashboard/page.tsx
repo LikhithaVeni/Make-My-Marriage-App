@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
 import { ComingSoonCard } from "@/components/dashboard/ComingSoonCard";
+import { InvitationsCard } from "@/components/dashboard/InvitationsCard";
 import { CountdownCard } from "@/components/dashboard/CountdownCard";
 import { GettingStartedCard } from "@/components/dashboard/GettingStartedCard";
 import { MyTasksCard } from "@/components/dashboard/MyTasksCard";
@@ -80,12 +81,8 @@ export default async function DashboardPage() {
             link={{ label: "Guest list", href: "/guests" }}
             className="min-w-0"
           />
-          <ComingSoonCard
-            title="Invitations"
-            icon="send"
-            comesWith="Comes with invitations in Phase 2"
-            description="How many are not sent, sent and opened, with sending by email and WhatsApp."
-            link={{ label: "Send invitations", href: "/invitations" }}
+          <InvitationsCard
+            invitations={dashboard.invitations}
             className="min-w-0"
           />
           <PendingPaymentsCard

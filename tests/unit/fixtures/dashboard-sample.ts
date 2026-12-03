@@ -100,6 +100,7 @@ export const sampleDashboard: Dashboard = {
     households: 1180,
     people: 3420,
   },
+  invitations: { notSent: 40, sent: 120, opened: 86, noEmail: 31 },
   rsvp: {
     replied: 640,
     pending: 540,
@@ -217,6 +218,7 @@ export const emptySampleDashboard: Dashboard = {
     households: 0,
     people: 0,
   },
+  invitations: { notSent: 0, sent: 0, opened: 0, noEmail: 0 },
   rsvp: { replied: 0, pending: 0, byEvent: [] },
   money: { spentPaise: 0, pendingPaise: 0, nextDue: null, pendingPayments: [] },
   weddingDayContacts: [
