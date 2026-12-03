@@ -25,7 +25,7 @@ const mainItems: NavItem[] = [
   },
   { label: "Events", href: "/events", icon: "calendar", available: true },
   { label: "Tasks", href: "/tasks", icon: "tasks", available: true },
-  { label: "Guests", href: "/guests", icon: "guests", available: false },
+  { label: "Guests", href: "/guests", icon: "guests", available: true },
   {
     label: "Invitations",
     href: "/invitations",

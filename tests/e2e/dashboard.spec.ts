@@ -27,7 +27,10 @@ test("every card shows, and unbuilt ones say what they come with", async ({
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }
   await expect(page.getByText(/days to go/)).toBeVisible();
-  await expect(page.getByText("Comes with the guest list")).toBeVisible();
+  // Guests are built (decision 80): the tile counts households.
+  await expect(
+    page.getByRole("region", { name: "Totals" }).getByText(/households? ·/),
+  ).toBeVisible();
   // Stitch's Phase 2 and 3 cards hold their place and say so (decision 79).
   for (const heading of [
     "RSVP summary",
@@ -131,7 +134,7 @@ test("a new wedding's dashboard fills in as events and tasks are added", async (
       vendors: 0,
       vendorsBooked: 0,
       vendorsEnquiring: 0,
-      households: null,
+      households: 0,
     },
     money: { spentPaise: 0, pendingPaise: 0, pendingPayments: [] },
     weddingDayContacts: [],
