@@ -1,8 +1,8 @@
 // Guests business logic: households with their side, allowed count and
 // invited events; search, filters and paging; adding many households to an
 // event; stats for the dashboard and headcounts (PRD "Guests, invitations
-// and RSVP", key flow F5; API Design "Guests"). Import, invitations and RSVP
-// arrive in later steps. Callers outside this module reach it only through
+// and RSVP", key flow F5; API Design "Guests"); Excel export. Import is in
+// import.ts; invitations and RSVP arrive later. Callers outside this module reach it only through
 // index.ts.
 import "server-only";
 
@@ -10,8 +10,13 @@ import { randomBytes } from "node:crypto";
 
 import { type QueryFilter, Types } from "mongoose";
 
-import { decodeCursor, pageOf, type SortKey } from "@/lib/cursor";
-import { type GuestRsvpStatus, SIDE_LABELS } from "@/lib/guest-labels";
+import { compareKeys, decodeCursor, pageOf, type SortKey } from "@/lib/cursor";
+import {
+  type GuestRsvpStatus,
+  INVITE_STATUS_LABELS,
+  RSVP_LABELS,
+  SIDE_LABELS,
+} from "@/lib/guest-labels";
 import { changesOf, quoted, recordActivity } from "@/modules/activity";
 import { eventNamesOf, type EventLinks } from "@/modules/events";
 import { connectDb } from "@/platform/db";
@@ -32,6 +37,7 @@ import type {
   GuestSort,
   UpdateGuestInput,
 } from "./schemas";
+import { writeXlsx } from "./sheet";
 
 /** A household as the API returns it. */
 export interface GuestView {
@@ -162,16 +168,11 @@ function sortKey(guest: GuestDoc, sort: GuestSort): SortKey {
   return [guest.name.toLocaleLowerCase("en-IN"), id];
 }
 
-/**
- * The guest list (API Design `GET /guests`): filters `q` (any part of the
- * name, or 3+ digits of the phone), `side`, `eventId`, `rsvp` for that
- * event, `inviteStatus`, `noEmail`; by name or most recently changed;
- * cursor paging.
- */
-export async function listGuests(
+/** The list's filters as a query on this wedding's households. */
+function filterOf(
   ctx: WeddingContext,
-  query: GuestQuery,
-): Promise<GuestPage> {
+  query: Omit<GuestQuery, "limit" | "cursor">,
+): QueryFilter<GuestDoc> {
   const filter: QueryFilter<GuestDoc> = { weddingId: ctx.weddingId };
   if (query.side) filter.side = query.side;
   if (query.inviteStatus) filter.inviteStatus = query.inviteStatus;
@@ -193,6 +194,20 @@ export async function listGuests(
       ...(digits.length >= 3 ? [{ phone: { $regex: digits } }] : []),
     ];
   }
+  return filter;
+}
+
+/**
+ * The guest list (API Design `GET /guests`): filters `q` (any part of the
+ * name, or 3+ digits of the phone), `side`, `eventId`, `rsvp` for that
+ * event, `inviteStatus`, `noEmail`; by name or most recently changed;
+ * cursor paging.
+ */
+export async function listGuests(
+  ctx: WeddingContext,
+  query: GuestQuery,
+): Promise<GuestPage> {
+  const filter = filterOf(ctx, query);
   const after = query.cursor ? decodeCursor(query.cursor) : null;
   if (query.cursor && !after) {
     throw validationFailed({ cursor: "This page link isn't valid" });
@@ -523,6 +538,69 @@ export async function regenerateToken(
     did: `made a new invitation link for ${quoted(guest.name)}`,
   });
   return toView(updated, await eventsOf(ctx));
+}
+
+/**
+ * The guest list as Excel (API Design `GET /guests/export?format=xlsx`;
+ * PRD "Guest list: Excel export with filters applied"; Admin, Manager).
+ * The first columns match the import's, so the file imports back; then one
+ * column per event with each household's answer (decision 81).
+ */
+export async function exportGuests(
+  ctx: WeddingContext,
+  query: Omit<GuestQuery, "limit" | "cursor">,
+): Promise<Uint8Array> {
+  const { Guest } = await models();
+  const [eventList, guests] = await Promise.all([
+    eventNamesOf(ctx),
+    Guest.find(filterOf(ctx, query)).limit(MAX_GUESTS),
+  ]);
+  const names = new Map(eventList.map((event) => [event.id, event.name]));
+  const sorted = guests
+    .map((guest) => ({ guest, key: sortKey(guest, query.sort) }))
+    .sort((a, b) => compareKeys(a.key, b.key))
+    .map(({ guest }) => guest);
+
+  const rows = sorted.map((guest) => {
+    const invited = guest.invitedEventIds.map(String);
+    const answers = new Map(guest.rsvp.map((r) => [r.eventId.toString(), r]));
+    return [
+      guest.name,
+      guest.phone,
+      guest.email ?? "",
+      SIDE_LABELS[guest.side],
+      guest.allowedCount,
+      invited
+        .map((id) => names.get(id))
+        .filter(Boolean)
+        .join(", "),
+      INVITE_STATUS_LABELS[guest.inviteStatus],
+      guest.notes ?? "",
+      ...eventList.map((event) => {
+        if (!invited.includes(event.id)) return "";
+        const answer = answers.get(event.id);
+        if (!answer) return RSVP_LABELS.PENDING;
+        return answer.status === "ATTENDING"
+          ? `${RSVP_LABELS.ATTENDING} (${answer.count})`
+          : RSVP_LABELS.NOT_ATTENDING;
+      }),
+    ];
+  });
+  return writeXlsx(
+    "Guests",
+    [
+      { header: "Name", width: 32 },
+      { header: "Phone", width: 16 },
+      { header: "Email", width: 28 },
+      { header: "Side", width: 14 },
+      { header: "People", width: 8 },
+      { header: "Events", width: 32 },
+      { header: "Invitation", width: 12 },
+      { header: "Notes", width: 32 },
+      ...eventList.map((event) => ({ header: event.name, width: 16 })),
+    ],
+    rows,
+  );
 }
 
 export interface GuestStats {

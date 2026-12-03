@@ -4,8 +4,8 @@ import Link from "next/link";
 import { GuestForm } from "@/components/guests/GuestForm";
 import { TopBar } from "@/components/layout/TopBar";
 import { Card } from "@/components/ui/Card";
+import { eventChoices } from "@/lib/event-choices";
 
-import { eventChoices } from "../../event-choices";
 import { guestOr404, guestsContext } from "../../guest-access";
 
 export const metadata: Metadata = {

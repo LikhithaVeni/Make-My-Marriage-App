@@ -115,7 +115,45 @@ export const bulkEventsSchema = z
     message: "An event can't be both added and removed",
   });
 
+/**
+ * POST /guests/import/commit (API Design "Import"): the previewed rows, and
+ * whether phones already on the list are skipped or updated.
+ */
+export const importCommitSchema = z
+  .object({
+    rows: z
+      .array(createGuestSchema)
+      .min(1, "Choose a file with households")
+      .max(3000, "A file can have up to 3,000 households"),
+    onDuplicate: z.enum(["SKIP", "UPDATE"]).default("SKIP"),
+  })
+  .strict();
+
+/**
+ * GET /guests/export (API Design): the list's filters, without paging, and
+ * `format=xlsx`, the only format.
+ */
+export function parseExportQuery(params: URLSearchParams) {
+  const raw: Record<string, string> = {};
+  for (const [key, value] of params) {
+    if (value === "" || key === "cursor" || key === "limit") continue;
+    if (key === "format") {
+      if (value !== "xlsx") return { success: false as const, field: "format" };
+      continue;
+    }
+    raw[key] = value;
+  }
+  const parsed = listGuestsQuerySchema.safeParse(raw);
+  return parsed.success
+    ? { success: true as const, data: parsed.data }
+    : {
+        success: false as const,
+        field: String(parsed.error.issues[0]?.path[0] ?? "query"),
+      };
+}
+
 export type CreateGuestInput = z.output<typeof createGuestSchema>;
+export type ImportCommitInput = z.output<typeof importCommitSchema>;
 export type UpdateGuestInput = z.output<typeof updateGuestSchema>;
 export type GuestQuery = z.output<typeof listGuestsQuerySchema>;
 export type BulkEventsInput = z.output<typeof bulkEventsSchema>;

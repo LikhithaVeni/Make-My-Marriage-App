@@ -3,6 +3,7 @@ export {
   bulkEvents,
   createGuest,
   deleteGuest,
+  exportGuests,
   getGuest,
   guestEventLinks,
   guestStats,
@@ -14,6 +15,15 @@ export {
   type GuestStats,
   type GuestView,
 } from "./service";
+export {
+  checkImport,
+  commitImport,
+  MAX_IMPORT_ROWS,
+  previewImport,
+  type ImportPreview,
+  type ImportRow,
+} from "./import";
+export { MAX_IMPORT_BYTES } from "./sheet";
 export {
   createGuestIndexes,
   INVITE_STATUSES,
@@ -27,7 +37,9 @@ export {
   bulkEventsSchema,
   createGuestSchema,
   GUEST_SORTS,
+  importCommitSchema,
   listGuestsQuerySchema,
+  parseExportQuery,
   parseGuestQuery,
   PHONE_MESSAGE,
   RSVP_FILTERS,
@@ -37,5 +49,6 @@ export type {
   BulkEventsInput,
   CreateGuestInput,
   GuestQuery,
+  ImportCommitInput,
   UpdateGuestInput,
 } from "./schemas";
