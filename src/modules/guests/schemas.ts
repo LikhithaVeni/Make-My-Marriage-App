@@ -70,20 +70,27 @@ export type GuestSort = (typeof GUEST_SORTS)[number];
 export const RSVP_FILTERS = ["PENDING", "ATTENDING", "NOT_ATTENDING"] as const;
 
 /**
- * GET /guests filters (API Design): `q` (name or phone), `side`, `eventId`,
- * `rsvp` (with `eventId`), `inviteStatus`, `noEmail=true`; sort `name`
- * (default) or `-updatedAt`; cursor paging, 50 by default, at most 100.
+ * The guest list's filters (API Design): `q` (name or phone), `side`,
+ * `eventId`, `rsvp` (with `eventId`), `inviteStatus`, `noEmail=true`.
+ * Also what a bulk send selects by (decision 83).
  */
-export const listGuestsQuerySchema = z
-  .object({
-    q: z.string().trim().max(100).optional(),
-    side: fields.side.optional(),
-    eventId: objectId.optional(),
-    rsvp: z.enum(RSVP_FILTERS, { error: "Choose an RSVP status" }).optional(),
-    inviteStatus: z
-      .enum(INVITE_STATUSES, { error: "Choose an invitation status" })
-      .optional(),
-    noEmail: z.literal("true").optional(),
+export const guestFilterSchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  side: fields.side.optional(),
+  eventId: objectId.optional(),
+  rsvp: z.enum(RSVP_FILTERS, { error: "Choose an RSVP status" }).optional(),
+  inviteStatus: z
+    .enum(INVITE_STATUSES, { error: "Choose an invitation status" })
+    .optional(),
+  noEmail: z.literal("true").optional(),
+});
+
+/**
+ * GET /guests: the filters, sorted by `name` (default) or `-updatedAt`,
+ * with cursor paging, 50 by default, at most 100.
+ */
+export const listGuestsQuerySchema = guestFilterSchema
+  .extend({
     sort: z.enum(GUEST_SORTS).default("name"),
     limit: z.coerce.number().int().min(1).max(100).default(50),
     cursor: z.string().max(500).optional(),
@@ -156,4 +163,5 @@ export type CreateGuestInput = z.output<typeof createGuestSchema>;
 export type ImportCommitInput = z.output<typeof importCommitSchema>;
 export type UpdateGuestInput = z.output<typeof updateGuestSchema>;
 export type GuestQuery = z.output<typeof listGuestsQuerySchema>;
+export type GuestFilter = z.output<typeof guestFilterSchema>;
 export type BulkEventsInput = z.output<typeof bulkEventsSchema>;

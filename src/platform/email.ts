@@ -92,6 +92,11 @@ export type EmailOutcome = "SENT" | "NOT_CONFIGURED";
  * fails, so the job queue can retry it (decision 78). In development the
  * email is also printed in the terminal.
  */
+/** Whether emails really leave: Gmail or Resend is set up. */
+export function emailIsSetUp(env = getServerEnv()): boolean {
+  return isConfigured("gmail", env) || isConfigured("email", env);
+}
+
 export async function deliverEmail(
   email: Email,
   {

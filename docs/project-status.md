@@ -37,14 +37,26 @@ branch), **Next**, **Later**.
 | Notifications and jobs runner                  | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
 | Dashboard matches the new Stitch design        | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
 | Guests (`/guests`)                             | Done        | PRs #28, #29, #30                  | 2026-12-03 |
-| Invitations (`/i/<token>`, sending)            | In progress | `feature/invitations`              | 2026-12-04 |
+| Invitations (`/i/<token>`, sending)            | In progress | `feature/invitations-send`         | 2026-12-04 |
 | Landing page: features, how it works, footer   | Later       | —                                  | —          |
 
 ## Log
 
 ### 2026-12-04: Invitations (In progress)
 
-- **I1, the invitation page, is built (decision 82):** each household's
+- **I2, sending, is built (decision 83):** email one household's
+  invitation or a reminder (Admins and Managers); a WhatsApp link with
+  the invitation or reminder typed in, which marks the household Sent;
+  Admins bulk-email invitations or reminders to chosen households or a
+  filter, counting those without email; the email queue (queued, sent
+  today, failed, whether email is set up). Reminders only to invited,
+  pending households, once in 3 days even if two organisers press
+  Remind together. Uses the existing queue and daily limit.
+- Tested: unit and database tests of the words, WhatsApp links, Sent
+  status, double presses, reminder rules and bulk counts; a browser test
+  of the API's roles, statuses and activity.
+- I1 merged in PR #33.
+- **I1, the invitation page (decision 82):** each household's
   link (`/i/<token>`) opens, with no login, a page in the Stitch design:
   "Dear Sharma family", the couple, date and city, seats reserved, and
   only their events with time, muhurtham, venue, Directions, dress code
@@ -55,8 +67,9 @@ branch), **Next**, **Later**.
   first open once, previews not counted); browser tests of the page on a
   360 px phone, a replaced link, and the public API's privacy and rate
   limit; looked at on phone and desktop.
-- **Next:** I2, sending by email and WhatsApp; then I3, the organisers'
-  screens. RSVP comes after the website.
+- **Next:** I3, the organisers' screens (buttons on the household page,
+  bulk sending on the guest list, the Invitations page). RSVP comes
+  after the website.
 
 ### 2026-12-03: Guests (Done, PRs #28, #29, #30)
 
@@ -598,7 +611,7 @@ branch), **Next**, **Later**.
    uptime monitor on `/api/health` (decision 67).
 3. **Guests indexes in production** (released in PR #32): run
    `pnpm db:indexes --database mmm_prod` if not done yet.
-4. **Phase 2:** invitations (I1 invitation page built; I2 sending, I3
+4. **Phase 2:** invitations (I1 page merged, I2 sending in review, I3
    screens next), then website, RSVP and headcount exports.
 
 ## Roadmap

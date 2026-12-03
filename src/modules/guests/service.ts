@@ -33,6 +33,7 @@ import {
 import type {
   BulkEventsInput,
   CreateGuestInput,
+  GuestFilter,
   GuestQuery,
   GuestSort,
   UpdateGuestInput,
@@ -669,6 +670,143 @@ export async function recordFirstOpen(
     { timestamps: false },
   );
   return result.modifiedCount === 1;
+}
+
+/** A household as the invitations module needs it to send (decision 83). */
+export interface SendTarget {
+  id: string;
+  name: string;
+  /** E.164. */
+  phone: string;
+  email: string | null;
+  token: string;
+  invitedEventIds: string[];
+  /** Events the household has answered (Attending or Not attending). */
+  answeredEventIds: string[];
+  inviteStatus: InviteStatus;
+  lastReminderAt: Date | null;
+}
+
+/** PRD: at most one reminder every 3 days per household. */
+export const REMINDER_GAP_MS = 3 * 24 * 60 * 60_000;
+
+function toTarget(guest: GuestDoc): SendTarget {
+  return {
+    id: guest._id.toString(),
+    name: guest.name,
+    phone: guest.phone,
+    email: guest.email ?? null,
+    token: guest.token,
+    invitedEventIds: guest.invitedEventIds.map(String),
+    answeredEventIds: guest.rsvp.map((r) => r.eventId.toString()),
+    inviteStatus: guest.inviteStatus,
+    lastReminderAt: guest.lastReminderAt ?? null,
+  };
+}
+
+/**
+ * Households to send to: chosen ones, or everyone matching the list's
+ * filters (API Design `POST /invitations/bulk`), sorted by name.
+ */
+export async function sendTargets(
+  ctx: WeddingContext,
+  selection: { guestIds: readonly string[] } | { query: GuestFilter },
+): Promise<SendTarget[]> {
+  const { Guest } = await models();
+  const filter =
+    "guestIds" in selection
+      ? {
+          weddingId: ctx.weddingId,
+          _id: { $in: selection.guestIds.filter(isObjectId) },
+        }
+      : filterOf(ctx, { ...selection.query, sort: "name" });
+  const guests = await Guest.find(filter).limit(MAX_GUESTS);
+  return guests
+    .map(toTarget)
+    .sort((a, b) =>
+      a.name.localeCompare(b.name, "en-IN", { sensitivity: "base" }),
+    );
+}
+
+/** One household to send to, or 404. */
+export async function sendTarget(
+  ctx: WeddingContext,
+  id: string,
+): Promise<SendTarget> {
+  return toTarget(await findGuest(ctx, id));
+}
+
+/**
+ * Marks households as sent an invitation (PRD "Invitation status": Not
+ * sent → Sent; a household that opened its link stays Link opened).
+ */
+export async function markInvited(
+  ctx: WeddingContext,
+  ids: readonly string[],
+  via: "EMAIL" | "WHATSAPP",
+  now = new Date(),
+): Promise<void> {
+  if (ids.length === 0) return;
+  const { Guest } = await models();
+  const mine = { weddingId: ctx.weddingId, _id: { $in: [...ids] } };
+  await Guest.updateMany(mine, {
+    $set: { sentAt: now, updatedBy: ctx.userId },
+    $addToSet: { sentVia: via },
+  });
+  await Guest.updateMany(
+    { ...mine, inviteStatus: "NOT_SENT" },
+    { $set: { inviteStatus: "SENT" } },
+  );
+}
+
+/**
+ * Takes the household's reminder slot if its last reminder is at least 3
+ * days old, in one atomic update, so organisers pressing "remind" together
+ * send one (PRD). Returns null when taken, or when the next one is allowed.
+ */
+export async function claimReminder(
+  ctx: WeddingContext,
+  id: string,
+  now = new Date(),
+): Promise<Date | null> {
+  const claimed = await claimReminders(ctx, [id], now);
+  if (claimed.length === 1) return null;
+  const guest = await findGuest(ctx, id);
+  return new Date((guest.lastReminderAt ?? now).getTime() + REMINDER_GAP_MS);
+}
+
+/** The bulk form of claimReminder: returns the ids whose slot was taken. */
+export async function claimReminders(
+  ctx: WeddingContext,
+  ids: readonly string[],
+  now = new Date(),
+): Promise<string[]> {
+  const valid = ids.filter(isObjectId);
+  if (valid.length === 0) return [];
+  const { Guest } = await models();
+  const due = {
+    weddingId: ctx.weddingId,
+    _id: { $in: valid },
+    $or: [
+      { lastReminderAt: { $exists: false } },
+      { lastReminderAt: { $lte: new Date(now.getTime() - REMINDER_GAP_MS) } },
+    ],
+  };
+  if (valid.length === 1) {
+    const result = await Guest.updateOne(due, {
+      $set: { lastReminderAt: now, updatedBy: ctx.userId },
+    });
+    return result.modifiedCount === 1 ? valid : [];
+  }
+  const candidates = await Guest.find(due, { _id: 1 });
+  const claimed = candidates.map((guest) => guest._id.toString());
+  if (claimed.length > 0) {
+    await Guest.updateMany(
+      { ...due, _id: { $in: claimed } },
+      { $set: { lastReminderAt: now, updatedBy: ctx.userId } },
+    );
+  }
+  return claimed;
 }
 
 export interface GuestStats {
