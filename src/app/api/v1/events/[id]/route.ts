@@ -7,6 +7,7 @@ import {
   updateEventSchema,
 } from "@/modules/events";
 import { expenseEventLinks } from "@/modules/expenses";
+import { guestEventLinks } from "@/modules/guests";
 import { taskEventLinks } from "@/modules/tasks";
 import { errorResponse, noContent, ok } from "@/platform/http";
 import { parseJsonBody, requireCsrfHeader } from "@/platform/request";
@@ -59,6 +60,7 @@ export async function DELETE(
     await deleteEvent(ctx, (await params).id, [
       taskEventLinks,
       expenseEventLinks,
+      guestEventLinks,
     ]);
     return noContent({ requestId, headers });
   } catch (err) {

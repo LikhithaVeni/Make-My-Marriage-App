@@ -52,18 +52,19 @@ describe("gettingStartedItems", () => {
         item.available,
         item.href,
       ]);
-    // Admins invite and add events; anyone adds tasks; guests come later.
+    // Admins invite and add events; Admins and Managers add tasks and
+    // guests (decision 80).
     expect(startable(true)).toEqual([
       ["Invite family members", true, "/settings/members"],
       ["Add events", true, "/events/new"],
       ["Add tasks", true, "/tasks/new"],
-      ["Add guests", false, "/guests"],
+      ["Add guests", true, "/guests/new"],
     ]);
     expect(startable(false).map(([, available]) => available)).toEqual([
       false,
       false,
       true,
-      false,
+      true,
     ]);
     expect(done(early).at(-1)).toEqual(["Add guests", false]);
   });

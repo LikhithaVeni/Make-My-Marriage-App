@@ -35,6 +35,7 @@ const AREAS: { type: EntityType; label: string }[] = [
   { type: "TASK", label: "Tasks" },
   { type: "EXPENSE", label: "Expenses" },
   { type: "VENDOR", label: "Vendors" },
+  { type: "GUEST", label: "Guests" },
   { type: "MEMBER", label: "Members" },
   { type: "WEDDING", label: "Wedding details" },
 ];
@@ -42,14 +43,21 @@ const AREA_LABEL = Object.fromEntries(
   AREAS.map((area) => [area.type, area.label]),
 ) as Partial<Record<EntityType, string>>;
 
-/** Where an entry's record lives, while it still exists. */
-function linkOf(entry: ActivityView): string | null {
+/**
+ * Where an entry's record lives, while it still exists. An import is about
+ * the whole guest list, recorded with the wedding's id (decision 81).
+ */
+function linkOf(entry: ActivityView, weddingId: string): string | null {
   if (entry.action === "DELETE") return null;
+  if (entry.entity.type === "GUEST" && entry.entity.id === weddingId) {
+    return "/guests";
+  }
   const paths: Partial<Record<EntityType, string>> = {
     EVENT: `/events/${entry.entity.id}`,
     TASK: `/tasks/${entry.entity.id}`,
     EXPENSE: `/expenses/${entry.entity.id}`,
     VENDOR: `/vendors/${entry.entity.id}`,
+    GUEST: `/guests/${entry.entity.id}`,
   };
   return paths[entry.entity.type] ?? null;
 }
@@ -196,7 +204,7 @@ export default async function ActivityPage(props: PageProps<"/activity">) {
             <Card key={day} title={formatDayHeading(day)}>
               <ul className="divide-y divide-border">
                 {entries.map((entry) => {
-                  const href = linkOf(entry);
+                  const href = linkOf(entry, ctx.weddingId);
                   const content = (
                     <>
                       <span

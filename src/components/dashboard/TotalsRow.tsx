@@ -65,7 +65,7 @@ export function TotalsRow({ totals, money, upcomingEvents }: TotalsRowProps) {
       detail:
         totals.households === null
           ? "Comes with the guest list"
-          : `households · ${inr(totals.people ?? 0)} people`,
+          : `${totals.households === 1 ? "household" : "households"} · ${inr(totals.people ?? 0)} ${totals.people === 1 ? "person" : "people"}`,
       link: {
         label: "Guest list",
         href: "/guests",

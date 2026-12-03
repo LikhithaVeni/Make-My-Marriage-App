@@ -2,3 +2,7 @@ allowBuilds:
   unrs-resolver: true
   # tsx works with the prebuilt binary; the install script only checks it.
   esbuild: false
+overrides:
+  # exceljs 4.4.0 asks for uuid 8 (GHSA-w5hq-g745-h8pq); 11.1.1 is fixed
+  # and still loads with require(), which exceljs uses.
+  uuid: 11.1.1

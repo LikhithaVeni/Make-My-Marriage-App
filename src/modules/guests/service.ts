@@ -1,3 +1,729 @@
-// guests business logic: households, side, allowed count, invited events, search and filters, CSV import, RSVPs and headcounts.
-// Callers outside this module reach it only through index.ts.
-export {};
+// Guests business logic: households with their side, allowed count and
+// invited events; search, filters and paging; adding many households to an
+// event; stats for the dashboard and headcounts (PRD "Guests, invitations
+// and RSVP", key flow F5; API Design "Guests"); Excel export. Import is in
+// import.ts; invitations and RSVP arrive later. Callers outside this module reach it only through
+// index.ts.
+import "server-only";
+
+import { randomBytes } from "node:crypto";
+
+import { type QueryFilter, Types } from "mongoose";
+
+import { compareKeys, decodeCursor, pageOf, type SortKey } from "@/lib/cursor";
+import {
+  type GuestRsvpStatus,
+  INVITE_STATUS_LABELS,
+  RSVP_LABELS,
+  SIDE_LABELS,
+} from "@/lib/guest-labels";
+import { changesOf, quoted, recordActivity } from "@/modules/activity";
+import { eventNamesOf, type EventLinks } from "@/modules/events";
+import { connectDb } from "@/platform/db";
+import { AppError } from "@/platform/errors";
+import { getPublicEnv } from "@/platform/public-env";
+import type { WeddingContext } from "@/platform/rbac";
+
+import {
+  type GuestDoc,
+  guestModels,
+  type InviteStatus,
+  type Side,
+} from "./model";
+import type {
+  BulkEventsInput,
+  CreateGuestInput,
+  GuestQuery,
+  GuestSort,
+  UpdateGuestInput,
+} from "./schemas";
+import { writeXlsx } from "./sheet";
+
+/** A household as the API returns it. */
+export interface GuestView {
+  id: string;
+  name: string;
+  /** E.164, e.g. "+919876543210". */
+  phone: string;
+  email: string | null;
+  side: Side;
+  allowedCount: number;
+  invitedEvents: { id: string; name: string }[];
+  /** One entry per invited event; Pending until the household answers. */
+  rsvp: {
+    eventId: string;
+    eventName: string;
+    status: GuestRsvpStatus;
+    /** People coming; null while Pending. */
+    count: number | null;
+    respondedAt: string | null;
+  }[];
+  notes: string | null;
+  inviteStatus: InviteStatus;
+  /** The household's invitation page (PRD: `/i/<token>`). */
+  inviteUrl: string;
+  sentAt: string | null;
+  firstOpenedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GuestPage {
+  guests: GuestView[];
+  nextCursor: string | null;
+  limit: number;
+}
+
+/** A wedding has up to 1,500 households (PRD); this leaves headroom. */
+const MAX_GUESTS = 3000;
+
+async function models() {
+  return guestModels(await connectDb());
+}
+
+const notFound = () =>
+  new AppError("NOT_FOUND", 404, "This household doesn't exist.");
+
+const validationFailed = (fields: Record<string, string>) =>
+  new AppError("VALIDATION_FAILED", 400, "Some fields are invalid.", {
+    fields,
+  });
+
+const phoneExists = (guestId: string) =>
+  new AppError(
+    "PHONE_EXISTS",
+    409,
+    "A household with this phone number is already on the list.",
+    { guestId },
+  );
+
+const DUPLICATE_KEY = 11000;
+
+function isObjectId(id: string): boolean {
+  return /^[0-9a-f]{24}$/i.test(id);
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/** 32 random bytes, base64url (Database Design "Tokens"). */
+function newToken(): string {
+  return randomBytes(32).toString("base64url");
+}
+
+type EventNames = ReadonlyMap<string, string>;
+
+async function eventsOf(ctx: WeddingContext): Promise<EventNames> {
+  const events = await eventNamesOf(ctx);
+  return new Map(events.map((event) => [event.id, event.name]));
+}
+
+function toView(guest: GuestDoc, events: EventNames): GuestView {
+  const invited = guest.invitedEventIds
+    .map((id) => id.toString())
+    .filter((id) => events.has(id))
+    .map((id) => ({ id, name: events.get(id)! }));
+  const answers = new Map(guest.rsvp.map((r) => [r.eventId.toString(), r]));
+  return {
+    id: guest._id.toString(),
+    name: guest.name,
+    phone: guest.phone,
+    email: guest.email ?? null,
+    side: guest.side,
+    allowedCount: guest.allowedCount,
+    invitedEvents: invited,
+    rsvp: invited.map((event) => {
+      const answer = answers.get(event.id);
+      return {
+        eventId: event.id,
+        eventName: event.name,
+        status: answer?.status ?? "PENDING",
+        count: answer ? answer.count : null,
+        respondedAt: answer ? answer.respondedAt.toISOString() : null,
+      };
+    }),
+    notes: guest.notes ?? null,
+    inviteStatus: guest.inviteStatus,
+    inviteUrl: `${getPublicEnv().appUrl}/i/${guest.token}`,
+    sentAt: guest.sentAt?.toISOString() ?? null,
+    firstOpenedAt: guest.firstOpenedAt?.toISOString() ?? null,
+    createdAt: guest.createdAt.toISOString(),
+    updatedAt: guest.updatedAt.toISOString(),
+  };
+}
+
+/** Every chosen event must be this wedding's. */
+function checkEvents(ids: readonly string[], events: EventNames): void {
+  if (ids.some((id) => !events.has(id))) {
+    throw validationFailed({
+      invitedEventIds: "Choose events from this wedding",
+    });
+  }
+}
+
+function sortKey(guest: GuestDoc, sort: GuestSort): SortKey {
+  const id = guest._id.toString();
+  if (sort === "-updatedAt") return [-guest.updatedAt.getTime(), id];
+  return [guest.name.toLocaleLowerCase("en-IN"), id];
+}
+
+/** The list's filters as a query on this wedding's households. */
+function filterOf(
+  ctx: WeddingContext,
+  query: Omit<GuestQuery, "limit" | "cursor">,
+): QueryFilter<GuestDoc> {
+  const filter: QueryFilter<GuestDoc> = { weddingId: ctx.weddingId };
+  if (query.side) filter.side = query.side;
+  if (query.inviteStatus) filter.inviteStatus = query.inviteStatus;
+  if (query.noEmail) filter.email = { $exists: false };
+  if (query.eventId) {
+    filter.invitedEventIds = query.eventId;
+    if (query.rsvp === "PENDING") {
+      filter["rsvp.eventId"] = { $ne: query.eventId };
+    } else if (query.rsvp) {
+      filter.rsvp = {
+        $elemMatch: { eventId: query.eventId, status: query.rsvp },
+      };
+    }
+  }
+  if (query.q) {
+    const digits = query.q.replace(/\D/g, "");
+    filter.$or = [
+      { name: { $regex: escapeRegExp(query.q), $options: "i" } },
+      ...(digits.length >= 3 ? [{ phone: { $regex: digits } }] : []),
+    ];
+  }
+  return filter;
+}
+
+/**
+ * The guest list (API Design `GET /guests`): filters `q` (any part of the
+ * name, or 3+ digits of the phone), `side`, `eventId`, `rsvp` for that
+ * event, `inviteStatus`, `noEmail`; by name or most recently changed;
+ * cursor paging.
+ */
+export async function listGuests(
+  ctx: WeddingContext,
+  query: GuestQuery,
+): Promise<GuestPage> {
+  const filter = filterOf(ctx, query);
+  const after = query.cursor ? decodeCursor(query.cursor) : null;
+  if (query.cursor && !after) {
+    throw validationFailed({ cursor: "This page link isn't valid" });
+  }
+
+  const { Guest } = await models();
+  const [events, guests] = await Promise.all([
+    eventsOf(ctx),
+    Guest.find(filter).limit(MAX_GUESTS),
+  ]);
+  const page = pageOf(
+    guests.map((guest) => ({ row: guest, key: sortKey(guest, query.sort) })),
+    after,
+    query.limit,
+  );
+  return {
+    guests: page.rows.map((guest) => toView(guest, events)),
+    nextCursor: page.nextCursor,
+    limit: query.limit,
+  };
+}
+
+async function findGuest(ctx: WeddingContext, id: string) {
+  if (!isObjectId(id)) throw notFound();
+  const { Guest } = await models();
+  const guest = await Guest.findOne({ _id: id, weddingId: ctx.weddingId });
+  if (!guest) throw notFound();
+  return guest;
+}
+
+/** One household with its RSVPs and link (API Design `GET /guests/{id}`). */
+export async function getGuest(
+  ctx: WeddingContext,
+  id: string,
+): Promise<GuestView> {
+  const [guest, events] = await Promise.all([
+    findGuest(ctx, id),
+    eventsOf(ctx),
+  ]);
+  return toView(guest, events);
+}
+
+/** Throws PHONE_EXISTS when another household of this wedding has the phone. */
+async function checkPhoneFree(
+  ctx: WeddingContext,
+  phone: string,
+  exceptId?: string,
+): Promise<void> {
+  const { Guest } = await models();
+  const other = await Guest.findOne(
+    {
+      weddingId: ctx.weddingId,
+      phone,
+      ...(exceptId && { _id: { $ne: exceptId } }),
+    },
+    { _id: 1 },
+  );
+  if (other) throw phoneExists(other._id.toString());
+}
+
+/** A duplicate-key error from the phone index becomes PHONE_EXISTS. */
+async function phoneClash(
+  ctx: WeddingContext,
+  phone: string,
+  err: unknown,
+): Promise<never> {
+  if ((err as { code?: number }).code === DUPLICATE_KEY) {
+    const { Guest } = await models();
+    const other = await Guest.findOne(
+      { weddingId: ctx.weddingId, phone },
+      { _id: 1 },
+    );
+    if (other) throw phoneExists(other._id.toString());
+  }
+  throw err;
+}
+
+const peopleOf = (count: number) =>
+  `${count} ${count === 1 ? "person" : "people"}`;
+
+/**
+ * Adds a household (PRD key flow F5, step 1; Admin, Manager): its
+ * invitation link is created now, status Not sent. A phone already on the
+ * list is refused with the other household's id (API Design).
+ */
+export async function createGuest(
+  ctx: WeddingContext,
+  input: CreateGuestInput,
+): Promise<GuestView> {
+  const events = await eventsOf(ctx);
+  checkEvents(input.invitedEventIds, events);
+  await checkPhoneFree(ctx, input.phone);
+
+  const { Guest } = await models();
+  const guest = await Guest.create({
+    weddingId: ctx.weddingId,
+    name: input.name,
+    phone: input.phone,
+    ...(input.email && { email: input.email }),
+    side: input.side,
+    allowedCount: input.allowedCount,
+    invitedEventIds: input.invitedEventIds,
+    ...(input.notes && { notes: input.notes }),
+    token: newToken(),
+    createdBy: ctx.userId,
+    updatedBy: ctx.userId,
+  }).catch((err) => phoneClash(ctx, input.phone, err));
+
+  await recordActivity(ctx, {
+    action: "CREATE",
+    entity: { type: "GUEST", id: guest._id.toString(), label: guest.name },
+    did: `added the household ${quoted(guest.name)} (${SIDE_LABELS[guest.side]}, ${peopleOf(guest.allowedCount)})`,
+  });
+  return toView(guest, events);
+}
+
+/**
+ * Edits a household (API Design `PATCH /guests/{id}`; Admin, Manager). Only
+ * the fields sent are written; "" clears the email or notes. Taking an
+ * event off also removes the household's answer for it. The allowed count
+ * can't drop below people already confirmed for an event.
+ */
+export async function updateGuest(
+  ctx: WeddingContext,
+  id: string,
+  input: UpdateGuestInput,
+): Promise<GuestView> {
+  const [current, events] = await Promise.all([
+    findGuest(ctx, id),
+    eventsOf(ctx),
+  ]);
+  if (input.invitedEventIds) checkEvents(input.invitedEventIds, events);
+  if (input.phone && input.phone !== current.phone) {
+    await checkPhoneFree(ctx, input.phone, id);
+  }
+
+  const invited = input.invitedEventIds ?? current.invitedEventIds.map(String);
+  const rsvp = current.rsvp.filter((r) =>
+    invited.includes(r.eventId.toString()),
+  );
+  const allowed = input.allowedCount ?? current.allowedCount;
+  const over = rsvp.find((r) => r.count > allowed);
+  if (over) {
+    throw validationFailed({
+      allowedCount: `${peopleOf(over.count)} already said they're coming to ${
+        events.get(over.eventId.toString()) ?? "an event"
+      }`,
+    });
+  }
+
+  const set: Record<string, unknown> = { updatedBy: ctx.userId };
+  const unset: Record<string, ""> = {};
+  for (const field of ["name", "phone", "side", "allowedCount"] as const) {
+    if (input[field] !== undefined) set[field] = input[field];
+  }
+  for (const field of ["email", "notes"] as const) {
+    const value = input[field];
+    if (value === undefined) continue;
+    if (value) set[field] = value;
+    else unset[field] = "";
+  }
+  if (input.invitedEventIds) {
+    set.invitedEventIds = input.invitedEventIds;
+    set.rsvp = rsvp;
+  }
+
+  const { Guest } = await models();
+  const updated = await Guest.findOneAndUpdate(
+    { _id: current._id, weddingId: ctx.weddingId },
+    { $set: set, ...(Object.keys(unset).length && { $unset: unset }) },
+    { returnDocument: "after", runValidators: true },
+  ).catch((err) => phoneClash(ctx, input.phone ?? current.phone, err));
+  if (!updated) throw notFound();
+
+  const eventList = (ids: readonly unknown[]) =>
+    ids
+      .map((eventId) => events.get(String(eventId)) ?? "")
+      .filter(Boolean)
+      .sort()
+      .join(", ");
+  const changes = changesOf(
+    {
+      name: current.name,
+      phone: current.phone,
+      email: current.email,
+      side: current.side,
+      allowedCount: current.allowedCount,
+      invitedEvents: eventList(current.invitedEventIds),
+      notes: current.notes,
+    },
+    {
+      name: input.name,
+      phone: input.phone,
+      email: input.email,
+      side: input.side,
+      allowedCount: input.allowedCount,
+      invitedEvents: input.invitedEventIds && eventList(input.invitedEventIds),
+      notes: input.notes,
+    },
+    ["phone", "email", "notes"],
+  );
+  if (changes.length > 0) {
+    await recordActivity(ctx, {
+      action: "UPDATE",
+      entity: {
+        type: "GUEST",
+        id: updated._id.toString(),
+        label: updated.name,
+      },
+      did: `edited the household ${quoted(updated.name)}`,
+      changes,
+    });
+  }
+  return toView(updated, events);
+}
+
+/**
+ * Deletes a household (Admin). Their photos will stay with the uploader's
+ * name (Database Design "What happens on delete"); none exist yet.
+ */
+export async function deleteGuest(
+  ctx: WeddingContext,
+  id: string,
+): Promise<void> {
+  const guest = await findGuest(ctx, id);
+  const { Guest } = await models();
+  await Guest.deleteOne({ _id: guest._id, weddingId: ctx.weddingId });
+  await recordActivity(ctx, {
+    action: "DELETE",
+    entity: { type: "GUEST", id: guest._id.toString(), label: guest.name },
+    did: `deleted the household ${quoted(guest.name)}`,
+  });
+}
+
+/**
+ * Adds many households to events, or takes them off (API Design `POST
+ * /guests/bulk-events`; Admin, Manager). A household keeps at least one
+ * event, so one that would be left with none is skipped and counted
+ * (decision 80). Answers for removed events go too.
+ */
+export async function bulkEvents(
+  ctx: WeddingContext,
+  input: BulkEventsInput,
+): Promise<{ updated: number; skipped: number }> {
+  const events = await eventsOf(ctx);
+  checkEvents([...input.add, ...input.remove], events);
+  const { Guest } = await models();
+  const mine = { _id: { $in: input.guestIds }, weddingId: ctx.weddingId };
+  const changed = new Set<string>();
+
+  if (input.add.length > 0) {
+    const before = await Guest.find(
+      { ...mine, invitedEventIds: { $not: { $all: input.add } } },
+      { _id: 1 },
+    );
+    before.forEach((guest) => changed.add(guest._id.toString()));
+    await Guest.updateMany(mine, {
+      $addToSet: { invitedEventIds: { $each: input.add } },
+      $set: { updatedBy: ctx.userId },
+    });
+  }
+  let skipped = 0;
+  if (input.remove.length > 0) {
+    const affected = { ...mine, invitedEventIds: { $in: input.remove } };
+    // Keeps at least one event that isn't being removed.
+    const keepsOne = {
+      ...affected,
+      invitedEventIds: {
+        $in: input.remove,
+        $elemMatch: { $nin: input.remove },
+      },
+    };
+    const [all, ok] = await Promise.all([
+      Guest.find(affected, { _id: 1 }),
+      Guest.find(keepsOne, { _id: 1 }),
+    ]);
+    skipped = all.length - ok.length;
+    ok.forEach((guest) => changed.add(guest._id.toString()));
+    await Guest.updateMany(keepsOne, {
+      $pull: {
+        invitedEventIds: { $in: input.remove },
+        rsvp: { eventId: { $in: input.remove } },
+      },
+      $set: { updatedBy: ctx.userId },
+    });
+  }
+
+  // One line per event in the activity log, not one per household.
+  for (const [ids, verb] of [
+    [input.add, "invited"],
+    [input.remove, "took off"],
+  ] as const) {
+    for (const eventId of ids) {
+      if (changed.size === 0) break;
+      const name = events.get(eventId)!;
+      await recordActivity(ctx, {
+        action: "UPDATE",
+        entity: { type: "EVENT", id: eventId, label: name },
+        did:
+          verb === "invited"
+            ? `invited ${changed.size} ${changed.size === 1 ? "household" : "households"} to ${quoted(name)}`
+            : `took ${changed.size} ${changed.size === 1 ? "household" : "households"} off ${quoted(name)}`,
+      });
+    }
+  }
+  return { updated: changed.size, skipped };
+}
+
+/**
+ * A new invitation link for a household whose link was forwarded (PRD;
+ * Admin). The old link stops working at once.
+ */
+export async function regenerateToken(
+  ctx: WeddingContext,
+  id: string,
+): Promise<GuestView> {
+  const guest = await findGuest(ctx, id);
+  const { Guest } = await models();
+  const updated = await Guest.findOneAndUpdate(
+    { _id: guest._id, weddingId: ctx.weddingId },
+    { $set: { token: newToken(), updatedBy: ctx.userId } },
+    { returnDocument: "after" },
+  );
+  if (!updated) throw notFound();
+  await recordActivity(ctx, {
+    action: "UPDATE",
+    entity: { type: "GUEST", id: guest._id.toString(), label: guest.name },
+    did: `made a new invitation link for ${quoted(guest.name)}`,
+  });
+  return toView(updated, await eventsOf(ctx));
+}
+
+/**
+ * The guest list as Excel (API Design `GET /guests/export?format=xlsx`;
+ * PRD "Guest list: Excel export with filters applied"; Admin, Manager).
+ * The first columns match the import's, so the file imports back; then one
+ * column per event with each household's answer (decision 81).
+ */
+export async function exportGuests(
+  ctx: WeddingContext,
+  query: Omit<GuestQuery, "limit" | "cursor">,
+): Promise<Uint8Array> {
+  const { Guest } = await models();
+  const [eventList, guests] = await Promise.all([
+    eventNamesOf(ctx),
+    Guest.find(filterOf(ctx, query)).limit(MAX_GUESTS),
+  ]);
+  const names = new Map(eventList.map((event) => [event.id, event.name]));
+  const sorted = guests
+    .map((guest) => ({ guest, key: sortKey(guest, query.sort) }))
+    .sort((a, b) => compareKeys(a.key, b.key))
+    .map(({ guest }) => guest);
+
+  const rows = sorted.map((guest) => {
+    const invited = guest.invitedEventIds.map(String);
+    const answers = new Map(guest.rsvp.map((r) => [r.eventId.toString(), r]));
+    return [
+      guest.name,
+      guest.phone,
+      guest.email ?? "",
+      SIDE_LABELS[guest.side],
+      guest.allowedCount,
+      invited
+        .map((id) => names.get(id))
+        .filter(Boolean)
+        .join(", "),
+      INVITE_STATUS_LABELS[guest.inviteStatus],
+      guest.notes ?? "",
+      ...eventList.map((event) => {
+        if (!invited.includes(event.id)) return "";
+        const answer = answers.get(event.id);
+        if (!answer) return RSVP_LABELS.PENDING;
+        return answer.status === "ATTENDING"
+          ? `${RSVP_LABELS.ATTENDING} (${answer.count})`
+          : RSVP_LABELS.NOT_ATTENDING;
+      }),
+    ];
+  });
+  return writeXlsx(
+    "Guests",
+    [
+      { header: "Name", width: 32 },
+      { header: "Phone", width: 16 },
+      { header: "Email", width: 28 },
+      { header: "Side", width: 14 },
+      { header: "People", width: 8 },
+      { header: "Events", width: 32 },
+      { header: "Invitation", width: 12 },
+      { header: "Notes", width: 32 },
+      ...eventList.map((event) => ({ header: event.name, width: 16 })),
+    ],
+    rows,
+  );
+}
+
+export interface GuestStats {
+  households: number;
+  /** Everyone invited: the sum of allowed counts. */
+  people: number;
+  bySide: Record<Side, { households: number; people: number }>;
+  byInviteStatus: Record<InviteStatus, number>;
+  noEmail: number;
+  /** Per event, in event order. */
+  events: {
+    eventId: string;
+    name: string;
+    households: number;
+    people: number;
+    attending: { households: number; people: number };
+    notAttending: number;
+    pending: number;
+  }[];
+}
+
+/**
+ * Households and people by side, and RSVP counts per event (API Design
+ * `GET /guests/stats`; the dashboard's Totals and RSVP summary).
+ */
+export async function guestStats(ctx: WeddingContext): Promise<GuestStats> {
+  const { Guest } = await models();
+  const [eventList, guests] = await Promise.all([
+    eventNamesOf(ctx),
+    Guest.find(
+      { weddingId: ctx.weddingId },
+      {
+        side: 1,
+        allowedCount: 1,
+        invitedEventIds: 1,
+        rsvp: 1,
+        inviteStatus: 1,
+        email: 1,
+      },
+    ).limit(MAX_GUESTS),
+  ]);
+  const stats: GuestStats = {
+    households: guests.length,
+    people: 0,
+    bySide: {
+      BRIDE: { households: 0, people: 0 },
+      GROOM: { households: 0, people: 0 },
+    },
+    byInviteStatus: { NOT_SENT: 0, SENT: 0, OPENED: 0 },
+    noEmail: 0,
+    events: eventList.map((event) => ({
+      eventId: event.id,
+      name: event.name,
+      households: 0,
+      people: 0,
+      attending: { households: 0, people: 0 },
+      notAttending: 0,
+      pending: 0,
+    })),
+  };
+  const byEvent = new Map(stats.events.map((event) => [event.eventId, event]));
+  for (const guest of guests) {
+    stats.people += guest.allowedCount;
+    stats.bySide[guest.side].households++;
+    stats.bySide[guest.side].people += guest.allowedCount;
+    stats.byInviteStatus[guest.inviteStatus]++;
+    if (!guest.email) stats.noEmail++;
+    const answers = new Map(guest.rsvp.map((r) => [r.eventId.toString(), r]));
+    for (const eventId of guest.invitedEventIds.map(String)) {
+      const event = byEvent.get(eventId);
+      if (!event) continue;
+      event.households++;
+      event.people += guest.allowedCount;
+      const answer = answers.get(eventId);
+      if (!answer) event.pending++;
+      else if (answer.status === "ATTENDING") {
+        event.attending.households++;
+        event.attending.people += answer.count;
+      } else event.notAttending++;
+    }
+  }
+  return stats;
+}
+
+/** Households and people invited, for the dashboard's Guests tile. */
+export async function guestTotals(
+  ctx: WeddingContext,
+): Promise<{ households: number; people: number }> {
+  const { Guest } = await models();
+  const [row] = await Guest.aggregate<{ households: number; people: number }>([
+    { $match: { weddingId: new Types.ObjectId(ctx.weddingId) } },
+    {
+      $group: {
+        _id: null,
+        households: { $sum: 1 },
+        people: { $sum: "$allowedCount" },
+      },
+    },
+  ]);
+  return { households: row?.households ?? 0, people: row?.people ?? 0 };
+}
+
+/**
+ * Deleting an event takes it off every household's invitation and removes
+ * their answers for it (Database Design "What happens on delete"). Events
+ * pass this in, so events doesn't import guests (decision 71). A household
+ * may be left with no events; organisers see that on its page.
+ */
+export const guestEventLinks: EventLinks = {
+  async check(ctx, eventId) {
+    const { Guest } = await models();
+    const guests = await Guest.countDocuments({
+      weddingId: ctx.weddingId,
+      invitedEventIds: eventId,
+    });
+    return { willUnlink: { tasks: 0, paidExpenses: 0, photos: 0, guests } };
+  },
+  async unlink(ctx, eventId, session) {
+    const { Guest } = await models();
+    await Guest.updateMany(
+      { weddingId: ctx.weddingId, invitedEventIds: eventId },
+      { $pull: { invitedEventIds: eventId, rsvp: { eventId } } },
+      { session },
+    );
+  },
+};
