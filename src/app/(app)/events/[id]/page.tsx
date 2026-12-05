@@ -18,6 +18,7 @@ import {
   todayInKolkata,
 } from "@/lib/format";
 import { listExpenses, listExpensesQuerySchema } from "@/modules/expenses";
+import { eventShareText, whatsappUrl } from "@/modules/invitations";
 import { listTasks, listTasksQuerySchema } from "@/modules/tasks";
 
 import { can, eventOr404, eventsContext } from "../event-access";
@@ -89,6 +90,21 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
                 Edit details
               </ButtonLink>
             ) : undefined
+          }
+          footer={
+            <a
+              href={whatsappUrl(null, eventShareText(event))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex min-h-11 items-center text-small ${linkClass}`}
+            >
+              Share on WhatsApp
+              <span aria-hidden="true"> ↗</span>
+              <span className="sr-only">
+                {" "}
+                (opens WhatsApp with the event&apos;s details)
+              </span>
+            </a>
           }
         >
           <dl className="divide-y divide-border">

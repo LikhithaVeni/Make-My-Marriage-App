@@ -88,6 +88,19 @@ const paths = {
   send: <path d="M21 3 10 14M21 3l-7 18-4-7-7-4Z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
+  clock: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" />
+      <circle cx="12" cy="9.5" r="2.5" />
+    </>
+  ),
+  dress: <path d="M9 3v3l-1.5 3L10 11 6 21h12l-4-10 2.5-2L15 6V3M9 6h6" />,
 } as const;
 
 export type IconName = keyof typeof paths;

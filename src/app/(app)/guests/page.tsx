@@ -262,7 +262,11 @@ export default async function GuestsPage(props: PageProps<"/guests">) {
               </EmptyState>
             )
           ) : (
-            <GuestList guests={page.guests} events={events} />
+            <GuestList
+              guests={page.guests}
+              events={events}
+              canBulkSend={isAdmin}
+            />
           )}
         </section>
 

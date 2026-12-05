@@ -22,7 +22,7 @@ import { eventNamesOf, type EventLinks } from "@/modules/events";
 import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
 import { getPublicEnv } from "@/platform/public-env";
-import type { WeddingContext } from "@/platform/rbac";
+import type { GuestContext, WeddingContext } from "@/platform/rbac";
 
 import {
   type GuestDoc,
@@ -33,6 +33,7 @@ import {
 import type {
   BulkEventsInput,
   CreateGuestInput,
+  GuestFilter,
   GuestQuery,
   GuestSort,
   UpdateGuestInput,
@@ -63,6 +64,9 @@ export interface GuestView {
   /** The household's invitation page (PRD: `/i/<token>`). */
   inviteUrl: string;
   sentAt: string | null;
+  /** How the invitation went out so far. */
+  sentVia: ("EMAIL" | "WHATSAPP")[];
+  lastReminderAt: string | null;
   firstOpenedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -147,6 +151,8 @@ function toView(guest: GuestDoc, events: EventNames): GuestView {
     inviteStatus: guest.inviteStatus,
     inviteUrl: `${getPublicEnv().appUrl}/i/${guest.token}`,
     sentAt: guest.sentAt?.toISOString() ?? null,
+    sentVia: [...(guest.sentVia ?? [])],
+    lastReminderAt: guest.lastReminderAt?.toISOString() ?? null,
     firstOpenedAt: guest.firstOpenedAt?.toISOString() ?? null,
     createdAt: guest.createdAt.toISOString(),
     updatedAt: guest.updatedAt.toISOString(),
@@ -603,6 +609,211 @@ export async function exportGuests(
   );
 }
 
+/** What a household's own invitation page shows of it (PRD "Invitation page"). */
+export interface InvitedHousehold {
+  ctx: GuestContext;
+  name: string;
+  allowedCount: number;
+  invitedEventIds: string[];
+  firstOpenedAt: string | null;
+}
+
+/** Tokens are 32 random bytes in base64url: 43 characters. */
+const TOKEN_SHAPE = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * The household a link belongs to, or null for an unknown, replaced or
+ * malformed link (System Design: the token lookup gives `{ guestId,
+ * weddingId }`). The token is the household's only way in.
+ */
+export async function householdByToken(
+  token: string,
+): Promise<InvitedHousehold | null> {
+  if (!TOKEN_SHAPE.test(token)) return null;
+  const { Guest } = await models();
+  const guest = await Guest.findOne(
+    { token },
+    {
+      weddingId: 1,
+      name: 1,
+      allowedCount: 1,
+      invitedEventIds: 1,
+      firstOpenedAt: 1,
+    },
+  );
+  if (!guest) return null;
+  return {
+    ctx: {
+      guestId: guest._id.toString(),
+      weddingId: guest.weddingId.toString(),
+    },
+    name: guest.name,
+    allowedCount: guest.allowedCount,
+    invitedEventIds: guest.invitedEventIds.map(String),
+    firstOpenedAt: guest.firstOpenedAt?.toISOString() ?? null,
+  };
+}
+
+/**
+ * The household opened its link for the first time: status becomes "Link
+ * opened" (PRD "Invitation status"). Later opens change nothing; returns
+ * whether this was the first.
+ */
+export async function recordFirstOpen(
+  ctx: GuestContext,
+  now = new Date(),
+): Promise<boolean> {
+  const { Guest } = await models();
+  const result = await Guest.updateOne(
+    {
+      _id: ctx.guestId,
+      weddingId: ctx.weddingId,
+      firstOpenedAt: { $exists: false },
+    },
+    { $set: { firstOpenedAt: now, inviteStatus: "OPENED" } },
+    // Not an organiser's change, so updatedAt keeps the last real edit.
+    { timestamps: false },
+  );
+  return result.modifiedCount === 1;
+}
+
+/** A household as the invitations module needs it to send (decision 83). */
+export interface SendTarget {
+  id: string;
+  name: string;
+  /** E.164. */
+  phone: string;
+  email: string | null;
+  token: string;
+  invitedEventIds: string[];
+  /** Events the household has answered (Attending or Not attending). */
+  answeredEventIds: string[];
+  inviteStatus: InviteStatus;
+  lastReminderAt: Date | null;
+}
+
+/** PRD: at most one reminder every 3 days per household. */
+export const REMINDER_GAP_MS = 3 * 24 * 60 * 60_000;
+
+function toTarget(guest: GuestDoc): SendTarget {
+  return {
+    id: guest._id.toString(),
+    name: guest.name,
+    phone: guest.phone,
+    email: guest.email ?? null,
+    token: guest.token,
+    invitedEventIds: guest.invitedEventIds.map(String),
+    answeredEventIds: guest.rsvp.map((r) => r.eventId.toString()),
+    inviteStatus: guest.inviteStatus,
+    lastReminderAt: guest.lastReminderAt ?? null,
+  };
+}
+
+/**
+ * Households to send to: chosen ones, or everyone matching the list's
+ * filters (API Design `POST /invitations/bulk`), sorted by name.
+ */
+export async function sendTargets(
+  ctx: WeddingContext,
+  selection: { guestIds: readonly string[] } | { query: GuestFilter },
+): Promise<SendTarget[]> {
+  const { Guest } = await models();
+  const filter =
+    "guestIds" in selection
+      ? {
+          weddingId: ctx.weddingId,
+          _id: { $in: selection.guestIds.filter(isObjectId) },
+        }
+      : filterOf(ctx, { ...selection.query, sort: "name" });
+  const guests = await Guest.find(filter).limit(MAX_GUESTS);
+  return guests
+    .map(toTarget)
+    .sort((a, b) =>
+      a.name.localeCompare(b.name, "en-IN", { sensitivity: "base" }),
+    );
+}
+
+/** One household to send to, or 404. */
+export async function sendTarget(
+  ctx: WeddingContext,
+  id: string,
+): Promise<SendTarget> {
+  return toTarget(await findGuest(ctx, id));
+}
+
+/**
+ * Marks households as sent an invitation (PRD "Invitation status": Not
+ * sent → Sent; a household that opened its link stays Link opened).
+ */
+export async function markInvited(
+  ctx: WeddingContext,
+  ids: readonly string[],
+  via: "EMAIL" | "WHATSAPP",
+  now = new Date(),
+): Promise<void> {
+  if (ids.length === 0) return;
+  const { Guest } = await models();
+  const mine = { weddingId: ctx.weddingId, _id: { $in: [...ids] } };
+  await Guest.updateMany(mine, {
+    $set: { sentAt: now, updatedBy: ctx.userId },
+    $addToSet: { sentVia: via },
+  });
+  await Guest.updateMany(
+    { ...mine, inviteStatus: "NOT_SENT" },
+    { $set: { inviteStatus: "SENT" } },
+  );
+}
+
+/**
+ * Takes the household's reminder slot if its last reminder is at least 3
+ * days old, in one atomic update, so organisers pressing "remind" together
+ * send one (PRD). Returns null when taken, or when the next one is allowed.
+ */
+export async function claimReminder(
+  ctx: WeddingContext,
+  id: string,
+  now = new Date(),
+): Promise<Date | null> {
+  const claimed = await claimReminders(ctx, [id], now);
+  if (claimed.length === 1) return null;
+  const guest = await findGuest(ctx, id);
+  return new Date((guest.lastReminderAt ?? now).getTime() + REMINDER_GAP_MS);
+}
+
+/** The bulk form of claimReminder: returns the ids whose slot was taken. */
+export async function claimReminders(
+  ctx: WeddingContext,
+  ids: readonly string[],
+  now = new Date(),
+): Promise<string[]> {
+  const valid = ids.filter(isObjectId);
+  if (valid.length === 0) return [];
+  const { Guest } = await models();
+  const due = {
+    weddingId: ctx.weddingId,
+    _id: { $in: valid },
+    $or: [
+      { lastReminderAt: { $exists: false } },
+      { lastReminderAt: { $lte: new Date(now.getTime() - REMINDER_GAP_MS) } },
+    ],
+  };
+  if (valid.length === 1) {
+    const result = await Guest.updateOne(due, {
+      $set: { lastReminderAt: now, updatedBy: ctx.userId },
+    });
+    return result.modifiedCount === 1 ? valid : [];
+  }
+  const candidates = await Guest.find(due, { _id: 1 });
+  const claimed = candidates.map((guest) => guest._id.toString());
+  if (claimed.length > 0) {
+    await Guest.updateMany(
+      { ...due, _id: { $in: claimed } },
+      { $set: { lastReminderAt: now, updatedBy: ctx.userId } },
+    );
+  }
+  return claimed;
+}
+
 export interface GuestStats {
   households: number;
   /** Everyone invited: the sum of allowed counts. */
@@ -685,22 +896,52 @@ export async function guestStats(ctx: WeddingContext): Promise<GuestStats> {
   return stats;
 }
 
-/** Households and people invited, for the dashboard's Guests tile. */
-export async function guestTotals(
-  ctx: WeddingContext,
-): Promise<{ households: number; people: number }> {
+/**
+ * Households and people invited, for the dashboard's Guests tile, and
+ * households by invitation status for its Invitations card (decision 84).
+ */
+export async function guestTotals(ctx: WeddingContext): Promise<{
+  households: number;
+  people: number;
+  invitations: Record<"notSent" | "sent" | "opened" | "noEmail", number>;
+}> {
   const { Guest } = await models();
-  const [row] = await Guest.aggregate<{ households: number; people: number }>([
+  const is = (status: InviteStatus) => ({
+    $sum: { $cond: [{ $eq: ["$inviteStatus", status] }, 1, 0] },
+  });
+  const [row] = await Guest.aggregate<{
+    households: number;
+    people: number;
+    notSent: number;
+    sent: number;
+    opened: number;
+    noEmail: number;
+  }>([
     { $match: { weddingId: new Types.ObjectId(ctx.weddingId) } },
     {
       $group: {
         _id: null,
         households: { $sum: 1 },
         people: { $sum: "$allowedCount" },
+        notSent: is("NOT_SENT"),
+        sent: is("SENT"),
+        opened: is("OPENED"),
+        noEmail: {
+          $sum: { $cond: [{ $ifNull: ["$email", false] }, 0, 1] },
+        },
       },
     },
   ]);
-  return { households: row?.households ?? 0, people: row?.people ?? 0 };
+  return {
+    households: row?.households ?? 0,
+    people: row?.people ?? 0,
+    invitations: {
+      notSent: row?.notSent ?? 0,
+      sent: row?.sent ?? 0,
+      opened: row?.opened ?? 0,
+      noEmail: row?.noEmail ?? 0,
+    },
+  };
 }
 
 /**

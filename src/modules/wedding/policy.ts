@@ -8,6 +8,8 @@ export const weddingPolicy = {
   // Admins edit them.
   "wedding.view": ["ADMIN", "MANAGER", "PHOTOGRAPHER"],
   "wedding.update": ["ADMIN"],
+  // API Design `PATCH /wedding/website`; PRD: only Admins publish.
+  "website.update": ["ADMIN"],
   "members.list": ["ADMIN"],
   "members.invite": ["ADMIN"],
   "members.update": ["ADMIN"],

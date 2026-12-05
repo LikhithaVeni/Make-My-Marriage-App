@@ -9,12 +9,13 @@ import { randomBytes } from "node:crypto";
 
 import type { ClientSession } from "mongoose";
 
+import { kolkataDateOf } from "@/lib/format";
 import { googleMapsSearch } from "@/lib/maps";
 import { changesOf, quoted, recordActivity } from "@/modules/activity";
 import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
 import { getPublicEnv } from "@/platform/public-env";
-import type { WeddingContext } from "@/platform/rbac";
+import type { GuestContext, WeddingContext } from "@/platform/rbac";
 
 import { type EventDoc, eventModels } from "./model";
 import { eventsPolicy } from "./policy";
@@ -107,6 +108,69 @@ export async function listEvents(ctx: WeddingContext): Promise<EventView[]> {
     _id: 1,
   });
   return events.map((event) => toView(event, ctx));
+}
+
+/** An event as a guest household sees it on its invitation page. */
+export interface GuestEventView {
+  id: string;
+  name: string;
+  startAt: string;
+  endAt: string;
+  muhurthamAt: string | null;
+  venue: { name: string; address: string; mapUrl: string };
+  dressCode: string | null;
+  instructions: string | null;
+}
+
+/**
+ * The events a household is invited to, earliest first, with what PRD
+ * "Invitation page" lists: date, time, venue, map link, dress code and
+ * instructions. Nothing organiser-only (decision 82).
+ */
+export async function eventsForGuest(
+  ctx: GuestContext,
+  eventIds: readonly string[],
+): Promise<GuestEventView[]> {
+  const ids = eventIds.filter(isObjectId);
+  if (ids.length === 0) return [];
+  const { Event } = await models();
+  const events = await Event.find({
+    weddingId: ctx.weddingId,
+    _id: { $in: ids },
+  }).sort({ startAt: 1, sortOrder: 1, _id: 1 });
+  return events.map((event) => ({
+    id: event._id.toString(),
+    name: event.name,
+    startAt: event.startAt.toISOString(),
+    endAt: event.endAt.toISOString(),
+    muhurthamAt: event.muhurthamAt?.toISOString() ?? null,
+    venue: {
+      name: event.venue.name,
+      address: event.venue.address,
+      mapUrl: event.venue.mapUrl ?? googleMapsSearch(event.venue),
+    },
+    dressCode: event.dressCode ?? null,
+    instructions: event.instructions ?? null,
+  }));
+}
+
+/**
+ * The wedding's events for its public website when an Admin lists them:
+ * names and dates only (PRD: venues, timings and dress code stay off the
+ * public view, so a shared link doesn't say when homes will be empty).
+ */
+export async function publicEventsOf(
+  ctx: Pick<WeddingContext, "weddingId">,
+): Promise<{ name: string; date: string }[]> {
+  const { Event } = await models();
+  const events = await Event.find(
+    { weddingId: ctx.weddingId },
+    { name: 1, startAt: 1 },
+  ).sort({ startAt: 1, sortOrder: 1, _id: 1 });
+  return events.map((event) => ({
+    name: event.name,
+    date: kolkataDateOf(event.startAt),
+  }));
 }
 
 async function findEvent(ctx: WeddingContext, id: string) {

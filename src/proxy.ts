@@ -45,6 +45,8 @@ export const config = {
     "/expenses/:path*",
     "/vendors/:path*",
     "/guests/:path*",
+    "/invitations/:path*",
+    "/website/:path*",
     "/gallery/:path*",
     "/settings/:path*",
     "/activity/:path*",

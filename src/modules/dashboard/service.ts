@@ -13,6 +13,7 @@ import { guestTotals } from "@/modules/guests";
 import { taskOverview } from "@/modules/tasks";
 import { vendorTotals, weddingDayContacts } from "@/modules/vendors";
 import { getWedding, organisersOf } from "@/modules/wedding";
+import { getPublicEnv } from "@/platform/public-env";
 import type { WeddingContext } from "@/platform/rbac";
 
 import { type Dashboard, dashboardSchema, MY_TASKS_LIMIT } from "./schemas";
@@ -71,6 +72,11 @@ export async function getDashboard(
       households: guests.households,
       people: guests.people,
     },
+    website: {
+      published: wedding.website.published,
+      url: `${getPublicEnv().appUrl}/w/${wedding.slug}`,
+    },
+    invitations: guests.invitations,
     rsvp: null,
     // "Spent" is what's Paid; "pending" what's Pending (decision 39).
     money: {

@@ -84,6 +84,20 @@ export const dashboardSchema = z.object({
     households: count.nullable(),
     people: count.nullable(),
   }),
+  // The wedding website (decision 86): published or not, and its link.
+  website: z.object({
+    published: z.boolean(),
+    url: z.string().url(),
+  }),
+  // Invitations (decision 84): households by invitation status.
+  invitations: z
+    .object({
+      notSent: count,
+      sent: count,
+      opened: count,
+      noEmail: count,
+    })
+    .nullable(),
   // RSVP (Phase 2).
   rsvp: z
     .object({

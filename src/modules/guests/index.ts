@@ -1,6 +1,8 @@
 // Public entry point of the guests module: exports its service and types.
 export {
   bulkEvents,
+  claimReminder,
+  claimReminders,
   createGuest,
   deleteGuest,
   exportGuests,
@@ -8,12 +10,20 @@ export {
   guestEventLinks,
   guestStats,
   guestTotals,
+  householdByToken,
   listGuests,
+  markInvited,
+  recordFirstOpen,
   regenerateToken,
+  REMINDER_GAP_MS,
+  sendTarget,
+  sendTargets,
   updateGuest,
   type GuestPage,
   type GuestStats,
   type GuestView,
+  type InvitedHousehold,
+  type SendTarget,
 } from "./service";
 export {
   checkImport,
@@ -37,6 +47,7 @@ export {
   bulkEventsSchema,
   createGuestSchema,
   GUEST_SORTS,
+  guestFilterSchema,
   importCommitSchema,
   listGuestsQuerySchema,
   parseExportQuery,
@@ -48,6 +59,7 @@ export {
 export type {
   BulkEventsInput,
   CreateGuestInput,
+  GuestFilter,
   GuestQuery,
   ImportCommitInput,
   UpdateGuestInput,

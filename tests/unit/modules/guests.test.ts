@@ -540,8 +540,17 @@ describe.skipIf(!TEST_DB_URI)("guests service", () => {
     await answer(a.id, sangeet, "ATTENDING", 3);
     await answer(b.id, sangeet, "NOT_ATTENDING", 0);
 
-    expect(await guestTotals(ctx)).toEqual({ households: 2, people: 7 });
-    expect(await guestTotals(context())).toEqual({ households: 0, people: 0 });
+    expect(await guestTotals(ctx)).toMatchObject({ households: 2, people: 7 });
+    expect((await guestTotals(ctx)).invitations).toMatchObject({
+      notSent: 2,
+      sent: 0,
+      opened: 0,
+    });
+    expect(await guestTotals(context())).toEqual({
+      households: 0,
+      people: 0,
+      invitations: { notSent: 0, sent: 0, opened: 0, noEmail: 0 },
+    });
     const stats = await guestStats(ctx);
     expect(stats).toMatchObject({
       households: 2,
