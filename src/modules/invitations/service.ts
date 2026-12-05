@@ -8,7 +8,11 @@ import "server-only";
 
 import { formatDayMonth, kolkataDateOf } from "@/lib/format";
 import { quoted, recordActivity } from "@/modules/activity";
-import { eventsForGuest, type GuestEventView } from "@/modules/events";
+import {
+  eventsForGuest,
+  type GuestEventView,
+  publicEventsOf,
+} from "@/modules/events";
 import {
   claimReminder,
   claimReminders,
@@ -23,7 +27,12 @@ import {
   type EmailPayload,
   notificationJobHandlers,
 } from "@/modules/notifications";
-import { getWedding, monogramOf, type WeddingView } from "@/modules/wedding";
+import {
+  getWedding,
+  monogramOf,
+  weddingBySlug,
+  type WeddingView,
+} from "@/modules/wedding";
 import { emailIsSetUp } from "@/platform/email";
 import { AppError } from "@/platform/errors";
 import {
@@ -60,6 +69,8 @@ export interface InvitationView {
     groomName: string;
     monogram: string;
     tagline: string;
+    /** The wedding website's description (PRD: the personal view has it too). */
+    description: string | null;
     /** YYYY-MM-DD, India. */
     date: string;
     city: string;
@@ -100,11 +111,74 @@ export async function openInvitation(
       groomName: wedding.groomName,
       monogram: monogramOf(wedding),
       tagline: wedding.tagline,
+      description: wedding.description,
       date: wedding.date,
       city: wedding.city,
     },
     events,
     preview,
+  };
+}
+
+// ---------------------------------------------------------------- website
+
+/** The public wedding website (API Design `GET /public/w/{slug}`). */
+export type WebsiteView =
+  | {
+      published: false;
+      /** Only the wedding's name, for the "coming soon" page. */
+      title: string;
+    }
+  | {
+      published: true;
+      title: string;
+      brideName: string;
+      groomName: string;
+      monogram: string;
+      tagline: string;
+      description: string | null;
+      /** YYYY-MM-DD, India. */
+      date: string;
+      city: string;
+      /** Names and dates, when an Admin lists them; otherwise null. */
+      events: { name: string; date: string }[] | null;
+      /**
+       * An organiser of this wedding is looking at a site that isn't
+       * published yet (decision 85).
+       */
+      preview: boolean;
+    };
+
+/**
+ * The website at `/w/<slug>`, or null for an address no wedding has. An
+ * unpublished site gives only its title, so it can say "coming soon";
+ * the wedding's own organisers see it anyway, marked as a preview.
+ */
+export async function publicWebsite(
+  slug: string,
+  viewer: { weddingId: string | null } = { weddingId: null },
+): Promise<WebsiteView | null> {
+  const wedding = await weddingBySlug(slug);
+  if (!wedding) return null;
+  const organiser = viewer.weddingId === wedding.id;
+  if (!wedding.website.published && !organiser) {
+    return { published: false, title: wedding.title };
+  }
+  const events = wedding.website.showEventsPublicly
+    ? await publicEventsOf({ weddingId: wedding.id })
+    : null;
+  return {
+    published: true,
+    title: wedding.title,
+    brideName: wedding.brideName,
+    groomName: wedding.groomName,
+    monogram: monogramOf(wedding),
+    tagline: wedding.tagline,
+    description: wedding.description,
+    date: wedding.date,
+    city: wedding.city,
+    events,
+    preview: !wedding.website.published,
   };
 }
 

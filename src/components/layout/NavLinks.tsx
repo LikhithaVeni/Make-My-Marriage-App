@@ -45,7 +45,7 @@ const mainItems: NavItem[] = [
     label: "Website & livestream",
     href: "/website",
     icon: "globe",
-    available: false,
+    available: true,
   },
   { label: "Activity", href: "/activity", icon: "history", available: true },
 ];

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 
 import { ComingSoonCard } from "@/components/dashboard/ComingSoonCard";
 import { InvitationsCard } from "@/components/dashboard/InvitationsCard";
+import { WebsiteCard } from "@/components/dashboard/WebsiteCard";
 import { CountdownCard } from "@/components/dashboard/CountdownCard";
 import { GettingStartedCard } from "@/components/dashboard/GettingStartedCard";
 import { MyTasksCard } from "@/components/dashboard/MyTasksCard";
@@ -98,14 +99,7 @@ export default async function DashboardPage() {
             link={{ label: "Open gallery", href: "/gallery" }}
             className="min-w-0"
           />
-          <ComingSoonCard
-            title="Wedding website"
-            icon="globe"
-            comesWith="Comes with the website in Phase 2"
-            description="Your public wedding page link to copy or share on WhatsApp, and the livestream."
-            link={{ label: "Website settings", href: "/website" }}
-            className="min-w-0"
-          />
+          <WebsiteCard website={dashboard.website} className="min-w-0" />
           <WeddingDayContactsCard
             contacts={dashboard.weddingDayContacts}
             className="min-w-0"

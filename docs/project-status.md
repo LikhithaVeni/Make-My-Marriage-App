@@ -37,12 +37,37 @@ branch), **Next**, **Later**.
 | Notifications and jobs runner                  | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
 | Dashboard matches the new Stitch design        | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
 | Guests (`/guests`)                             | Done        | PRs #28, #29, #30                  | 2026-12-03 |
-| Invitations (`/i/<token>`, sending)            | In progress | `feature/invitations-ui`           | 2026-12-04 |
+| Invitations (`/i/<token>`, sending)            | Done        | PRs #33, #34, #35                  | 2026-12-04 |
+| Wedding website (`/w/<slug>`)                  | In progress | `feature/website`                  | 2026-12-05 |
 | Landing page: features, how it works, footer   | Later       | —                                  | —          |
 
 ## Log
 
-### 2026-12-04: Invitations (In progress)
+### 2026-12-05: Wedding website (In progress)
+
+- **W2, the screens, is built (decision 86):** the **Website** page in
+  the menu (Publish or Unpublish, show event names and dates, copy the
+  link, share it on WhatsApp, preview, and what visitors see; Managers
+  can only see and share), the dashboard's Wedding website card with
+  the status and link, and the description on each household's
+  invitation page.
+- Tested: a browser test on a 360 px phone of publishing, the events
+  switch, a Manager's limits and the invitation page; looked at on phone
+  and desktop.
+- **W1, the public page and API (decision 85):** `/w/<web
+address>` shows the couple, tagline, date and city, the description
+  and, if an Admin chooses, each event's name and date, never venues or
+  times. Until published it says "coming soon"; the wedding's organisers
+  see a preview. Admins publish, unpublish and choose whether events are
+  listed through `PATCH /wedding/website`. Not indexed; 30 visits a
+  minute per IP.
+- Tested: unit and database tests (coming soon, preview, events only
+  when chosen, nothing private, Activity); a browser test of every state
+  on a 360 px phone; looked at on phone and desktop.
+- **Next:** merge W1 and W2 together; the website is then done. Then
+  RSVP.
+
+### 2026-12-04: Invitations (Done, PRs #33, #34, #35)
 
 - **I3, the screens, is built (decision 84):** each household's page
   shows how and when it was sent, with Email the invitation, Share on
@@ -57,7 +82,7 @@ branch), **Next**, **Later**.
 - Tested: a browser test on a 360 px phone of every screen (WhatsApp
   answered locally, email off), the Manager's limits, and the event
   share; looked at on phone and desktop.
-- I2 merged in PR #34.
+- I1 merged in PR #33, I2 in PR #34, I3 in PR #35.
 - **I2, sending (decision 83):** email one household's
   invitation or a reminder (Admins and Managers); a WhatsApp link with
   the invitation or reminder typed in, which marks the household Sent;
@@ -69,7 +94,6 @@ branch), **Next**, **Later**.
 - Tested: unit and database tests of the words, WhatsApp links, Sent
   status, double presses, reminder rules and bulk counts; a browser test
   of the API's roles, statuses and activity.
-- I1 merged in PR #33.
 - **I1, the invitation page (decision 82):** each household's
   link (`/i/<token>`) opens, with no login, a page in the Stitch design:
   "Dear Sharma family", the couple, date and city, seats reserved, and
@@ -81,8 +105,7 @@ branch), **Next**, **Later**.
   first open once, previews not counted); browser tests of the page on a
   360 px phone, a replaced link, and the public API's privacy and rate
   limit; looked at on phone and desktop.
-- **Next:** merge I3; Invitations is then done. Then the wedding
-  website, then RSVP.
+- **Next:** release to production; then the wedding website, then RSVP.
 
 ### 2026-12-03: Guests (Done, PRs #28, #29, #30)
 
@@ -624,8 +647,11 @@ branch), **Next**, **Later**.
    uptime monitor on `/api/health` (decision 67).
 3. **Guests indexes in production** (released in PR #32): run
    `pnpm db:indexes --database mmm_prod` if not done yet.
-4. **Phase 2:** invitations (I1 and I2 merged, I3 screens in review),
-   then website, RSVP and headcount exports.
+4. **Release Invitations** (PRs #33–#35) from `dev` to `main`. After it,
+   set up production email (Gmail or Resend) before sending real
+   invitations; the Invitations page warns while it isn't.
+5. **Phase 2:** the wedding website (W1 and W2 in review), then RSVP and
+   headcount exports.
 
 ## Roadmap
 
@@ -636,7 +662,7 @@ it starts.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                         |
 | Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner ✔ → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
-| Phase 2 (May – Sep 2027)      | Guests and CSV import ✔ → invitations → public and personal website → RSVP → headcount exports                                                             |
+| Phase 2 (May – Sep 2027)      | Guests and CSV import ✔ → invitations ✔ → public and personal website → RSVP → headcount exports                                                           |
 | Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                    |
 | Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                    |
 
@@ -651,7 +677,7 @@ released on 2 December 2026 (PR #26), months ahead of plan.
 
 | What                                                                       | Goes away with                                         |
 | -------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Sidebar items marked "Soon": Gallery, Website & livestream                 | Their Phase 2 and 3 features                           |
+| Sidebar items marked "Soon": Gallery                                       | Their Phase 2 and 3 features                           |
 | Verification, reset and invite emails skip the job queue                   | A later change (decision 78)                           |
 | Receipts, vendor documents and the wedding's cover image can't be uploaded | File storage (R2, Phase 3)                             |
 | Wedding-day contacts list only vendors                                     | Phone numbers on accounts (not in Database Design yet) |
