@@ -139,6 +139,14 @@ function Invitation({ invitation }: { invitation: InvitationView }) {
         <Badge>Household link</Badge>
       </div>
 
+      {wedding.description && (
+        <p
+          className={`p-5 wrap-anywhere whitespace-pre-line text-text ${card}`}
+        >
+          {wedding.description}
+        </p>
+      )}
+
       <section aria-label="Your events" className="flex flex-col gap-5">
         {events.length === 0 ? (
           <p className={`p-5 text-center text-text-muted ${card}`}>

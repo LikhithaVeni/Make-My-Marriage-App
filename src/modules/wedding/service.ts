@@ -40,6 +40,7 @@ import {
   PAST_DATE_MESSAGE,
   SLUG_PATTERN,
   type UpdateMemberInput,
+  type UpdateWebsiteInput,
   type UpdateWeddingInput,
 } from "./schemas";
 
@@ -391,6 +392,82 @@ const sha256 = (value: string) =>
 const randomToken = () => randomBytes(32).toString("base64url");
 
 /** A member as the members page shows them. */
+/**
+ * Publishes or unpublishes the wedding website, or changes whether its
+ * public view lists the events (API Design `PATCH /wedding/website`;
+ * Admin). Only the flags sent are written.
+ */
+export async function updateWebsite(
+  ctx: WeddingContext,
+  input: UpdateWebsiteInput,
+): Promise<WeddingView> {
+  const { Wedding } = await models();
+  const current = await Wedding.findById(ctx.weddingId);
+  if (!current) {
+    throw new AppError("NOT_FOUND", 404, "This wedding doesn't exist.");
+  }
+  const set: Record<string, boolean> = {};
+  if (input.published !== undefined) {
+    set["website.published"] = input.published;
+  }
+  if (input.showEventsPublicly !== undefined) {
+    set["website.showEventsPublicly"] = input.showEventsPublicly;
+  }
+  const updated = await Wedding.findByIdAndUpdate(
+    current._id,
+    { $set: set },
+    { returnDocument: "after" },
+  );
+  if (!updated) {
+    throw new AppError("NOT_FOUND", 404, "This wedding doesn't exist.");
+  }
+
+  const did: string[] = [];
+  if (
+    input.published !== undefined &&
+    input.published !== current.website.published
+  ) {
+    did.push(
+      input.published
+        ? "published the wedding website"
+        : "unpublished the wedding website",
+    );
+  }
+  if (
+    input.showEventsPublicly !== undefined &&
+    input.showEventsPublicly !== current.website.showEventsPublicly
+  ) {
+    did.push(
+      input.showEventsPublicly
+        ? "listed the events on the public website"
+        : "took the events off the public website",
+    );
+  }
+  for (const line of did) {
+    await recordActivity(ctx, {
+      action: "UPDATE",
+      entity: {
+        type: "WEDDING",
+        id: updated._id.toString(),
+        label: updated.title,
+      },
+      did: line,
+    });
+  }
+  return toView(updated);
+}
+
+/**
+ * The wedding at a website address (`/w/<slug>`), or null. For the public
+ * website only: anyone may ask (API Design "Public endpoints").
+ */
+export async function weddingBySlug(slug: string): Promise<WeddingView | null> {
+  if (slug.length > 80 || !SLUG_PATTERN.test(slug)) return null;
+  const { Wedding } = await models();
+  const wedding = await Wedding.findOne({ slug });
+  return wedding ? toView(wedding) : null;
+}
+
 export interface MemberView {
   userId: string;
   name: string;

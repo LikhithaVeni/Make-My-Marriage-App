@@ -76,6 +76,22 @@ export const updateWeddingSchema = z
     message: "Nothing to change",
   });
 
+/**
+ * PATCH /wedding/website (API Design; PRD "Wedding website"): publish or
+ * unpublish, and whether the public view lists the events (decision 85).
+ */
+export const updateWebsiteSchema = z
+  .object({
+    published: z.boolean().optional(),
+    showEventsPublicly: z.boolean().optional(),
+  })
+  .strict()
+  .refine((value) => Object.values(value).some((v) => v !== undefined), {
+    message: "Nothing to change",
+  });
+
+export type UpdateWebsiteInput = z.output<typeof updateWebsiteSchema>;
+
 /** Roles an Admin can give through an invite (the photographer is separate). */
 export const organiserRole = z.enum(["ADMIN", "MANAGER"], {
   error: "Choose Admin or Manager",

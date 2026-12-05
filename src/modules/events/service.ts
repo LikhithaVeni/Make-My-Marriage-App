@@ -9,6 +9,7 @@ import { randomBytes } from "node:crypto";
 
 import type { ClientSession } from "mongoose";
 
+import { kolkataDateOf } from "@/lib/format";
 import { googleMapsSearch } from "@/lib/maps";
 import { changesOf, quoted, recordActivity } from "@/modules/activity";
 import { connectDb } from "@/platform/db";
@@ -150,6 +151,25 @@ export async function eventsForGuest(
     },
     dressCode: event.dressCode ?? null,
     instructions: event.instructions ?? null,
+  }));
+}
+
+/**
+ * The wedding's events for its public website when an Admin lists them:
+ * names and dates only (PRD: venues, timings and dress code stay off the
+ * public view, so a shared link doesn't say when homes will be empty).
+ */
+export async function publicEventsOf(
+  ctx: Pick<WeddingContext, "weddingId">,
+): Promise<{ name: string; date: string }[]> {
+  const { Event } = await models();
+  const events = await Event.find(
+    { weddingId: ctx.weddingId },
+    { name: 1, startAt: 1 },
+  ).sort({ startAt: 1, sortOrder: 1, _id: 1 });
+  return events.map((event) => ({
+    name: event.name,
+    date: kolkataDateOf(event.startAt),
   }));
 }
 

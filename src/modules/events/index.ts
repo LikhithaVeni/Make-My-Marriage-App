@@ -8,6 +8,7 @@ export {
   eventsForGuest,
   getEvent,
   listEvents,
+  publicEventsOf,
   updateEvent,
   type DeleteCheck,
   type EventLinks,
