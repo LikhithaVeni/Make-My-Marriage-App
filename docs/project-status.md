@@ -9,40 +9,40 @@ branch), **Next**, **Later**.
 
 ## Summary
 
-| Feature                                        | Status      | Branch / PR                        | Updated    |
-| ---------------------------------------------- | ----------- | ---------------------------------- | ---------- |
-| Foundation scaffold                            | Done        | `dev` (first commits)              | 2026-11-03 |
-| Dashboard (sample data)                        | Done        | `feature/dashboard`, PR #1         | 2026-11-04 |
-| Landing page (homepage), sign-up and log-in UI | Done        | `feature/landing`, PR #2           | 2026-11-05 |
-| Permission checks and rate limits (platform)   | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Accounts: database, sign-up and log-in API     | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Dashboard only after login (`proxy.ts`)        | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Create wedding (`/wedding/new`)                | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Email verification and forgot password         | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Landing page knows who's signed in             | Done        | `feature/landing-session`, PR #4   | 2026-11-11 |
-| Members and invites                            | Done        | `feature/members`, PR #5           | 2026-11-13 |
-| Email (Gmail, or Resend)                       | Done        | `feature/email`, PR #6             | 2026-11-15 |
-| Wedding settings (`/settings/wedding`)         | Done        | `feature/wedding-settings`, PR #7  | 2026-11-16 |
-| Deployment (Vercel, Production from `main`)    | Done        | `feature/deploy`, PR #8            | 2026-11-16 |
-| Database indexes in production (`db:indexes`)  | Done        | `fix/db-indexes`, PR #9            | 2026-11-16 |
-| Emailed links never use localhost on Vercel    | Done        | `fix/app-url`, PR #10              | 2026-11-17 |
-| Events (`/events`)                             | Done        | `feature/events`, PR #12           | 2026-11-17 |
-| Tasks (`/tasks`)                               | Done        | `feature/tasks`, PR #14            | 2026-11-17 |
-| Next.js security upgrade (16.4.3 → 16.4.5)     | Done        | `fix/next-security`, PR #16        | 2026-11-17 |
-| Dashboard on real data                         | Done        | `feature/dashboard-real`, PR #18   | 2026-11-18 |
-| Expenses (`/expenses`)                         | Done        | `feature/expenses`, PR #19         | 2026-11-18 |
-| Vendors (`/vendors`)                           | Done        | `feature/vendors`, PR #20          | 2026-11-18 |
-| Clearer "Get started" checklist                | Done        | `fix/getting-started`, PR #22      | 2026-11-18 |
-| Activity log (`/activity`)                     | Done        | `feature/activity-log`, PR #23     | 2026-12-01 |
-| Notifications and jobs runner                  | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
-| Dashboard matches the new Stitch design        | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
-| Guests (`/guests`)                             | Done        | PRs #28, #29, #30                  | 2026-12-03 |
-| Invitations (`/i/<token>`, sending)            | In progress | `feature/invitations-ui`           | 2026-12-04 |
-| Landing page: features, how it works, footer   | Later       | —                                  | —          |
+| Feature                                        | Status | Branch / PR                        | Updated    |
+| ---------------------------------------------- | ------ | ---------------------------------- | ---------- |
+| Foundation scaffold                            | Done   | `dev` (first commits)              | 2026-11-03 |
+| Dashboard (sample data)                        | Done   | `feature/dashboard`, PR #1         | 2026-11-04 |
+| Landing page (homepage), sign-up and log-in UI | Done   | `feature/landing`, PR #2           | 2026-11-05 |
+| Permission checks and rate limits (platform)   | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Accounts: database, sign-up and log-in API     | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Dashboard only after login (`proxy.ts`)        | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Create wedding (`/wedding/new`)                | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Email verification and forgot password         | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Landing page knows who's signed in             | Done   | `feature/landing-session`, PR #4   | 2026-11-11 |
+| Members and invites                            | Done   | `feature/members`, PR #5           | 2026-11-13 |
+| Email (Gmail, or Resend)                       | Done   | `feature/email`, PR #6             | 2026-11-15 |
+| Wedding settings (`/settings/wedding`)         | Done   | `feature/wedding-settings`, PR #7  | 2026-11-16 |
+| Deployment (Vercel, Production from `main`)    | Done   | `feature/deploy`, PR #8            | 2026-11-16 |
+| Database indexes in production (`db:indexes`)  | Done   | `fix/db-indexes`, PR #9            | 2026-11-16 |
+| Emailed links never use localhost on Vercel    | Done   | `fix/app-url`, PR #10              | 2026-11-17 |
+| Events (`/events`)                             | Done   | `feature/events`, PR #12           | 2026-11-17 |
+| Tasks (`/tasks`)                               | Done   | `feature/tasks`, PR #14            | 2026-11-17 |
+| Next.js security upgrade (16.4.3 → 16.4.5)     | Done   | `fix/next-security`, PR #16        | 2026-11-17 |
+| Dashboard on real data                         | Done   | `feature/dashboard-real`, PR #18   | 2026-11-18 |
+| Expenses (`/expenses`)                         | Done   | `feature/expenses`, PR #19         | 2026-11-18 |
+| Vendors (`/vendors`)                           | Done   | `feature/vendors`, PR #20          | 2026-11-18 |
+| Clearer "Get started" checklist                | Done   | `fix/getting-started`, PR #22      | 2026-11-18 |
+| Activity log (`/activity`)                     | Done   | `feature/activity-log`, PR #23     | 2026-12-01 |
+| Notifications and jobs runner                  | Done   | `feature/notifications`, PR #25    | 2026-12-02 |
+| Dashboard matches the new Stitch design        | Done   | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
+| Guests (`/guests`)                             | Done   | PRs #28, #29, #30                  | 2026-12-03 |
+| Invitations (`/i/<token>`, sending)            | Done   | PRs #33, #34, #35                  | 2026-12-04 |
+| Landing page: features, how it works, footer   | Later  | —                                  | —          |
 
 ## Log
 
-### 2026-12-04: Invitations (In progress)
+### 2026-12-04: Invitations (Done, PRs #33, #34, #35)
 
 - **I3, the screens, is built (decision 84):** each household's page
   shows how and when it was sent, with Email the invitation, Share on
@@ -57,7 +57,7 @@ branch), **Next**, **Later**.
 - Tested: a browser test on a 360 px phone of every screen (WhatsApp
   answered locally, email off), the Manager's limits, and the event
   share; looked at on phone and desktop.
-- I2 merged in PR #34.
+- I1 merged in PR #33, I2 in PR #34, I3 in PR #35.
 - **I2, sending (decision 83):** email one household's
   invitation or a reminder (Admins and Managers); a WhatsApp link with
   the invitation or reminder typed in, which marks the household Sent;
@@ -69,7 +69,6 @@ branch), **Next**, **Later**.
 - Tested: unit and database tests of the words, WhatsApp links, Sent
   status, double presses, reminder rules and bulk counts; a browser test
   of the API's roles, statuses and activity.
-- I1 merged in PR #33.
 - **I1, the invitation page (decision 82):** each household's
   link (`/i/<token>`) opens, with no login, a page in the Stitch design:
   "Dear Sharma family", the couple, date and city, seats reserved, and
@@ -81,8 +80,7 @@ branch), **Next**, **Later**.
   first open once, previews not counted); browser tests of the page on a
   360 px phone, a replaced link, and the public API's privacy and rate
   limit; looked at on phone and desktop.
-- **Next:** merge I3; Invitations is then done. Then the wedding
-  website, then RSVP.
+- **Next:** release to production; then the wedding website, then RSVP.
 
 ### 2026-12-03: Guests (Done, PRs #28, #29, #30)
 
@@ -624,8 +622,11 @@ branch), **Next**, **Later**.
    uptime monitor on `/api/health` (decision 67).
 3. **Guests indexes in production** (released in PR #32): run
    `pnpm db:indexes --database mmm_prod` if not done yet.
-4. **Phase 2:** invitations (I1 and I2 merged, I3 screens in review),
-   then website, RSVP and headcount exports.
+4. **Release Invitations** (PRs #33–#35) from `dev` to `main`. After it,
+   set up production email (Gmail or Resend) before sending real
+   invitations; the Invitations page warns while it isn't.
+5. **Phase 2:** the wedding website next, then RSVP and headcount
+   exports.
 
 ## Roadmap
 
@@ -636,7 +637,7 @@ it starts.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                         |
 | Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner ✔ → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
-| Phase 2 (May – Sep 2027)      | Guests and CSV import ✔ → invitations → public and personal website → RSVP → headcount exports                                                             |
+| Phase 2 (May – Sep 2027)      | Guests and CSV import ✔ → invitations ✔ → public and personal website → RSVP → headcount exports                                                           |
 | Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                    |
 | Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                    |
 
