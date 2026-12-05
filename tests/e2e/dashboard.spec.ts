@@ -40,7 +40,9 @@ test("every card shows, and unbuilt ones say what they come with", async ({
   ]) {
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }
-  await expect(page.getByText("Comes with RSVPs in Phase 2")).toBeVisible();
+  await expect(
+    page.getByText("Comes with the gallery in Phase 3"),
+  ).toBeVisible();
   // The signed-in wedding heads the menu.
   await expect(page.getByText("E2E weds Test").first()).toBeVisible();
 });

@@ -1,5 +1,6 @@
 // Public entry point of the guests module: exports its service and types.
 export {
+  answerRsvp,
   bulkEvents,
   claimReminder,
   claimReminders,
@@ -16,6 +17,7 @@ export {
   recordFirstOpen,
   regenerateToken,
   REMINDER_GAP_MS,
+  rsvpSummary,
   sendTarget,
   sendTargets,
   updateGuest,
@@ -23,6 +25,8 @@ export {
   type GuestStats,
   type GuestView,
   type InvitedHousehold,
+  type RsvpChange,
+  type RsvpResponse,
   type SendTarget,
 } from "./service";
 export {

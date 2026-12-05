@@ -23,7 +23,8 @@ type Field =
   | "city"
   | "slug"
   | "description"
-  | "tagline";
+  | "tagline"
+  | "rsvpCutoff";
 
 type Values = Record<Field, string>;
 
@@ -32,6 +33,7 @@ const FIELDS: Field[] = [
   "groomName",
   "title",
   "date",
+  "rsvpCutoff",
   "city",
   "slug",
   "tagline",
@@ -48,10 +50,16 @@ export interface EditableWedding {
   slug: string;
   description: string | null;
   tagline: string;
+  /** Last day guests can answer; null when answers stay open. */
+  rsvpCutoff: string | null;
 }
 
 function valuesOf(wedding: EditableWedding): Values {
-  return { ...wedding, description: wedding.description ?? "" };
+  return {
+    ...wedding,
+    description: wedding.description ?? "",
+    rsvpCutoff: wedding.rsvpCutoff ?? "",
+  };
 }
 
 /** Only what changed is sent, so another Admin's edits to other fields stay. */
@@ -178,6 +186,14 @@ export function WeddingDetailsForm({
           {...field("city")}
         />
       </div>
+
+      <TextField
+        label="RSVP closes after (optional)"
+        type="date"
+        max={values.date || undefined}
+        hint="Guests can answer and change their answers until the end of this day. Leave it empty to keep answers open."
+        {...field("rsvpCutoff")}
+      />
 
       <SlugField
         value={values.slug}

@@ -128,6 +128,7 @@ describe.skipIf(!TEST_DB_URI)("opening an invitation", () => {
       },
       dressCode: "Traditional silk",
       instructions: "Parking at gate 2",
+      rsvp: { status: "PENDING", count: null },
     });
     // Nothing private: no phone, email, token or organiser-only links.
     const json = JSON.stringify(view);

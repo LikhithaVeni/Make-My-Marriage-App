@@ -6,6 +6,7 @@ export {
   quoted,
   recentActivity,
   recordActivity,
+  recordGuestActivity,
   type ActivityChange,
   type ActivityPage,
   type ActivityView,

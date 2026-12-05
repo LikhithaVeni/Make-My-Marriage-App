@@ -44,6 +44,11 @@ export function postJson<T>(path: string, body: unknown): Promise<T> {
   return sendJson<T>("POST", path, body);
 }
 
+/** PUTs JSON and returns the response's `data`, or throws an ApiError. */
+export function putJson<T>(path: string, body: unknown): Promise<T> {
+  return sendJson<T>("PUT", path, body);
+}
+
 /** PATCHes JSON and returns the response's `data`, or throws an ApiError. */
 export function patchJson<T>(path: string, body: unknown): Promise<T> {
   return sendJson<T>("PATCH", path, body);
@@ -74,7 +79,7 @@ export function deleteJson(path: string): Promise<void> {
 }
 
 async function sendJson<T>(
-  method: "GET" | "POST" | "PATCH" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   path: string,
   body: unknown,
 ): Promise<T> {

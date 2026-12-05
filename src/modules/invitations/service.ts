@@ -6,14 +6,25 @@
 // only through index.ts.
 import "server-only";
 
-import { formatDayMonth, kolkataDateOf } from "@/lib/format";
-import { quoted, recordActivity } from "@/modules/activity";
+import {
+  formatDate,
+  formatDayMonth,
+  kolkataDateOf,
+  todayInKolkata,
+} from "@/lib/format";
+import type { GuestRsvpStatus } from "@/lib/guest-labels";
+import {
+  quoted,
+  recordActivity,
+  recordGuestActivity,
+} from "@/modules/activity";
 import {
   eventsForGuest,
   type GuestEventView,
   publicEventsOf,
 } from "@/modules/events";
 import {
+  answerRsvp,
   claimReminder,
   claimReminders,
   householdByToken,
@@ -26,8 +37,10 @@ import {
 import {
   type EmailPayload,
   notificationJobHandlers,
+  notifyRsvp,
 } from "@/modules/notifications";
 import {
+  adminIdsOf,
   getWedding,
   monogramOf,
   weddingBySlug,
@@ -54,7 +67,7 @@ import {
   whatsappText,
   whatsappUrl,
 } from "./messages";
-import type { BulkSendInput } from "./schemas";
+import type { BulkSendInput, RsvpInput } from "./schemas";
 
 /** A household's invitation (API Design `GET /public/i/{token}`). */
 export interface InvitationView {
@@ -76,7 +89,14 @@ export interface InvitationView {
     city: string;
   };
   /** Only the events this household is invited to, earliest first. */
-  events: GuestEventView[];
+  events: (GuestEventView & {
+    /** The household's answer; Pending until it gives one. */
+    rsvp: { status: GuestRsvpStatus; count: number | null };
+  })[];
+  /** The last day answers can change (API Design); null when no cutoff. */
+  rsvpEditableUntil: string | null;
+  /** False once the cutoff has passed: the answers are read-only. */
+  rsvpOpen: boolean;
   /**
    * An organiser of this wedding is looking: the visit isn't recorded as
    * the household opening its link (decision 82).
@@ -103,6 +123,7 @@ export async function openInvitation(
     eventsForGuest(ctx, household.invitedEventIds),
     preview || household.firstOpenedAt ? null : recordFirstOpen(ctx),
   ]);
+  const answers = new Map(household.rsvp.map((r) => [r.eventId, r]));
   return {
     household: { name: household.name, allowedCount: household.allowedCount },
     wedding: {
@@ -115,9 +136,95 @@ export async function openInvitation(
       date: wedding.date,
       city: wedding.city,
     },
-    events,
+    events: events.map((event) => {
+      const answer = answers.get(event.id);
+      return {
+        ...event,
+        rsvp: answer
+          ? { status: answer.status, count: answer.count }
+          : { status: "PENDING", count: null },
+      };
+    }),
+    rsvpEditableUntil: wedding.rsvpCutoff,
+    rsvpOpen: rsvpIsOpen(wedding.rsvpCutoff),
     preview,
   };
+}
+
+/** Answers can change up to and including the cutoff day, in India. */
+function rsvpIsOpen(cutoff: string | null, now = new Date()): boolean {
+  return cutoff === null || todayInKolkata(now) <= cutoff;
+}
+
+const peopleOf = (n: number) => `${n} ${n === 1 ? "person" : "people"}`;
+
+/**
+ * A household answers through its link (API Design `PUT
+ * /public/i/{token}/rsvp`; PRD key flow F6): 404 for an unknown link, 409
+ * RSVP_CLOSED after the cutoff, 403 EVENT_NOT_INVITED, 400
+ * COUNT_EXCEEDS_ALLOWED. Each change notifies the Admins and is logged as
+ * the household (decision 87). Returns the invitation as it now stands.
+ */
+export async function submitRsvp(
+  token: string,
+  input: RsvpInput,
+  now = new Date(),
+): Promise<InvitationView | null> {
+  const household = await householdByToken(token);
+  if (!household) return null;
+  const { ctx } = household;
+  const wedding = await getWedding(ctx);
+  if (!rsvpIsOpen(wedding.rsvpCutoff, now)) {
+    throw new AppError(
+      "RSVP_CLOSED",
+      409,
+      `Answers closed on ${formatDate(wedding.rsvpCutoff!, "long")}. Please call the family to change yours.`,
+    );
+  }
+  const { name, changed } = await answerRsvp(
+    ctx,
+    input.responses.map((r) => ({ ...r, eventId: r.eventId.toLowerCase() })),
+    now,
+  );
+  if (changed.length > 0) {
+    const names = new Map(
+      (
+        await eventsForGuest(
+          ctx,
+          changed.map((c) => c.eventId),
+        )
+      ).map((e) => [e.id, e.name]),
+    );
+    const summary = changed
+      .map((c) =>
+        c.status === "ATTENDING"
+          ? `coming to ${quoted(names.get(c.eventId) ?? "an event")} (${peopleOf(c.count)})`
+          : `not coming to ${quoted(names.get(c.eventId) ?? "an event")}`,
+      )
+      .join(", ");
+    const again = changed.some((c) => c.before !== null);
+    await Promise.all([
+      recordGuestActivity(
+        { weddingId: ctx.weddingId, guestId: ctx.guestId, name },
+        {
+          action: "RSVP",
+          entity: { type: "GUEST", id: ctx.guestId, label: name },
+          did: `${again ? "changed their answer" : "answered"}: ${summary}`,
+        },
+      ),
+      adminIdsOf(ctx.weddingId).then((adminIds) =>
+        notifyRsvp({
+          weddingId: ctx.weddingId,
+          adminIds,
+          household: { id: ctx.guestId, name },
+          summary: summary.charAt(0).toUpperCase() + summary.slice(1),
+          changed: again,
+        }),
+      ),
+    ]);
+  }
+  // The organisers' preview rule doesn't apply: the household answered.
+  return openInvitation(token, { weddingId: null });
 }
 
 // ---------------------------------------------------------------- website

@@ -38,6 +38,7 @@ import {
   type CreateWeddingInput,
   type InviteInput,
   PAST_DATE_MESSAGE,
+  RSVP_CUTOFF_AFTER_WEDDING,
   SLUG_PATTERN,
   type UpdateMemberInput,
   type UpdateWebsiteInput,
@@ -57,6 +58,8 @@ export interface WeddingView {
   slug: string;
   description: string | null;
   tagline: string;
+  /** Last day guests can answer or change their RSVP; null when open. */
+  rsvpCutoff: string | null;
   website: { published: boolean; showEventsPublicly: boolean };
 }
 
@@ -76,6 +79,7 @@ function toView(wedding: WeddingDoc): WeddingView {
     slug: wedding.slug,
     description: wedding.description ?? null,
     tagline: wedding.tagline,
+    rsvpCutoff: wedding.rsvpCutoff ?? null,
     website: {
       published: wedding.website.published,
       showEventsPublicly: wedding.website.showEventsPublicly,
@@ -280,6 +284,18 @@ export async function updateWedding(
     });
   }
 
+  // The cutoff can't fall after the (new) wedding date.
+  const cutoff =
+    input.rsvpCutoff !== undefined ? input.rsvpCutoff : current.rsvpCutoff;
+  if (cutoff && cutoff > (input.date ?? current.date)) {
+    throw new AppError("VALIDATION_FAILED", 400, "Some fields are invalid.", {
+      fields: {
+        [input.rsvpCutoff !== undefined ? "rsvpCutoff" : "date"]:
+          RSVP_CUTOFF_AFTER_WEDDING,
+      },
+    });
+  }
+
   const slugChanged = input.slug !== undefined && input.slug !== current.slug;
   const slugTaken = async () =>
     new AppError("SLUG_TAKEN", 409, "This web address is already taken.", {
@@ -314,6 +330,10 @@ export async function updateWedding(
   if (input.tagline !== undefined) {
     set.tagline = input.tagline || DEFAULT_TAGLINE;
   }
+  if (input.rsvpCutoff !== undefined) {
+    if (input.rsvpCutoff) set.rsvpCutoff = input.rsvpCutoff;
+    else unset.rsvpCutoff = "";
+  }
 
   // The unique slug index must exist for a race to be caught below.
   if (slugChanged) await Wedding.init();
@@ -344,6 +364,7 @@ export async function updateWedding(
       slug: current.slug,
       description: current.description,
       tagline: current.tagline,
+      rsvpCutoff: current.rsvpCutoff,
     },
     input,
     ["description"],
@@ -373,6 +394,7 @@ const WEDDING_FIELDS: Record<string, string> = {
   city: "city",
   slug: "website address",
   description: "description",
+  rsvpCutoff: "RSVP cutoff",
   tagline: "tagline",
 };
 

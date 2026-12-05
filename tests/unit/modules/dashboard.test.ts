@@ -189,7 +189,7 @@ describe.skipIf(!TEST_DB_URI)("getDashboard (real data)", () => {
         url: expect.stringMatching(/\/w\/[a-z0-9-]+$/),
       },
       invitations: { notSent: 0, sent: 0, opened: 0, noEmail: 0 },
-      rsvp: null,
+      rsvp: { replied: 0, pending: 0, byEvent: [] },
       // Expenses exist: nothing spent or due yet (decision 74).
       money: {
         spentPaise: 0,
