@@ -3,6 +3,7 @@ import { connection } from "next/server";
 
 import { ComingSoonCard } from "@/components/dashboard/ComingSoonCard";
 import { InvitationsCard } from "@/components/dashboard/InvitationsCard";
+import { RsvpSummaryCard } from "@/components/dashboard/RsvpSummaryCard";
 import { WebsiteCard } from "@/components/dashboard/WebsiteCard";
 import { CountdownCard } from "@/components/dashboard/CountdownCard";
 import { GettingStartedCard } from "@/components/dashboard/GettingStartedCard";
@@ -74,14 +75,7 @@ export default async function DashboardPage() {
         {/* Stitch's lower grid (decision 79): cards whose feature comes in
             Phase 2 or 3 hold their place and say so. */}
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <ComingSoonCard
-            title="RSVP summary"
-            icon="rsvp"
-            comesWith="Comes with RSVPs in Phase 2"
-            description="Who has replied, who hasn't, and the headcount for each event."
-            link={{ label: "Guest list", href: "/guests" }}
-            className="min-w-0"
-          />
+          <RsvpSummaryCard rsvp={dashboard.rsvp} className="min-w-0" />
           <InvitationsCard
             invitations={dashboard.invitations}
             className="min-w-0"

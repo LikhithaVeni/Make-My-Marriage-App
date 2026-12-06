@@ -615,6 +615,12 @@ export interface InvitedHousehold {
   name: string;
   allowedCount: number;
   invitedEventIds: string[];
+  /** The household's answers so far; events without one are Pending. */
+  rsvp: {
+    eventId: string;
+    status: "ATTENDING" | "NOT_ATTENDING";
+    count: number;
+  }[];
   firstOpenedAt: string | null;
 }
 
@@ -638,6 +644,7 @@ export async function householdByToken(
       name: 1,
       allowedCount: 1,
       invitedEventIds: 1,
+      rsvp: 1,
       firstOpenedAt: 1,
     },
   );
@@ -650,6 +657,11 @@ export async function householdByToken(
     name: guest.name,
     allowedCount: guest.allowedCount,
     invitedEventIds: guest.invitedEventIds.map(String),
+    rsvp: guest.rsvp.map((r) => ({
+      eventId: r.eventId.toString(),
+      status: r.status,
+      count: r.count,
+    })),
     firstOpenedAt: guest.firstOpenedAt?.toISOString() ?? null,
   };
 }
@@ -814,6 +826,115 @@ export async function claimReminders(
   return claimed;
 }
 
+/** One answer a household gives for one event. */
+export interface RsvpResponse {
+  eventId: string;
+  status: "ATTENDING" | "NOT_ATTENDING";
+  /** People coming: 1 to the allowed count, or 0 when not attending. */
+  count: number;
+}
+
+export interface RsvpChange extends RsvpResponse {
+  /** What it said before: null while Pending. */
+  before: { status: "ATTENDING" | "NOT_ATTENDING"; count: number } | null;
+}
+
+/**
+ * A household answers for some of its events (API Design `PUT
+ * /public/i/{token}/rsvp`; Database Design: `rsvp.count` ≤ `allowedCount`,
+ * 0 when Not attending, one entry per invited event). Events not sent keep
+ * their answer. Returns the household's name and what actually changed.
+ */
+export async function answerRsvp(
+  ctx: GuestContext,
+  responses: readonly RsvpResponse[],
+  now = new Date(),
+): Promise<{ name: string; changed: RsvpChange[] }> {
+  const { Guest } = await models();
+  const guest = await Guest.findOne({
+    _id: ctx.guestId,
+    weddingId: ctx.weddingId,
+  });
+  if (!guest) throw notFound();
+  const invited = new Set(guest.invitedEventIds.map(String));
+  if (responses.some((answer) => !invited.has(answer.eventId))) {
+    throw new AppError(
+      "EVENT_NOT_INVITED",
+      403,
+      "This invitation doesn't include that event.",
+    );
+  }
+  const over = responses.find((answer) => answer.count > guest.allowedCount);
+  if (over) {
+    throw new AppError(
+      "COUNT_EXCEEDS_ALLOWED",
+      400,
+      `Your invitation is for ${peopleOf(guest.allowedCount)}.`,
+      { allowedCount: guest.allowedCount, eventId: over.eventId },
+    );
+  }
+
+  const current = new Map(guest.rsvp.map((r) => [r.eventId.toString(), r]));
+  const changed: RsvpChange[] = [];
+  for (const answer of responses) {
+    const count = answer.status === "ATTENDING" ? answer.count : 0;
+    const before = current.get(answer.eventId);
+    if (before && before.status === answer.status && before.count === count) {
+      continue;
+    }
+    changed.push({
+      ...answer,
+      count,
+      before: before ? { status: before.status, count: before.count } : null,
+    });
+  }
+  if (changed.length === 0) return { name: guest.name, changed };
+
+  // One atomic write: the answered events' entries are replaced, the
+  // others kept, so a second tab answering other events isn't undone; and
+  // it only applies while those events are still invited.
+  const ids = changed.map((answer) => new Types.ObjectId(answer.eventId));
+  const entries = changed.map((answer) => ({
+    eventId: new Types.ObjectId(answer.eventId),
+    status: answer.status,
+    count: answer.count,
+    respondedAt: now,
+  }));
+  // Mongoose refuses update pipelines, so this goes through the driver.
+  const result = await Guest.collection.updateOne(
+    {
+      _id: guest._id,
+      weddingId: new Types.ObjectId(ctx.weddingId),
+      invitedEventIds: { $all: ids },
+    },
+    [
+      {
+        $set: {
+          rsvp: {
+            $concatArrays: [
+              {
+                $filter: {
+                  input: { $ifNull: ["$rsvp", []] },
+                  cond: { $not: { $in: ["$$this.eventId", ids] } },
+                },
+              },
+              entries,
+            ],
+          },
+        },
+      },
+    ],
+  );
+  if (result.matchedCount === 0) {
+    throw new AppError(
+      "EVENT_NOT_INVITED",
+      403,
+      "This invitation doesn't include that event.",
+    );
+  }
+  return { name: guest.name, changed };
+}
+
 export interface GuestStats {
   households: number;
   /** Everyone invited: the sum of allowed counts. */
@@ -941,6 +1062,54 @@ export async function guestTotals(ctx: WeddingContext): Promise<{
       opened: row?.opened ?? 0,
       noEmail: row?.noEmail ?? 0,
     },
+  };
+}
+
+/**
+ * The dashboard's RSVP summary (PRD "Households invited, households
+ * replied, people attending per event"; decision 87): a household has
+ * replied once it has answered every event it's invited to; the rest are
+ * pending. Households with no events count in neither.
+ */
+export async function rsvpSummary(ctx: WeddingContext): Promise<{
+  replied: number;
+  pending: number;
+  byEvent: { eventId: string; name: string; attendingPeople: number }[];
+}> {
+  const { Guest } = await models();
+  const [events, guests] = await Promise.all([
+    eventNamesOf(ctx),
+    Guest.find(
+      { weddingId: ctx.weddingId },
+      { invitedEventIds: 1, rsvp: 1 },
+    ).limit(MAX_GUESTS),
+  ]);
+  const attending = new Map(events.map((event) => [event.id, 0]));
+  let replied = 0;
+  let pending = 0;
+  for (const guest of guests) {
+    const invited = guest.invitedEventIds
+      .map(String)
+      .filter((id) => attending.has(id));
+    if (invited.length === 0) continue;
+    const answered = new Set(guest.rsvp.map((r) => r.eventId.toString()));
+    if (invited.every((id) => answered.has(id))) replied++;
+    else pending++;
+    for (const answer of guest.rsvp) {
+      const id = answer.eventId.toString();
+      if (answer.status === "ATTENDING" && attending.has(id)) {
+        attending.set(id, attending.get(id)! + answer.count);
+      }
+    }
+  }
+  return {
+    replied,
+    pending,
+    byEvent: events.map((event) => ({
+      eventId: event.id,
+      name: event.name,
+      attendingPeople: attending.get(event.id) ?? 0,
+    })),
   };
 }
 

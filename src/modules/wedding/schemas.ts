@@ -51,6 +51,28 @@ const setupFields = {
   tagline: z.string().trim().max(120, "Use at most 120 characters"),
 };
 
+/**
+ * The last day guests can answer or change their RSVP (PRD "RSVP form per
+ * event; guests can change their answers until an RSVP cutoff date set by
+ * an Admin"), YYYY-MM-DD in India; "" removes it (decision 87).
+ */
+export const rsvpCutoffSchema = z.union([
+  z.literal(""),
+  z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date")
+    .refine((date) => {
+      const parsed = new Date(`${date}T00:00:00Z`);
+      return (
+        !Number.isNaN(parsed.getTime()) &&
+        parsed.toISOString().slice(0, 10) === date
+      );
+    }, "Choose a real date"),
+]);
+
+export const RSVP_CUTOFF_AFTER_WEDDING =
+  "The RSVP cutoff must be on or before the wedding date";
+
 export const createWeddingSchema = z.object({
   ...setupFields,
   date: weddingDate.refine(
@@ -66,11 +88,12 @@ export const createWeddingSchema = z.object({
  * the setup fields, sent only when changed. An empty description clears it;
  * an empty tagline goes back to the default. A past date is refused only
  * when the date changes, so details stay editable after the wedding (the
- * service checks it). The RSVP cutoff and upload cap arrive with RSVP and
- * the gallery (decision 66).
+ * service checks it). `rsvpCutoff` ("" removes it) can't be after the
+ * wedding date (decision 87); the upload cap arrives with the gallery
+ * (decision 66).
  */
 export const updateWeddingSchema = z
-  .object(setupFields)
+  .object({ ...setupFields, rsvpCutoff: rsvpCutoffSchema })
   .partial()
   .refine((value) => Object.values(value).some((v) => v !== undefined), {
     message: "Nothing to change",

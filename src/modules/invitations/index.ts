@@ -7,6 +7,7 @@ export {
   publicWebsite,
   sendInvitation,
   sendReminder,
+  submitRsvp,
   whatsappInvitation,
   type BulkSendResult,
   type EmailQueue,
@@ -23,7 +24,9 @@ export { invitationsPolicy } from "./policy";
 export {
   bulkSendSchema,
   MESSAGE_KINDS,
+  rsvpSchema,
   whatsappSchema,
   type BulkSendInput,
+  type RsvpInput,
   type WhatsappInput,
 } from "./schemas";

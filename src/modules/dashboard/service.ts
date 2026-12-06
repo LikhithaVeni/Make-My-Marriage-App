@@ -9,7 +9,7 @@ import { daysBetween, todayInKolkata } from "@/lib/format";
 import { recentActivity } from "@/modules/activity";
 import { eventOverview } from "@/modules/events";
 import { expenseSummary } from "@/modules/expenses";
-import { guestTotals } from "@/modules/guests";
+import { guestTotals, rsvpSummary } from "@/modules/guests";
 import { taskOverview } from "@/modules/tasks";
 import { vendorTotals, weddingDayContacts } from "@/modules/vendors";
 import { getWedding, organisersOf } from "@/modules/wedding";
@@ -34,6 +34,7 @@ export async function getDashboard(
     contacts,
     activity,
     guests,
+    rsvp,
   ] = await Promise.all([
     getWedding(ctx),
     organisersOf(ctx),
@@ -44,6 +45,7 @@ export async function getDashboard(
     weddingDayContacts(ctx),
     recentActivity(ctx, 10),
     guestTotals(ctx),
+    rsvpSummary(ctx),
   ]);
 
   return dashboardSchema.parse({
@@ -77,7 +79,7 @@ export async function getDashboard(
       url: `${getPublicEnv().appUrl}/w/${wedding.slug}`,
     },
     invitations: guests.invitations,
-    rsvp: null,
+    rsvp,
     // "Spent" is what's Paid; "pending" what's Pending (decision 39).
     money: {
       spentPaise: expenses.paidPaise,
