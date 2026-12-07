@@ -7,6 +7,7 @@ export {
   publicWebsite,
   sendInvitation,
   sendReminder,
+  submitRsvp,
   whatsappInvitation,
   type BulkSendResult,
   type EmailQueue,
@@ -19,11 +20,24 @@ export {
   whatsappText,
   whatsappUrl,
 } from "./messages";
+export {
+  eventHeadcount,
+  headcountFileName,
+  headcountPdf,
+  headcountXlsx,
+  pdfSafe,
+  type HeadcountView,
+} from "./headcount";
 export { invitationsPolicy } from "./policy";
 export {
   bulkSendSchema,
+  HEADCOUNT_FORMATS,
+  headcountQuerySchema,
+  type HeadcountFormat,
   MESSAGE_KINDS,
+  rsvpSchema,
   whatsappSchema,
   type BulkSendInput,
+  type RsvpInput,
   type WhatsappInput,
 } from "./schemas";

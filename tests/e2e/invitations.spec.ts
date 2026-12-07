@@ -250,3 +250,179 @@ test("the public API returns the invitation, never contact details, and is rate 
   await visitor.dispose();
   await admin.dispose();
 });
+
+test("a household answers per event on a phone; Admins hear about it; answers close at the cutoff", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(180_000);
+  const weddingId = await seedOtherWedding();
+  const email = `rsvp.${randomBytes(3).toString("hex")}@example.com`;
+  const token = await seedInvite({
+    email,
+    role: "ADMIN",
+    weddingId,
+    name: "Likhitha",
+  });
+  await page.setExtraHTTPHeaders(ownVisitor());
+  expect(
+    (
+      await page.request.post(`/api/v1/auth/signup?invite=${token}`, {
+        headers: csrf,
+        data: { name: "Likhitha", email, password: "e2e-rsvp-password" },
+      })
+    ).status(),
+  ).toBe(201);
+  const event = async (name: string, date: string) =>
+    (
+      await (
+        await page.request.post("/api/v1/events", {
+          headers: csrf,
+          data: {
+            name,
+            startAt: `${date}T19:00:00+05:30`,
+            endAt: `${date}T23:00:00+05:30`,
+            venue: { name: "Hall", address: "Road" },
+          },
+        })
+      ).json()
+    ).data.id as string;
+  const sangeet = await event("Sangeet", "2028-02-29");
+  const pelli = await event("Pelli", "2028-03-01");
+  const household = (
+    await (
+      await page.request.post("/api/v1/guests", {
+        headers: csrf,
+        data: {
+          name: "Sharma family",
+          phone: "9876511199",
+          email: "sharma@example.com",
+          side: "GROOM",
+          allowedCount: 4,
+          invitedEventIds: [sangeet, pelli],
+        },
+      })
+    ).json()
+  ).data;
+  const link = new URL(household.inviteUrl).pathname;
+
+  // The Admin's preview can't answer for them.
+  await page.goto(link);
+  await expect(
+    page.getByRole("button", { name: "Attending", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Not answered yet. The household answers here.").first(),
+  ).toBeVisible();
+
+  // The household, on a phone.
+  const guestContext = await browser.newContext({
+    baseURL,
+    viewport: { width: 360, height: 800 },
+    extraHTTPHeaders: ownVisitor(),
+  });
+  const guest = await guestContext.newPage();
+  await guest.goto(link);
+  const pelliCard = guest.getByRole("group", {
+    name: "Will your family attend Pelli?",
+  });
+  const sangeetCard = guest.getByRole("group", {
+    name: "Will your family attend Sangeet?",
+  });
+  await expect(
+    guest.getByRole("button", { name: "Choose your answers above" }),
+  ).toBeDisabled();
+  await pelliCard
+    .getByRole("button", { name: "Attending", exact: true })
+    .click();
+  await expect(pelliCard.getByText("Coming: 4 of 4")).toBeVisible();
+  await expect(
+    pelliCard.getByRole("button", { name: "One more for Pelli" }),
+  ).toBeDisabled();
+  await pelliCard.getByRole("button", { name: "One fewer for Pelli" }).click();
+  await expect(pelliCard.getByText("Coming: 3 of 4")).toBeVisible();
+  await sangeetCard.getByRole("button", { name: "Not attending" }).click();
+  await expect(guest.getByText("2 of 2 events answered")).toBeVisible();
+  expect(
+    await guest.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(360);
+  await guest.getByRole("button", { name: "Save my answers" }).click();
+  await expect(
+    guest.getByText(/Thank you! Your answers are saved/),
+  ).toBeVisible();
+  await expect(
+    guest.getByRole("button", { name: "Answers saved" }),
+  ).toBeDisabled();
+
+  // Reopening shows the answers; changing one works.
+  await guest.reload();
+  await expect(
+    pelliCard.getByRole("button", { name: "Attending", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  await expect(pelliCard.getByText("Coming: 3 of 4")).toBeVisible();
+  await pelliCard.getByRole("button", { name: "One more for Pelli" }).click();
+  await guest.getByRole("button", { name: "Save my answers" }).click();
+  await expect(guest.getByText(/Your answers are saved/)).toBeVisible();
+
+  // The Admin sees the answers, a notice, and an Activity line.
+  await page.goto(`/guests/${household.id}`);
+  await expect(page.getByText("4 people")).toHaveCount(2);
+  await expect(page.getByText("Attending").first()).toBeVisible();
+  await expect(page.getByText("Not attending").first()).toBeVisible();
+  // No reminders once every event is answered.
+  await expect(
+    page.getByRole("button", { name: "Remind by email" }),
+  ).toHaveCount(0);
+  const notices = (
+    await (await page.request.get("/api/v1/notifications")).json()
+  ).data.map((n: { title: string }) => n.title);
+  expect(notices).toContain("Sharma family answered");
+  expect(notices).toContain("Sharma family changed their RSVP");
+  const activity = (
+    await (await page.request.get("/api/v1/activity")).json()
+  ).data.map((entry: { summary: string }) => entry.summary);
+  expect(activity).toContain(
+    "Sharma family changed their answer: coming to 'Pelli' (4 people)",
+  );
+
+  // The dashboard's RSVP summary counts them.
+  await page.goto("/dashboard");
+  await expect(page.getByText("4 attending")).toBeVisible();
+  await expect(page.getByText("Replied")).toBeVisible();
+
+  // Too many people, through the API: refused.
+  const tooMany = await guest.request.put(`/api/v1/public${link}/rsvp`, {
+    headers: csrf,
+    data: { responses: [{ eventId: pelli, status: "ATTENDING", count: 9 }] },
+  });
+  expect(tooMany.status()).toBe(400);
+  expect((await tooMany.json()).error.code).toBe("COUNT_EXCEEDS_ALLOWED");
+
+  // After the cutoff, answers are read-only.
+  expect(
+    (
+      await page.request.patch("/api/v1/wedding", {
+        headers: csrf,
+        data: { rsvpCutoff: "2026-01-01" },
+      })
+    ).status(),
+  ).toBe(200);
+  await guest.reload();
+  await expect(
+    guest.getByText(/Answers closed on 1 January 2026/),
+  ).toBeVisible();
+  await expect(
+    guest.getByRole("button", { name: "Attending", exact: true }),
+  ).toHaveCount(0);
+  await expect(guest.getByText("Attending, 4 people")).toBeVisible();
+  const closed = await guest.request.put(`/api/v1/public${link}/rsvp`, {
+    headers: csrf,
+    data: {
+      responses: [{ eventId: pelli, status: "NOT_ATTENDING", count: 0 }],
+    },
+  });
+  expect(closed.status()).toBe(409);
+  expect((await closed.json()).error.code).toBe("RSVP_CLOSED");
+  await guestContext.close();
+});

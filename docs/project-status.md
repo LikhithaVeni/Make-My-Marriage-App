@@ -38,12 +38,49 @@ branch), **Next**, **Later**.
 | Dashboard matches the new Stitch design        | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
 | Guests (`/guests`)                             | Done        | PRs #28, #29, #30                  | 2026-12-03 |
 | Invitations (`/i/<token>`, sending)            | Done        | PRs #33, #34, #35                  | 2026-12-04 |
-| Wedding website (`/w/<slug>`)                  | In progress | `feature/website`                  | 2026-12-05 |
+| Wedding website (`/w/<slug>`)                  | Done        | PR #36                             | 2026-12-05 |
+| RSVP (answers on the invitation page)          | Done        | PR #38                             | 2026-12-06 |
+| Headcount exports (per event, Excel and PDF)   | In progress | `feature/headcount`                | 2026-12-06 |
 | Landing page: features, how it works, footer   | Later       | —                                  | —          |
 
 ## Log
 
-### 2026-12-05: Wedding website (In progress)
+### 2026-12-06: Headcount exports (In progress)
+
+- **Built (decision 88):** each event's page has a **Headcount** card:
+  people attending and from how many households, households not answered
+  yet (and up to how many more people), households not attending, and
+  **Download Excel** / **Download PDF** for the caterer and the venue.
+  The files list attending households A–Z with their side and people and
+  a total, with no phone numbers or emails. Admins and Managers only. The
+  dashboard's RSVP summary links each event to its headcount.
+- Adds `pdf-lib` for the PDF.
+- Tested: unit and database tests (the counts, other events and weddings
+  kept out, the Excel rows, PDF pages, file names, letters the PDF can't
+  show); a browser test of an Admin on a 360 px phone downloading both
+  files, a Manager allowed, signed-out refused, the dashboard link.
+- Also marks RSVP Done (PR #38) in this table.
+- **Next:** with this merged, Phase 2 is complete; then release to
+  production.
+
+### 2026-12-05: RSVP (Done, PR #38)
+
+- **Built (decision 87):** each household answers per event on its
+  invitation page, Attending or Not attending and how many (up to the
+  people invited), and can change it until the RSVP cutoff an Admin sets
+  in Wedding settings; then the answers are read-only. Every change
+  notifies the Admins and is logged as the household. The dashboard's
+  RSVP summary card shows households replied and waiting, and people
+  attending per event. Organisers' previews can't answer.
+- Tested: unit and database tests (rules, cutoff in India time, events
+  kept, notices and Activity only on a change, the summary); a browser
+  test of a household answering and changing on a 360 px phone, the
+  Admin's view, the dashboard, too many people and the cutoff; looked at
+  on a phone.
+- Also marks the wedding website Done (PR #36) in this table.
+- **Next:** headcount exports, the last Phase 2 feature.
+
+### 2026-12-05: Wedding website (Done, PR #36)
 
 - **W2, the screens, is built (decision 86):** the **Website** page in
   the menu (Publish or Unpublish, show event names and dates, copy the
@@ -64,8 +101,8 @@ address>` shows the couple, tagline, date and city, the description
 - Tested: unit and database tests (coming soon, preview, events only
   when chosen, nothing private, Activity); a browser test of every state
   on a 360 px phone; looked at on phone and desktop.
-- **Next:** merge W1 and W2 together; the website is then done. Then
-  RSVP.
+- W1 and W2 merged together in PR #36, with Invitations marked done.
+- Released to production in PR #37 (5 December 2026).
 
 ### 2026-12-04: Invitations (Done, PRs #33, #34, #35)
 
@@ -647,11 +684,14 @@ address>` shows the couple, tagline, date and city, the description
    uptime monitor on `/api/health` (decision 67).
 3. **Guests indexes in production** (released in PR #32): run
    `pnpm db:indexes --database mmm_prod` if not done yet.
-4. **Release Invitations** (PRs #33–#35) from `dev` to `main`. After it,
-   set up production email (Gmail or Resend) before sending real
-   invitations; the Invitations page warns while it isn't.
-5. **Phase 2:** the wedding website (W1 and W2 in review), then RSVP and
-   headcount exports.
+4. **Production email and the website** (Invitations and the website
+   released in PR #37): set up production email (Gmail or Resend) in
+   Vercel before sending real invitations (the Invitations page warns
+   while it isn't), and publish the website from the Website page when
+   ready.
+5. **Phase 2:** headcount exports (in review), the last Phase 2 feature;
+   then release RSVP and headcounts to production.
+6. **Phase 3:** storage and uploads (Cloudflare R2), then the gallery.
 
 ## Roadmap
 
@@ -662,7 +702,7 @@ it starts.
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                         |
 | Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner ✔ → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
-| Phase 2 (May – Sep 2027)      | Guests and CSV import ✔ → invitations ✔ → public and personal website → RSVP → headcount exports                                                           |
+| Phase 2 (May – Sep 2027)      | Guests and CSV import ✔ → invitations ✔ → public and personal website ✔ → RSVP ✔ → headcount exports (in review)                                           |
 | Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                    |
 | Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                    |
 

@@ -91,6 +91,33 @@ export async function recordActivity(
   }
 }
 
+/**
+ * Records something a guest household did through its link (API Design:
+ * an RSVP "is logged in the activity log as the household"). The household
+ * is the actor, by name; it never throws.
+ */
+export async function recordGuestActivity(
+  guest: { weddingId: string; guestId: string; name: string },
+  entry: {
+    action: Action;
+    entity: { type: EntityType; id: string; label: string };
+    did: string;
+  },
+): Promise<void> {
+  try {
+    const { Activity } = await models();
+    await Activity.create({
+      weddingId: guest.weddingId,
+      actor: { kind: "GUEST", id: guest.guestId, name: guest.name },
+      action: entry.action,
+      entity: entry.entity,
+      summary: `${guest.name} ${entry.did}`.slice(0, 400),
+    });
+  } catch (err) {
+    console.error("Couldn't record activity:", err);
+  }
+}
+
 function toView(doc: ActivityDoc): ActivityView {
   return {
     id: doc._id.toString(),

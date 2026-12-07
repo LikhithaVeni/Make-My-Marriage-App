@@ -5,6 +5,7 @@ export {
   notificationJobHandlers,
   notifyJobFailed,
   notifyMemberJoined,
+  notifyRsvp,
   notifyTaskAssigned,
   sendEmailJob,
   type EmailPayload,

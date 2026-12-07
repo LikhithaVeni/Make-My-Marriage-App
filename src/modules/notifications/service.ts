@@ -306,6 +306,34 @@ export async function notifyMemberJoined(input: {
 }
 
 /**
+ * PRD "Notifications": "RSVP received or changed — Admins, in-app". One
+ * notice per answer, linking to the household. Never throws.
+ */
+export async function notifyRsvp(input: {
+  weddingId: string;
+  adminIds: string[];
+  household: { id: string; name: string };
+  /** "is coming to Pelli (3 people), not coming to Haldi". */
+  summary: string;
+  changed: boolean;
+}): Promise<void> {
+  try {
+    await notify(input.weddingId, input.adminIds, {
+      type: "RSVP_RECEIVED",
+      title:
+        `${input.household.name} ${input.changed ? "changed their RSVP" : "answered"}`.slice(
+          0,
+          200,
+        ),
+      body: input.summary.slice(0, 1000),
+      link: `/guests/${input.household.id}`,
+    });
+  } catch (err) {
+    console.error("Couldn't notify the Admins:", err);
+  }
+}
+
+/**
  * A job failed for the last time (System Design: "visible to Admins"). The
  * runner's route passes the Admins.
  */

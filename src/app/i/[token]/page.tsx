@@ -3,17 +3,11 @@ import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 
 import { Monogram } from "@/components/brand/Monogram";
+import { InvitationEvents } from "@/components/invitation/InvitationEvents";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
-import {
-  formatDate,
-  formatDayHeading,
-  formatTimeFrom,
-  formatTimeRange,
-  kolkataDateOf,
-} from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { readSession } from "@/lib/session";
-import type { GuestEventView } from "@/modules/events";
 import { type InvitationView, openInvitation } from "@/modules/invitations";
 import { AppError } from "@/platform/errors";
 import {
@@ -44,63 +38,13 @@ function Notice({ title, children }: { title: string; children: string }) {
   );
 }
 
-function EventCard({ event }: { event: GuestEventView }) {
-  const day = kolkataDateOf(event.startAt);
-  return (
-    <article className={`p-5 sm:p-6 ${card}`}>
-      <h2 className="font-display text-heading wrap-anywhere text-text">
-        {event.name}
-      </h2>
-      <dl className="mt-3 flex flex-col gap-2 text-small text-text-muted">
-        <div className="flex gap-2">
-          <dt className="sr-only">When</dt>
-          <Icon name="clock" className="mt-0.5 size-4.5" />
-          <dd>
-            {formatDayHeading(day)}
-            <br />
-            {formatTimeRange(event.startAt, event.endAt)}
-            {event.muhurthamAt && (
-              <span className="block">
-                Muhurtham at {formatTimeFrom(event.startAt, event.muhurthamAt)}
-              </span>
-            )}
-          </dd>
-        </div>
-        <div className="flex gap-2">
-          <dt className="sr-only">Where</dt>
-          <Icon name="pin" className="mt-0.5 size-4.5" />
-          <dd className="min-w-0 wrap-anywhere">
-            <span className="block text-text">{event.venue.name}</span>
-            <span className="block">{event.venue.address}</span>
-            <a
-              href={event.venue.mapUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              referrerPolicy="no-referrer"
-              className="mt-1 inline-flex min-h-11 items-center rounded-control font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              Directions ↗<span className="sr-only"> (opens Google Maps)</span>
-            </a>
-          </dd>
-        </div>
-        {event.dressCode && (
-          <div className="flex items-center gap-2 self-start rounded-control border border-border bg-bg px-3 py-1.5">
-            <dt className="sr-only">Dress code</dt>
-            <Icon name="dress" className="size-4" />
-            <dd className="wrap-anywhere">Dress code: {event.dressCode}</dd>
-          </div>
-        )}
-      </dl>
-      {event.instructions && (
-        <p className="mt-4 text-small wrap-anywhere whitespace-pre-line text-text">
-          {event.instructions}
-        </p>
-      )}
-    </article>
-  );
-}
-
-function Invitation({ invitation }: { invitation: InvitationView }) {
+function Invitation({
+  invitation,
+  token,
+}: {
+  invitation: InvitationView;
+  token: string;
+}) {
   const { household, wedding, events } = invitation;
   return (
     <main className="mx-auto flex w-full max-w-lg flex-col gap-5 px-4 pt-8 pb-12">
@@ -110,7 +54,7 @@ function Invitation({ invitation }: { invitation: InvitationView }) {
           className="rounded-control border border-warning/40 bg-surface p-3 text-small text-warning"
         >
           Preview: this is what {household.name} sees. Your visit isn&apos;t
-          counted as them opening it.
+          counted as them opening it, and only they can answer.
         </p>
       )}
 
@@ -147,15 +91,14 @@ function Invitation({ invitation }: { invitation: InvitationView }) {
         </p>
       )}
 
-      <section aria-label="Your events" className="flex flex-col gap-5">
-        {events.length === 0 ? (
-          <p className={`p-5 text-center text-text-muted ${card}`}>
-            Your events will appear here soon.
-          </p>
-        ) : (
-          events.map((event) => <EventCard key={event.id} event={event} />)
-        )}
-      </section>
+      <InvitationEvents
+        token={token}
+        events={events}
+        allowedCount={household.allowedCount}
+        rsvpOpen={invitation.rsvpOpen}
+        rsvpEditableUntil={invitation.rsvpEditableUntil}
+        preview={invitation.preview}
+      />
 
       <footer className="mt-4 text-center text-caption text-text-muted">
         <p className="wrap-anywhere">{wedding.title}</p>
@@ -205,5 +148,5 @@ export default async function InvitationPage({
       </Notice>
     );
   }
-  return <Invitation invitation={invitation} />;
+  return <Invitation invitation={invitation} token={token} />;
 }
