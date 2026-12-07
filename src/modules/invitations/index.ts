@@ -20,9 +20,20 @@ export {
   whatsappText,
   whatsappUrl,
 } from "./messages";
+export {
+  eventHeadcount,
+  headcountFileName,
+  headcountPdf,
+  headcountXlsx,
+  pdfSafe,
+  type HeadcountView,
+} from "./headcount";
 export { invitationsPolicy } from "./policy";
 export {
   bulkSendSchema,
+  HEADCOUNT_FORMATS,
+  headcountQuerySchema,
+  type HeadcountFormat,
   MESSAGE_KINDS,
   rsvpSchema,
   whatsappSchema,

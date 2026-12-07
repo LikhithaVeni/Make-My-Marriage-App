@@ -8,4 +8,6 @@ export const invitationsPolicy = {
   "invitations.send": ["ADMIN", "MANAGER"],
   "invitations.bulk": ["ADMIN"],
   "invitations.queue": ["ADMIN"],
+  /** Per-event headcount for caterers (API Design "Headcount export"). */
+  "invitations.headcount": ["ADMIN", "MANAGER"],
 } as const satisfies Policy;

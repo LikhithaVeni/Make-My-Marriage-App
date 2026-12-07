@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DeleteEventButton } from "@/components/events/DeleteEventButton";
+import { HeadcountCard } from "@/components/events/HeadcountCard";
 import { TopBar } from "@/components/layout/TopBar";
 import { ExpenseList } from "@/components/expenses/ExpenseList";
 import { TaskList } from "@/components/tasks/TaskList";
@@ -18,7 +19,11 @@ import {
   todayInKolkata,
 } from "@/lib/format";
 import { listExpenses, listExpensesQuerySchema } from "@/modules/expenses";
-import { eventShareText, whatsappUrl } from "@/modules/invitations";
+import {
+  eventHeadcount,
+  eventShareText,
+  whatsappUrl,
+} from "@/modules/invitations";
 import { listTasks, listTasksQuerySchema } from "@/modules/tasks";
 
 import { can, eventOr404, eventsContext } from "../event-access";
@@ -53,9 +58,10 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   const ctx = await eventsContext("events.view");
   const event = await eventOr404(ctx, (await props.params).id);
   const startDay = kolkataDateOf(event.startAt);
-  // PRD "Event detail": the event's tasks (expenses, guests and photos
-  // join as those features arrive).
-  const [{ tasks }, { expenses }] = await Promise.all([
+  // PRD "Event detail": the event's tasks, expenses and headcount (photos
+  // join with the gallery). Viewing an event and the headcount are both
+  // Admin and Manager (API Design).
+  const [{ tasks }, { expenses }, headcount] = await Promise.all([
     listTasks(
       ctx,
       listTasksQuerySchema.parse({ eventId: event.id, limit: 100 }),
@@ -64,6 +70,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
       ctx,
       listExpensesQuerySchema.parse({ eventId: event.id, limit: 100 }),
     ),
+    eventHeadcount(ctx, event.id),
   ]);
   const spentPaise = expenses
     .filter((expense) => expense.status === "PAID")
@@ -159,6 +166,8 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
             )}
           </dl>
         </Card>
+
+        <HeadcountCard headcount={headcount} className="max-w-3xl" />
 
         <Card
           title="Tasks"
