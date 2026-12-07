@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 import { Card, CardLink } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
@@ -48,9 +50,14 @@ export function RsvpSummaryCard({ rsvp, className }: RsvpSummaryCardProps) {
                   key={event.eventId}
                   className="flex items-baseline justify-between gap-3"
                 >
-                  <span className="min-w-0 truncate text-text">
+                  {/* The event's headcount, with its Excel and PDF downloads. */}
+                  <Link
+                    href={`/events/${event.eventId}#card-headcount`}
+                    className="min-w-0 truncate rounded-control text-text underline-offset-2 hover:text-accent hover:underline focus-visible:outline-2 focus-visible:outline-accent"
+                  >
                     {event.name}
-                  </span>
+                    <span className="sr-only"> headcount</span>
+                  </Link>
                   <span className="shrink-0 text-text-muted">
                     {inr(event.attendingPeople)} attending
                   </span>

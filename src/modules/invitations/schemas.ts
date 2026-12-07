@@ -8,6 +8,14 @@ const objectId = z.string().regex(/^[0-9a-f]{24}$/i, "Not a valid id");
 
 export const MESSAGE_KINDS = ["INVITE", "REMINDER"] as const;
 
+export const HEADCOUNT_FORMATS = ["json", "xlsx", "pdf"] as const;
+export type HeadcountFormat = (typeof HEADCOUNT_FORMATS)[number];
+
+/** GET /events/{id}/headcount?format=json|xlsx|pdf (JSON when left out). */
+export const headcountQuerySchema = z.object({
+  format: z.enum(HEADCOUNT_FORMATS).default("json"),
+});
+
 /** POST /guests/{id}/whatsapp: the invitation (default) or a reminder. */
 export const whatsappSchema = z
   .object({ type: z.enum(MESSAGE_KINDS).default("INVITE") })

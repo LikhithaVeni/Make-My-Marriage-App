@@ -1113,6 +1113,56 @@ export async function rsvpSummary(ctx: WeddingContext): Promise<{
   };
 }
 
+/** Who is coming to one event, for caterers and venues (decision 88). */
+export interface EventAttendance {
+  /** Households attending, by name, with how many people each. */
+  attending: { id: string; name: string; side: Side; count: number }[];
+  notAttending: number;
+  /** Households invited that haven't answered for this event. */
+  pending: { households: number; upTo: number };
+}
+
+/**
+ * Every household invited to `eventId`, split by its answer for that event
+ * (PRD "Per-event headcount"; System Design: headcounts from the embedded
+ * RSVPs). The caller has checked the event belongs to this wedding.
+ */
+export async function eventAttendance(
+  ctx: WeddingContext,
+  eventId: string,
+): Promise<EventAttendance> {
+  const { Guest } = await models();
+  const guests = await Guest.find(
+    { weddingId: ctx.weddingId, invitedEventIds: eventId },
+    { name: 1, side: 1, allowedCount: 1, rsvp: 1 },
+  ).limit(MAX_GUESTS);
+  const result: EventAttendance = {
+    attending: [],
+    notAttending: 0,
+    pending: { households: 0, upTo: 0 },
+  };
+  for (const guest of guests) {
+    const answer = guest.rsvp.find((r) => r.eventId.toString() === eventId);
+    if (!answer) {
+      result.pending.households++;
+      result.pending.upTo += guest.allowedCount;
+    } else if (answer.status === "ATTENDING") {
+      result.attending.push({
+        id: guest._id.toString(),
+        name: guest.name,
+        side: guest.side,
+        count: answer.count,
+      });
+    } else {
+      result.notAttending++;
+    }
+  }
+  result.attending.sort((a, b) =>
+    a.name.localeCompare(b.name, "en-IN", { sensitivity: "base" }),
+  );
+  return result;
+}
+
 /**
  * Deleting an event takes it off every household's invitation and removes
  * their answers for it (Database Design "What happens on delete"). Events
