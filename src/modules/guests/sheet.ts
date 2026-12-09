@@ -205,7 +205,7 @@ export async function writeXlsx(
   rows: (string | number)[][],
 ): Promise<Uint8Array> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Make My Marriage";
+  workbook.creator = "WedHub";
   const sheet = workbook.addWorksheet(sheetName, {
     views: [{ state: "frozen", ySplit: 1 }],
   });

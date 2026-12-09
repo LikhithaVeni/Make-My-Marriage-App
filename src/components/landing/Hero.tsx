@@ -121,9 +121,9 @@ export function Hero({ account }: { account: LandingAccount | null }) {
           From Haldi to Reception, nothing slips through.
         </h1>
         <p className="mt-4 max-w-lg text-text-muted">
-          Make My Marriage is one private place where the couple and their
-          families plan the wedding together: every event, task, guest, rupee
-          and memory, so the wedding day feels easy.
+          WedHub is one private place where the couple and their families plan
+          the wedding together: every event, task, guest, rupee and memory, so
+          the wedding day feels easy.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           {account ? (

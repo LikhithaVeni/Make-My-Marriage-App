@@ -25,7 +25,7 @@ import {
 import { guestOr404, guestsContext } from "../guest-access";
 
 export const metadata: Metadata = {
-  title: "Household · Make My Marriage",
+  title: "Household · WedHub",
 };
 
 const linkClass =

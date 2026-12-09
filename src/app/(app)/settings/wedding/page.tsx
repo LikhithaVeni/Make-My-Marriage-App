@@ -11,7 +11,7 @@ import { getPublicEnv } from "@/platform/public-env";
 import { authorize } from "@/platform/rbac";
 
 export const metadata: Metadata = {
-  title: "Wedding details · Make My Marriage",
+  title: "Wedding details · WedHub",
 };
 
 /** PRD "Wedding setup (Admin only, editable later)". */

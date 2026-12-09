@@ -104,7 +104,7 @@ export function headcountFileName(
 }
 
 const generatedLine = (now: Date) =>
-  `Made with Make My Marriage on ${formatDate(todayInKolkata(now), "long")}`;
+  `Made with WedHub on ${formatDate(todayInKolkata(now), "long")}`;
 
 /** The headcount as an Excel sheet: details, summary, then the households. */
 export async function headcountXlsx(
@@ -112,7 +112,7 @@ export async function headcountXlsx(
   now: Date = new Date(),
 ): Promise<Uint8Array> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Make My Marriage";
+  workbook.creator = "WedHub";
   const sheet = workbook.addWorksheet("Headcount");
   sheet.columns = [
     { key: "n", width: 6 },
@@ -197,8 +197,8 @@ export async function headcountPdf(
 ): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   pdf.setTitle(`${pdfSafe(view.event.name).text} headcount`);
-  pdf.setCreator("Make My Marriage");
-  pdf.setProducer("Make My Marriage");
+  pdf.setCreator("WedHub");
+  pdf.setProducer("WedHub");
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   let replacedAny = false;

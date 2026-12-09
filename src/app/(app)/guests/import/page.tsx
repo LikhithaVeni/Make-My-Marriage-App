@@ -9,7 +9,7 @@ import { eventChoices } from "@/lib/event-choices";
 import { guestsContext } from "../guest-access";
 
 export const metadata: Metadata = {
-  title: "Import guests · Make My Marriage",
+  title: "Import guests · WedHub",
 };
 
 const COLUMNS: [string, string][] = [

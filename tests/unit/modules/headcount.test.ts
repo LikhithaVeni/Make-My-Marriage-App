@@ -115,7 +115,7 @@ describe("headcount files", () => {
       [1, "Family 1", "Groom's side", 2],
       [2, "Family 2", "Bride's side", 2],
       [undefined, "Total", undefined, 4],
-      ["Made with Make My Marriage on 20 January 2028"],
+      ["Made with WedHub on 20 January 2028"],
     ]);
   });
 

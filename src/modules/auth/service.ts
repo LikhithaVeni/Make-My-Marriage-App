@@ -145,7 +145,7 @@ async function sendVerificationEmail(user: UserDoc, now: Date) {
   const link = `${getPublicEnv().appUrl}/verify?token=${token}`;
   await sendEmail({
     to: user.email,
-    subject: "Confirm your email for Make My Marriage",
+    subject: "Confirm your email for WedHub",
     text: `Hi ${user.name},\n\nConfirm your email address to start planning:\n${link}\n\nThe link works for 24 hours.`,
   });
 }
@@ -242,7 +242,7 @@ export async function requestPasswordReset(email: string, now = new Date()) {
   const link = `${getPublicEnv().appUrl}/reset?token=${token}`;
   await sendEmail({
     to: user.email,
-    subject: "Reset your Make My Marriage password",
+    subject: "Reset your WedHub password",
     text: `Hi ${user.name},
 
 Choose a new password here:

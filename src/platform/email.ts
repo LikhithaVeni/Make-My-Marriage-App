@@ -17,7 +17,7 @@ export interface Email {
 
 const RESEND_URL = "https://api.resend.com/emails";
 const TIMEOUT_MS = 10_000;
-const DEFAULT_FROM_NAME = "Make My Marriage";
+const DEFAULT_FROM_NAME = "WedHub";
 
 interface GmailMessage {
   from: { name: string; address: string };

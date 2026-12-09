@@ -22,7 +22,7 @@ import {
 import { authorize } from "@/platform/rbac";
 
 export const metadata: Metadata = {
-  title: "Activity · Make My Marriage",
+  title: "Activity · WedHub",
 };
 
 const fieldClass =

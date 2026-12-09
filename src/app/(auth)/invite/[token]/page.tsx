@@ -14,7 +14,7 @@ import { type InvitePreview, previewInvite } from "@/modules/wedding";
 import { AppError } from "@/platform/errors";
 
 export const metadata: Metadata = {
-  title: "You're invited · Make My Marriage",
+  title: "You're invited · WedHub",
 };
 
 const linkClass =

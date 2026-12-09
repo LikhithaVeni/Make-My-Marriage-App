@@ -16,7 +16,7 @@ import { type EventView, listEvents } from "@/modules/events";
 import { can, eventsContext } from "./event-access";
 
 export const metadata: Metadata = {
-  title: "Events · Make My Marriage",
+  title: "Events · WedHub",
 };
 
 /** Events grouped by their day in Asia/Kolkata, in schedule order. */

@@ -13,7 +13,7 @@ import { organisersOf } from "@/modules/wedding";
 import { expenseOr404, expensesContext } from "../../expense-access";
 
 export const metadata: Metadata = {
-  title: "Edit expense · Make My Marriage",
+  title: "Edit expense · WedHub",
 };
 
 /** Edit an expense or mark it paid (API Design `PATCH /expenses/{id}`). */

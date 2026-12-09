@@ -25,7 +25,7 @@ import {
 import { tasksContext } from "./task-access";
 
 export const metadata: Metadata = {
-  title: "Tasks · Make My Marriage",
+  title: "Tasks · WedHub",
 };
 
 const selectClass =

@@ -9,7 +9,7 @@ import { eventChoices } from "@/lib/event-choices";
 import { guestsContext } from "../guest-access";
 
 export const metadata: Metadata = {
-  title: "Add household · Make My Marriage",
+  title: "Add household · WedHub",
 };
 
 /** PRD key flow F5, step 1: add a household (Admin, Manager). */

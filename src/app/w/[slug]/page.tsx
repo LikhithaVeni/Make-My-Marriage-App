@@ -47,7 +47,7 @@ export async function generateMetadata({
   const loaded = await load((await params).slug);
   const title =
     loaded.kind !== "site"
-      ? "Make My Marriage"
+      ? "WedHub"
       : loaded.website.published
         ? `${loaded.website.brideName} & ${loaded.website.groomName} · ${loaded.website.title}`
         : loaded.website.title;
@@ -144,7 +144,7 @@ function Website({
 
       <footer className="mt-4 text-center text-caption text-text-muted">
         <p className="wrap-anywhere">{website.title}</p>
-        <p>by Make My Marriage</p>
+        <p>by WedHub</p>
       </footer>
     </main>
   );

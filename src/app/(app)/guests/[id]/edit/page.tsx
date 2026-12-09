@@ -9,7 +9,7 @@ import { eventChoices } from "@/lib/event-choices";
 import { guestOr404, guestsContext } from "../../guest-access";
 
 export const metadata: Metadata = {
-  title: "Edit household · Make My Marriage",
+  title: "Edit household · WedHub",
 };
 
 /** Edit a household's details or events (API Design `PATCH /guests/{id}`). */

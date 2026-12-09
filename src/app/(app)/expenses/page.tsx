@@ -26,7 +26,7 @@ import {
 import { expensesContext } from "./expense-access";
 
 export const metadata: Metadata = {
-  title: "Expenses · Make My Marriage",
+  title: "Expenses · WedHub",
 };
 
 const fieldClass =

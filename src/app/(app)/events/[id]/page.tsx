@@ -29,7 +29,7 @@ import { listTasks, listTasksQuerySchema } from "@/modules/tasks";
 import { can, eventOr404, eventsContext } from "../event-access";
 
 export const metadata: Metadata = {
-  title: "Event · Make My Marriage",
+  title: "Event · WedHub",
 };
 
 const linkClass =

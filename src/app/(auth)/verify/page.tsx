@@ -9,7 +9,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { readSession } from "@/lib/session";
 
 export const metadata: Metadata = {
-  title: "Confirm your email · Make My Marriage",
+  title: "Confirm your email · WedHub",
 };
 
 /**

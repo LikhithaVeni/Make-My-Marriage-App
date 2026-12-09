@@ -5,7 +5,7 @@ import { ResetForm } from "@/components/auth/ResetForm";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 
 export const metadata: Metadata = {
-  title: "Choose a new password · Make My Marriage",
+  title: "Choose a new password · WedHub",
 };
 
 /** Opened from the reset email: /reset?token=… */
