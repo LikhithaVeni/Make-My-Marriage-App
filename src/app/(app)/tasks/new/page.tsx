@@ -10,7 +10,7 @@ import { taskAssignees } from "@/modules/tasks";
 import { tasksContext } from "../task-access";
 
 export const metadata: Metadata = {
-  title: "Add task · Make My Marriage",
+  title: "Add task · WedHub",
 };
 
 /** PRD key flow F3, step 2: an Admin or Manager adds a task. */

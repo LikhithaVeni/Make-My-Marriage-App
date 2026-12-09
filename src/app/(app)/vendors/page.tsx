@@ -25,7 +25,7 @@ import {
 import { vendorsContext } from "./vendor-access";
 
 export const metadata: Metadata = {
-  title: "Vendors · Make My Marriage",
+  title: "Vendors · WedHub",
 };
 
 const fieldClass =

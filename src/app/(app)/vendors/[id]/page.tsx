@@ -16,7 +16,7 @@ import { listExpenses, listExpensesQuerySchema } from "@/modules/expenses";
 import { vendorOr404, vendorsContext } from "../vendor-access";
 
 export const metadata: Metadata = {
-  title: "Vendor · Make My Marriage",
+  title: "Vendor · WedHub",
 };
 
 const linkClass =

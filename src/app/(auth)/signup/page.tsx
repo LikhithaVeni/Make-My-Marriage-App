@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
-import { AuthShowcase } from "@/components/auth/AuthShowcase";
+import { AuthShowcase, BrandLogo } from "@/components/auth/AuthShowcase";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { pathAfterAuth } from "@/components/auth/auth-client";
 import { cardSurface } from "@/components/ui/Card";
 import { readSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Sign up · Make My Marriage" };
+export const metadata: Metadata = { title: "Sign up · WedHub" };
 
 const linkClass =
   "rounded-control font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent";
@@ -20,8 +20,8 @@ export default async function SignupPage() {
 
   return (
     <>
-      <AuthShowcase variant="signup" />
-      <main className="mx-auto w-full max-w-md lg:mr-0">
+      <main className="mx-auto w-full max-w-md lg:ml-0">
+        <BrandLogo />
         <section
           aria-labelledby="signup-title"
           className={`p-6 md:p-8 ${cardSurface}`}
@@ -49,6 +49,7 @@ export default async function SignupPage() {
           </p>
         </div>
       </main>
+      <AuthShowcase variant="signup" />
     </>
   );
 }

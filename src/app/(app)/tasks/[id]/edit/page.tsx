@@ -10,7 +10,7 @@ import { taskAssignees } from "@/modules/tasks";
 import { taskOr404, tasksContext } from "../../task-access";
 
 export const metadata: Metadata = {
-  title: "Edit task · Make My Marriage",
+  title: "Edit task · WedHub",
 };
 
 /** Edit, reassign or move a task (API Design `PATCH /tasks/{id}`). */

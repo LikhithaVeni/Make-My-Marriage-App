@@ -6,7 +6,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { Card } from "@/components/ui/Card";
 import { readSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Your account · Make My Marriage" };
+export const metadata: Metadata = { title: "Your account · WedHub" };
 
 /** The signed-in person's own details (API Design `PATCH /auth/me`). */
 export default async function AccountPage() {

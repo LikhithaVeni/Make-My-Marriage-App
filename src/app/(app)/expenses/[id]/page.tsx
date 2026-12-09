@@ -18,7 +18,7 @@ import {
 import { expenseOr404, expensesContext } from "../expense-access";
 
 export const metadata: Metadata = {
-  title: "Expense · Make My Marriage",
+  title: "Expense · WedHub",
 };
 
 const linkClass =

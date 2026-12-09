@@ -163,7 +163,7 @@ function render(payload: EmailPayload): Email {
   const lines = [
     `Hi ${data.name},`,
     "",
-    `${data.assignedBy} assigned you a task in ${data.wedding} on Make My Marriage:`,
+    `${data.assignedBy} assigned you a task in ${data.wedding} on WedHub:`,
     "",
     `  ${data.title}`,
     ...(data.event ? [`  Event: ${data.event}`] : []),

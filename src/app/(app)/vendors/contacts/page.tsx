@@ -11,7 +11,7 @@ import { weddingDayContacts } from "@/modules/vendors";
 import { vendorsContext } from "../vendor-access";
 
 export const metadata: Metadata = {
-  title: "Wedding-day contacts · Make My Marriage",
+  title: "Wedding-day contacts · WedHub",
 };
 
 /**

@@ -8,7 +8,7 @@ import { VendorForm } from "@/components/vendors/VendorForm";
 import { vendorsContext } from "../vendor-access";
 
 export const metadata: Metadata = {
-  title: "Add vendor · Make My Marriage",
+  title: "Add vendor · WedHub",
 };
 
 /** PRD key flow F4, step 2: save the chosen vendor. */

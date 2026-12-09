@@ -13,7 +13,7 @@ import { organisersOf } from "@/modules/wedding";
 import { expensesContext } from "../expense-access";
 
 export const metadata: Metadata = {
-  title: "Add expense · Make My Marriage",
+  title: "Add expense · WedHub",
 };
 
 /** PRD key flow F4: record an advance, a balance or any other expense. */

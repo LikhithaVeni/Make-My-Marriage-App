@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { can, eventOr404, eventsContext } from "../../event-access";
 
 export const metadata: Metadata = {
-  title: "Edit event · Make My Marriage",
+  title: "Edit event · WedHub",
 };
 
 /** PRD "Events": Admins and Managers edit details; the livestream is Admin only. */

@@ -1,13 +1,15 @@
-import { MandapScene } from "@/components/art/MandapScene";
+import Image from "next/image";
 
-// The left half of log in and sign up (from 1024px): the illustration, then a
-// few lines on what's waiting. Everything named here is in the PRD.
+// The right half of log in and sign up (from 1024px): the WedHub logo, alone
+// on log in and with the three steps to start on sign up. Phones show only
+// the logo, above the form (BrandLogo). Decision 89.
 
-const waiting = [
-  "Today's tasks, and who's on each one",
-  "Payments due this week, before anyone has to ask",
-  "The countdown to the big day, for the whole family",
-];
+const LOGO = {
+  src: "/brand/wedhub-logo.png",
+  width: 1100,
+  height: 620,
+  alt: "WedHub: from chaos to a perfect celebration",
+};
 
 const steps = [
   { title: "Create your account", detail: "Your name, email and a password." },
@@ -21,92 +23,87 @@ const steps = [
   },
 ];
 
-const highlights = [
-  "Haldi to Reception",
-  "Tasks and reminders",
-  "Guests and RSVPs",
-  "Vendors and payments",
-  "Photos by QR code",
-];
-
-function Tick() {
+/** The logo alone: above the form on phones and tablets. */
+export function BrandLogo() {
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="mt-0.5 size-5 shrink-0 text-accent"
-    >
-      <path d="m5 12 5 5 9-10" />
-    </svg>
+    <Image
+      {...LOGO}
+      alt={LOGO.alt}
+      priority
+      sizes="(min-width: 640px) 360px, 80vw"
+      className="mx-auto mb-6 h-auto w-4/5 max-w-90 rounded-card lg:hidden"
+    />
   );
 }
 
 export function AuthShowcase({ variant }: { variant: "login" | "signup" }) {
+  const logo = (
+    <Image
+      {...LOGO}
+      alt={LOGO.alt}
+      priority
+      sizes="(min-width: 1152px) 552px, 45vw"
+      className={`h-auto w-full ${variant === "login" ? "" : "border-b border-border"}`}
+    />
+  );
+  // Log in shows the logo alone (the owner's choice, decision 89).
+  if (variant === "login") {
+    return (
+      <aside
+        aria-label="About WedHub"
+        className="hidden min-w-0 overflow-hidden rounded-card border border-border lg:block"
+      >
+        {logo}
+      </aside>
+    );
+  }
   return (
-    <div className="hidden min-w-0 overflow-hidden rounded-card border border-border bg-surface lg:block">
+    <aside
+      aria-label="About WedHub"
+      className="hidden min-w-0 overflow-hidden rounded-card border border-border bg-surface lg:block"
+    >
+      {logo}
       <div className="p-8">
-        <MandapScene className="mx-auto max-w-sm" />
-
-        {variant === "login" ? (
-          <>
-            <p className="mt-6 text-caption font-medium tracking-wider text-accent uppercase">
-              Good to see you again
-            </p>
-            <p className="mt-2 font-display text-title text-text">
-              Your wedding, right where you left it.
-            </p>
-            <ul className="mt-5 flex flex-col gap-3">
-              {waiting.map((line) => (
-                <li key={line} className="flex gap-3 text-text">
-                  <Tick />
-                  {line}
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <>
-            <p className="mt-6 text-caption font-medium tracking-wider text-accent uppercase">
-              Plan together, celebrate together
-            </p>
-            <p className="mt-2 font-display text-title text-text">
-              Ready in three steps.
-            </p>
-            <ol className="mt-5 flex flex-col gap-4">
-              {steps.map((step, i) => (
-                <li key={step.title} className="flex gap-3">
-                  <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-small font-medium text-surface">
-                    {i + 1}
-                  </span>
-                  <span>
-                    <span className="block font-medium text-text">
-                      {step.title}
-                    </span>
-                    <span className="block text-small text-text-muted">
-                      {step.detail}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {highlights.map((item) => (
-                <li
-                  key={item}
-                  className="rounded-full border border-border bg-bg px-3 py-1 text-small text-text"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <p className="text-caption font-medium tracking-wider text-accent uppercase">
+          Plan together, celebrate together
+        </p>
+        <p className="mt-2 font-display text-title text-text">
+          Ready in three steps.
+        </p>
+        <ol className="mt-6 flex flex-col gap-4">
+          {steps.map((step, i) => (
+            <li key={step.title} className="flex gap-3">
+              <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-small font-medium text-surface">
+                {i + 1}
+              </span>
+              <span>
+                <span className="block font-medium text-text">
+                  {step.title}
+                </span>
+                <span className="block text-small text-text-muted">
+                  {step.detail}
+                </span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 flex items-center gap-2 border-t border-border pt-5 text-small text-text-muted">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-4 shrink-0 text-accent"
+          >
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          Private to your family. Guests see only their own invitation.
+        </p>
       </div>
-    </div>
+    </aside>
   );
 }

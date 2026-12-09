@@ -4,7 +4,7 @@ import { AuthCard } from "@/components/auth/AuthCard";
 import { ForgotForm } from "@/components/auth/ForgotForm";
 
 export const metadata: Metadata = {
-  title: "Forgot password · Make My Marriage",
+  title: "Forgot password · WedHub",
 };
 
 export default function ForgotPage() {

@@ -24,7 +24,7 @@ import { emailQueue, invitationsPolicy } from "@/modules/invitations";
 import { authorize } from "@/platform/rbac";
 
 export const metadata: Metadata = {
-  title: "Invitations · Make My Marriage",
+  title: "Invitations · WedHub",
 };
 
 const inr = (n: number) => n.toLocaleString("en-IN");

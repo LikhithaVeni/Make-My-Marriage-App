@@ -26,7 +26,7 @@ import {
 import { guestsContext } from "./guest-access";
 
 export const metadata: Metadata = {
-  title: "Guests · Make My Marriage",
+  title: "Guests · WedHub",
 };
 
 const fieldClass =

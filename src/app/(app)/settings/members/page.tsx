@@ -14,7 +14,7 @@ import { listMembers, weddingPolicy } from "@/modules/wedding";
 import { authorize } from "@/platform/rbac";
 
 export const metadata: Metadata = {
-  title: "Wedding members · Make My Marriage",
+  title: "Wedding members · WedHub",
 };
 
 /** The round count beside a card title (Stitch "Wedding members — Settings"). */

@@ -5,7 +5,7 @@ import { TopBar } from "@/components/layout/TopBar";
 import { Card, CardLink } from "@/components/ui/Card";
 import { readSession } from "@/lib/session";
 
-export const metadata: Metadata = { title: "Settings · Make My Marriage" };
+export const metadata: Metadata = { title: "Settings · WedHub" };
 
 // The Settings screens from the PRD's Screens table (Admin only).
 const sections = [

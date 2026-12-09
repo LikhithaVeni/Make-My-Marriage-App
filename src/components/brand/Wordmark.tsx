@@ -1,6 +1,6 @@
 /**
  * The product's mark: two linked rings with shine lines in a filled maroon
- * circle, then "Make My Marriage" in Fraunces maroon. The filled circle keeps it distinct
+ * circle, then "WedHub" in Fraunces maroon. The filled circle keeps it distinct
  * from a wedding's monogram (its initials in a thin outlined circle), since
  * weddings inside the product have their own names such as "KaLi's era"
  * (docs/decisions.md, decision 48).
@@ -27,7 +27,7 @@ export function Wordmark() {
         </svg>
       </span>
       <span className="font-display text-body font-medium whitespace-nowrap text-accent">
-        Make My Marriage
+        WedHub
       </span>
     </span>
   );

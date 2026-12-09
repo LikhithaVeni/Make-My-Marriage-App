@@ -18,7 +18,7 @@ import {
 import { taskOr404, tasksContext } from "../task-access";
 
 export const metadata: Metadata = {
-  title: "Task · Make My Marriage",
+  title: "Task · WedHub",
 };
 
 const linkClass =
