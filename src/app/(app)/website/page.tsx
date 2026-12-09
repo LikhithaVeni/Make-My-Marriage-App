@@ -13,7 +13,7 @@ import { getWedding } from "@/modules/wedding";
 import { getPublicEnv } from "@/platform/public-env";
 
 export const metadata: Metadata = {
-  title: "Website · Make My Marriage",
+  title: "Website · WedHub",
 };
 
 function Row({

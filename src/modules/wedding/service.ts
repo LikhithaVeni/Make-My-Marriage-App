@@ -648,7 +648,7 @@ async function sendInviteEmail(
   await sendEmail({
     to: invite.email,
     subject: `${inviterName} invited you to help plan ${wedding.title}`,
-    text: `Hi ${invite.name},\n\n${inviterName} has invited you to help plan ${wedding.title} on Make My Marriage, as ${role}.\n\nJoin here:\n${link}\n\nThe link works for 7 days.`,
+    text: `Hi ${invite.name},\n\n${inviterName} has invited you to help plan ${wedding.title} on WedHub, as ${role}.\n\nJoin here:\n${link}\n\nThe link works for 7 days.`,
   });
 }
 

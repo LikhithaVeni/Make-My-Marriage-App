@@ -7,7 +7,7 @@ import { readSession } from "@/lib/session";
 import { getPublicEnv } from "@/platform/public-env";
 
 export const metadata: Metadata = {
-  title: "Create your wedding · Make My Marriage",
+  title: "Create your wedding · WedHub",
 };
 
 /**

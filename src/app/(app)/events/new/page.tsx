@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/Card";
 import { can, eventsContext } from "../event-access";
 
 export const metadata: Metadata = {
-  title: "Add event · Make My Marriage",
+  title: "Add event · WedHub",
 };
 
 /** PRD key flow F3, step 1: an Admin creates an event. */

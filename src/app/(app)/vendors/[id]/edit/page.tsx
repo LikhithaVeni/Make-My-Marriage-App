@@ -8,7 +8,7 @@ import { VendorForm } from "@/components/vendors/VendorForm";
 import { vendorOr404, vendorsContext } from "../../vendor-access";
 
 export const metadata: Metadata = {
-  title: "Edit vendor · Make My Marriage",
+  title: "Edit vendor · WedHub",
 };
 
 /** Edit a vendor or move its booking status (API Design `PATCH /vendors/{id}`). */

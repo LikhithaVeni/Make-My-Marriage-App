@@ -16,7 +16,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
-  title: "Make My Marriage",
+  title: "WedHub",
   description:
     "A private space for the family to plan the wedding together: events, tasks, guests and photos.",
 };

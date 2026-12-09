@@ -168,7 +168,7 @@ describe("sendEmail through Gmail", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("names the sender Make My Marriage by default", async () => {
+  it("names the sender WedHub by default", async () => {
     quiet();
     const gmailSend = vi.fn(async () => ({}));
 
@@ -181,7 +181,7 @@ describe("sendEmail through Gmail", () => {
     expect(gmailSend).toHaveBeenCalledWith(
       expect.objectContaining({
         from: {
-          name: "Make My Marriage",
+          name: "WedHub",
           address: "kalis.era.wedding@gmail.com",
         },
       }),

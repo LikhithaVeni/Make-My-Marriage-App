@@ -17,7 +17,7 @@ import {
 } from "@/platform/rate-limit";
 
 export const metadata: Metadata = {
-  title: "Your invitation · Make My Marriage",
+  title: "Your invitation · WedHub",
   // A household's private page: never indexed, and the link (the only
   // credential) isn't passed on to sites it links to.
   robots: { index: false, follow: false },
@@ -102,7 +102,7 @@ function Invitation({
 
       <footer className="mt-4 text-center text-caption text-text-muted">
         <p className="wrap-anywhere">{wedding.title}</p>
-        <p>by Make My Marriage</p>
+        <p>by WedHub</p>
       </footer>
     </main>
   );
