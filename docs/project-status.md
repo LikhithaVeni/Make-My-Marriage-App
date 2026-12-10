@@ -41,7 +41,7 @@ branch), **Next**, **Later**.
 | Wedding website (`/w/<slug>`)                   | Done        | PR #36                             | 2026-12-05 |
 | RSVP (answers on the invitation page)           | Done        | PR #38                             | 2026-12-06 |
 | Headcount exports (per event, Excel and PDF)    | Done        | PR #39                             | 2026-12-07 |
-| WedHub name, logo, log-in page and landing page | In progress | `feature/wedhub-brand`             | 2026-12-09 |
+| WedHub name, logo, log-in page and landing page | Done        | PR #42 (released in PR #43)        | 2026-12-10 |
 | Email limit over any 24 hours                   | In progress | `fix/email-rolling-limit`          | 2026-12-10 |
 
 ## Log
@@ -58,7 +58,15 @@ branch), **Next**, **Later**.
 - **Next:** background jobs (`JOB_SECRET` and cron-job.org) and database
   indexes in production, then Phase 3.
 
-### 2026-12-09: WedHub name and logo (In progress)
+### 2026-12-10: WedHub live
+
+- Released in PR #43. Production now lives at
+  https://weddinghub-app.vercel.app (the old `make-my-marriage-app`
+  address was removed in Vercel); `NEXT_PUBLIC_APP_URL` points at it.
+- **Next:** production setup (email, indexes, jobs), then Phase 3,
+  starting with storage and uploads (Cloudflare R2).
+
+### 2026-12-09: WedHub name and logo (Done, PR #42)
 
 - **Built (decision 89):** the app is called **WedHub** everywhere people
   see it (header, tab titles, emails, invitation and website footers,
