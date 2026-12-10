@@ -154,7 +154,9 @@ export default async function InvitationsPage(
                         </dd>
                       </div>
                       <div className="flex justify-between gap-4">
-                        <dt className="text-text-muted">Sent today</dt>
+                        <dt className="text-text-muted">
+                          Sent in the last 24 hours
+                        </dt>
                         <dd className="font-medium text-text">
                           {inr(queue.sentToday)}
                         </dd>
@@ -169,8 +171,8 @@ export default async function InvitationsPage(
                       </div>
                     </dl>
                     <p className="mt-3 text-small text-text-muted">
-                      Up to {inr(queue.dailyLimit)} emails go out a day; the
-                      rest wait for the next day.
+                      Up to {inr(queue.dailyLimit)} emails go out in any 24
+                      hours; the rest wait and go out automatically.
                     </p>
                     {queue.failed.length > 0 && (
                       <ul className="mt-3 flex flex-col gap-1 text-small">

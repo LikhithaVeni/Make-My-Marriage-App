@@ -51,8 +51,8 @@ const LOCK_MS = 2 * 60_000;
 /** The runner stops after about 40 seconds; the next call continues. */
 const BUDGET_MS = 40_000;
 /**
- * Emails a day: Gmail allows about 500 for an ordinary account (decision
- * 64), so the queue stops a little short and waits for tomorrow.
+ * Emails in any 24 hours: Gmail allows about 500 for an ordinary account
+ * (decisions 64 and 91), so the queue stops a little short and waits.
  */
 export const DAILY_EMAIL_LIMIT = 450;
 
@@ -355,36 +355,56 @@ export async function runJobNow(
   if (job) await runClaimed(Job, job, options, now);
 }
 
-const kolkataDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Kolkata",
-});
+const HOUR_MS = 60 * 60_000;
+/**
+ * Gmail counts its limit over a rolling 24 hours (decision 91), so emails
+ * are counted in hourly buckets and the last 25 of them are added up: at
+ * least a full 24 hours, whatever the minute.
+ */
+const WINDOW_HOURS = 25;
+
+const hourKey = (hourStart: number) =>
+  `email:h:${new Date(hourStart).toISOString().slice(0, 13)}`;
 
 /**
- * Counts one email against today's limit (India's day). Returns null when
- * it may be sent, or when to try again: 00:05 tomorrow, India time.
+ * Counts one email against the limit for any 24 hours. Returns null when it
+ * may be sent, or when to try again: just after the oldest counted hour
+ * leaves the window.
  */
 export async function reserveEmailSlot(
   now = new Date(),
   limit = DAILY_EMAIL_LIMIT,
 ): Promise<Date | null> {
   const { Counter } = jobModels(await connectDb());
-  const day = kolkataDay.format(now);
-  const counter = await Counter.findOneAndUpdate(
-    { _id: `email:${day}` },
+  const thisHour = Math.floor(now.getTime() / HOUR_MS) * HOUR_MS;
+  const key = hourKey(thisHour);
+  await Counter.updateOne(
+    { _id: key },
     {
       $inc: { value: 1 },
       $setOnInsert: {
-        expiresAt: new Date(now.getTime() + 7 * 24 * 60 * 60_000),
+        expiresAt: new Date(now.getTime() + 7 * 24 * HOUR_MS),
       },
     },
-    { upsert: true, returnDocument: "after" },
+    { upsert: true },
   );
-  if (counter!.value <= limit) return null;
-  await Counter.updateOne({ _id: `email:${day}` }, { $inc: { value: -1 } });
-  const tomorrow = new Date(`${day}T00:05:00+05:30`);
-  return new Date(tomorrow.getTime() + 24 * 60 * 60_000);
+  const hours = Array.from(
+    { length: WINDOW_HOURS },
+    (_, i) => thisHour - i * HOUR_MS,
+  );
+  // Read after counting this one, so two senders at once can't both slip
+  // in over the limit: each sees the other's count.
+  const buckets = await Counter.find({ _id: { $in: hours.map(hourKey) } });
+  const counts = new Map(buckets.map((b) => [b._id, b.value]));
+  const total = buckets.reduce((sum, b) => sum + b.value, 0);
+  if (total <= limit) return null;
+  await Counter.updateOne({ _id: key }, { $inc: { value: -1 } });
+  // The oldest hour with emails in it, among those still counted.
+  const oldest = [...hours]
+    .reverse()
+    .find((hour) => (counts.get(hourKey(hour)) ?? 0) > 0)!;
+  return new Date(oldest + WINDOW_HOURS * HOUR_MS + 60_000);
 }
-
 /** Jobs that failed for good, for Admins (System Design "Monitoring"). */
 export async function failedJobsOf(weddingId: string, limit = 20) {
   const { Job } = jobModels(await connectDb());
