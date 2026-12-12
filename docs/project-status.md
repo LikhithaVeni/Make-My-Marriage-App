@@ -42,11 +42,21 @@ branch), **Next**, **Later**.
 | RSVP (answers on the invitation page)           | Done        | PR #38                             | 2026-12-06 |
 | Headcount exports (per event, Excel and PDF)    | Done        | PR #39                             | 2026-12-07 |
 | WedHub name, logo, log-in page and landing page | Done        | PR #42 (released in PR #43)        | 2026-12-10 |
-| Email limit over any 24 hours                   | In progress | `fix/email-rolling-limit`          | 2026-12-10 |
+| Email limit over any 24 hours                   | Done        | PR #45 (released in PR #46)        | 2026-12-12 |
 
 ## Log
 
-### 2026-12-10: Email limit over any 24 hours (In progress)
+### 2026-12-12: Email limit released; background jobs set up
+
+- Email limit over any 24 hours (decision 91) merged in PR #45 and
+  released in PR #46; production health check ok.
+- `JOB_SECRET` added in Vercel (Production) and a cron-job.org job calls
+  `POST /api/jobs/run` every 5 minutes with `X-Job-Secret` (decision 78);
+  its run history should show 200.
+- **Next:** `pnpm db:indexes --database mmm_prod`, then Phase 3 (Cloudflare
+  R2 storage and uploads).
+
+### 2026-12-10: Email limit over any 24 hours (Done, PR #45)
 
 - Production email is set up: Gmail `wedhub.invites@gmail.com`, checked
   with a password-reset email.
@@ -720,21 +730,14 @@ address>` shows the couple, tagline, date and city, the description
 
 ## Up next
 
-1. **Production setup for notifications** (released in PR #26): run
-   `pnpm db:indexes --database mmm_prod`, add `JOB_SECRET` in Vercel and
-   set up the 5-minute cron job (decision 78).
+1. **Database indexes in production:** run
+   `pnpm db:indexes --database mmm_prod` (covers notifications, guests and
+   invitations). `JOB_SECRET` and the cron job are set up (2026-12-12).
 2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-3. **Guests indexes in production** (released in PR #32): run
-   `pnpm db:indexes --database mmm_prod` if not done yet.
-4. **Production email and the website** (Invitations and the website
-   released in PR #37): set up production email (Gmail or Resend) in
-   Vercel before sending real invitations (the Invitations page warns
-   while it isn't), and publish the website from the Website page when
-   ready.
-5. **Release Phase 2** (done in `dev`): RSVP and headcounts to production
-   (`dev` → `main`).
-6. **Phase 3:** storage and uploads (Cloudflare R2), then the gallery.
+3. **Publish the website** from the Website page when ready (production
+   email is set up: Gmail `wedhub.invites@gmail.com`).
+4. **Phase 3:** storage and uploads (Cloudflare R2), then the gallery.
 
 ## Roadmap
 
