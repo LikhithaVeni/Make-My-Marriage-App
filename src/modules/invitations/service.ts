@@ -596,9 +596,9 @@ export const invitationJobHandlers: JobHandlers = {
 export interface EmailQueue {
   /** Waiting to be sent, including those waiting for tomorrow's limit. */
   queued: number;
-  /** Sent today (India's day). */
+  /** Sent in the last 24 hours (the window Gmail's limit uses; decision 91). */
   sentToday: number;
-  /** Across every wedding: the provider's daily allowance. */
+  /** Across every wedding: the provider's allowance for any 24 hours. */
   dailyLimit: number;
   failedCount: number;
   /** False when neither Gmail nor Resend is set up: nothing really leaves. */
@@ -609,15 +609,15 @@ export interface EmailQueue {
 
 /**
  * The email queue for Admins (API Design `GET /invitations/queue`):
- * queued, sent today and failed. Failures show the household, not the
+ * queued, sent in the last 24 hours and failed. Failures show the household, not the
  * address.
  */
 export async function emailQueue(
   ctx: WeddingContext,
   now = new Date(),
 ): Promise<EmailQueue> {
-  const startOfDay = new Date(`${kolkataDateOf(now)}T00:00:00+05:30`);
-  const summary = await jobSummaryOf(ctx.weddingId, "EMAIL_SEND", startOfDay);
+  const dayAgo = new Date(now.getTime() - 24 * 60 * 60_000);
+  const summary = await jobSummaryOf(ctx.weddingId, "EMAIL_SEND", dayAgo);
   return {
     queued: summary.queued,
     sentToday: summary.doneSince,
