@@ -179,17 +179,29 @@ describe.skipIf(!TEST_DB_URI)("job queue", () => {
     expect(seen).toEqual([1]);
   });
 
-  it("counts emails per India day and stops at the limit", async () => {
-    const day = new Date("2027-11-20T10:00:00+05:30");
-    expect(await reserveEmailSlot(day, 2)).toBeNull();
-    expect(await reserveEmailSlot(day, 2)).toBeNull();
-    // The third waits until 00:05 tomorrow, India time.
-    expect(await reserveEmailSlot(day, 2)).toEqual(
-      new Date("2027-11-21T00:05:00+05:30"),
-    );
-    // Late evening in UTC is already the next day in India.
+  it("counts emails over any 24 hours, not per calendar day (decision 91)", async () => {
+    const at = (iso: string) => new Date(iso);
+    // Two around 11 PM India time (both in the 17:00 UTC hour) use up a
+    // limit of 2.
     expect(
-      await reserveEmailSlot(new Date("2027-11-20T19:00:00Z"), 2),
+      await reserveEmailSlot(at("2027-11-20T23:00:00+05:30"), 2),
+    ).toBeNull();
+    expect(
+      await reserveEmailSlot(at("2027-11-20T23:20:00+05:30"), 2),
+    ).toBeNull();
+    // Just after midnight is a new day, but not a new 24 hours: it waits
+    // until that hour (from 10:30 PM) has left the 25-hour window, plus a
+    // minute.
+    expect(await reserveEmailSlot(at("2027-11-21T00:05:00+05:30"), 2)).toEqual(
+      at("2027-11-21T23:31:00+05:30"),
+    );
+    // Still full almost a day later.
+    expect(
+      await reserveEmailSlot(at("2027-11-21T22:59:00+05:30"), 2),
+    ).not.toBeNull();
+    // Once that hour has left the window, sending opens again.
+    expect(
+      await reserveEmailSlot(at("2027-11-21T23:31:00+05:30"), 2),
     ).toBeNull();
   });
 });
