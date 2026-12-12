@@ -9,44 +9,54 @@ branch), **Next**, **Later**.
 
 ## Summary
 
-| Feature                                         | Status      | Branch / PR                        | Updated    |
-| ----------------------------------------------- | ----------- | ---------------------------------- | ---------- |
-| Foundation scaffold                             | Done        | `dev` (first commits)              | 2026-11-03 |
-| Dashboard (sample data)                         | Done        | `feature/dashboard`, PR #1         | 2026-11-04 |
-| Landing page (homepage), sign-up and log-in UI  | Done        | `feature/landing`, PR #2           | 2026-11-05 |
-| Permission checks and rate limits (platform)    | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Accounts: database, sign-up and log-in API      | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Dashboard only after login (`proxy.ts`)         | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Create wedding (`/wedding/new`)                 | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Email verification and forgot password          | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Landing page knows who's signed in              | Done        | `feature/landing-session`, PR #4   | 2026-11-11 |
-| Members and invites                             | Done        | `feature/members`, PR #5           | 2026-11-13 |
-| Email (Gmail, or Resend)                        | Done        | `feature/email`, PR #6             | 2026-11-15 |
-| Wedding settings (`/settings/wedding`)          | Done        | `feature/wedding-settings`, PR #7  | 2026-11-16 |
-| Deployment (Vercel, Production from `main`)     | Done        | `feature/deploy`, PR #8            | 2026-11-16 |
-| Database indexes in production (`db:indexes`)   | Done        | `fix/db-indexes`, PR #9            | 2026-11-16 |
-| Emailed links never use localhost on Vercel     | Done        | `fix/app-url`, PR #10              | 2026-11-17 |
-| Events (`/events`)                              | Done        | `feature/events`, PR #12           | 2026-11-17 |
-| Tasks (`/tasks`)                                | Done        | `feature/tasks`, PR #14            | 2026-11-17 |
-| Next.js security upgrade (16.4.3 → 16.4.5)      | Done        | `fix/next-security`, PR #16        | 2026-11-17 |
-| Dashboard on real data                          | Done        | `feature/dashboard-real`, PR #18   | 2026-11-18 |
-| Expenses (`/expenses`)                          | Done        | `feature/expenses`, PR #19         | 2026-11-18 |
-| Vendors (`/vendors`)                            | Done        | `feature/vendors`, PR #20          | 2026-11-18 |
-| Clearer "Get started" checklist                 | Done        | `fix/getting-started`, PR #22      | 2026-11-18 |
-| Activity log (`/activity`)                      | Done        | `feature/activity-log`, PR #23     | 2026-12-01 |
-| Notifications and jobs runner                   | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
-| Dashboard matches the new Stitch design         | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
-| Guests (`/guests`)                              | Done        | PRs #28, #29, #30                  | 2026-12-03 |
-| Invitations (`/i/<token>`, sending)             | Done        | PRs #33, #34, #35                  | 2026-12-04 |
-| Wedding website (`/w/<slug>`)                   | Done        | PR #36                             | 2026-12-05 |
-| RSVP (answers on the invitation page)           | Done        | PR #38                             | 2026-12-06 |
-| Headcount exports (per event, Excel and PDF)    | Done        | PR #39                             | 2026-12-07 |
-| WedHub name, logo, log-in page and landing page | Done        | PR #42 (released in PR #43)        | 2026-12-10 |
-| Email limit over any 24 hours                   | In progress | `fix/email-rolling-limit`          | 2026-12-10 |
+| Feature                                         | Status | Branch / PR                        | Updated    |
+| ----------------------------------------------- | ------ | ---------------------------------- | ---------- |
+| Foundation scaffold                             | Done   | `dev` (first commits)              | 2026-11-03 |
+| Dashboard (sample data)                         | Done   | `feature/dashboard`, PR #1         | 2026-11-04 |
+| Landing page (homepage), sign-up and log-in UI  | Done   | `feature/landing`, PR #2           | 2026-11-05 |
+| Permission checks and rate limits (platform)    | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Accounts: database, sign-up and log-in API      | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Dashboard only after login (`proxy.ts`)         | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Create wedding (`/wedding/new`)                 | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Email verification and forgot password          | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Landing page knows who's signed in              | Done   | `feature/landing-session`, PR #4   | 2026-11-11 |
+| Members and invites                             | Done   | `feature/members`, PR #5           | 2026-11-13 |
+| Email (Gmail, or Resend)                        | Done   | `feature/email`, PR #6             | 2026-11-15 |
+| Wedding settings (`/settings/wedding`)          | Done   | `feature/wedding-settings`, PR #7  | 2026-11-16 |
+| Deployment (Vercel, Production from `main`)     | Done   | `feature/deploy`, PR #8            | 2026-11-16 |
+| Database indexes in production (`db:indexes`)   | Done   | `fix/db-indexes`, PR #9            | 2026-11-16 |
+| Emailed links never use localhost on Vercel     | Done   | `fix/app-url`, PR #10              | 2026-11-17 |
+| Events (`/events`)                              | Done   | `feature/events`, PR #12           | 2026-11-17 |
+| Tasks (`/tasks`)                                | Done   | `feature/tasks`, PR #14            | 2026-11-17 |
+| Next.js security upgrade (16.4.3 → 16.4.5)      | Done   | `fix/next-security`, PR #16        | 2026-11-17 |
+| Dashboard on real data                          | Done   | `feature/dashboard-real`, PR #18   | 2026-11-18 |
+| Expenses (`/expenses`)                          | Done   | `feature/expenses`, PR #19         | 2026-11-18 |
+| Vendors (`/vendors`)                            | Done   | `feature/vendors`, PR #20          | 2026-11-18 |
+| Clearer "Get started" checklist                 | Done   | `fix/getting-started`, PR #22      | 2026-11-18 |
+| Activity log (`/activity`)                      | Done   | `feature/activity-log`, PR #23     | 2026-12-01 |
+| Notifications and jobs runner                   | Done   | `feature/notifications`, PR #25    | 2026-12-02 |
+| Dashboard matches the new Stitch design         | Done   | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
+| Guests (`/guests`)                              | Done   | PRs #28, #29, #30                  | 2026-12-03 |
+| Invitations (`/i/<token>`, sending)             | Done   | PRs #33, #34, #35                  | 2026-12-04 |
+| Wedding website (`/w/<slug>`)                   | Done   | PR #36                             | 2026-12-05 |
+| RSVP (answers on the invitation page)           | Done   | PR #38                             | 2026-12-06 |
+| Headcount exports (per event, Excel and PDF)    | Done   | PR #39                             | 2026-12-07 |
+| WedHub name, logo, log-in page and landing page | Done   | PR #42 (released in PR #43)        | 2026-12-10 |
+| Email limit over any 24 hours                   | Done   | PR #45 (released in PR #46)        | 2026-12-12 |
 
 ## Log
 
-### 2026-12-10: Email limit over any 24 hours (In progress)
+### 2026-12-12: Email limit released; background jobs set up
+
+- Email limit over any 24 hours (decision 91) merged in PR #45 and
+  released in PR #46; production health check ok.
+- `JOB_SECRET` added in Vercel (Production) and a cron-job.org job calls
+  `POST /api/jobs/run` every 5 minutes with `X-Job-Secret` (decision 78);
+  its run history should show 200.
+- **Next:** `pnpm db:indexes --database mmm_prod`, then Phase 3 (Cloudflare
+  R2 storage and uploads).
+
+### 2026-12-10: Email limit over any 24 hours (Done, PR #45)
 
 - Production email is set up: Gmail `wedhub.invites@gmail.com`, checked
   with a password-reset email.
@@ -720,21 +730,14 @@ address>` shows the couple, tagline, date and city, the description
 
 ## Up next
 
-1. **Production setup for notifications** (released in PR #26): run
-   `pnpm db:indexes --database mmm_prod`, add `JOB_SECRET` in Vercel and
-   set up the 5-minute cron job (decision 78).
+1. **Database indexes in production:** run
+   `pnpm db:indexes --database mmm_prod` (covers notifications, guests and
+   invitations). `JOB_SECRET` and the cron job are set up (2026-12-12).
 2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-3. **Guests indexes in production** (released in PR #32): run
-   `pnpm db:indexes --database mmm_prod` if not done yet.
-4. **Production email and the website** (Invitations and the website
-   released in PR #37): set up production email (Gmail or Resend) in
-   Vercel before sending real invitations (the Invitations page warns
-   while it isn't), and publish the website from the Website page when
-   ready.
-5. **Release Phase 2** (done in `dev`): RSVP and headcounts to production
-   (`dev` → `main`).
-6. **Phase 3:** storage and uploads (Cloudflare R2), then the gallery.
+3. **Publish the website** from the Website page when ready (production
+   email is set up: Gmail `wedhub.invites@gmail.com`).
+4. **Phase 3:** storage and uploads (Cloudflare R2), then the gallery.
 
 ## Roadmap
 
