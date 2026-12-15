@@ -1,6 +1,7 @@
 import { authorizeRequest } from "@/lib/session";
 import { checkEventDelete, eventsPolicy } from "@/modules/events";
 import { expenseEventLinks } from "@/modules/expenses";
+import { photoEventLinks } from "@/modules/gallery";
 import { guestEventLinks } from "@/modules/guests";
 import { taskEventLinks } from "@/modules/tasks";
 import { errorResponse, ok } from "@/platform/http";
@@ -21,6 +22,7 @@ export async function GET(
         taskEventLinks,
         expenseEventLinks,
         guestEventLinks,
+        photoEventLinks,
       ]),
       {
         requestId,
