@@ -41,7 +41,7 @@ export function AccountFooter({
           <span className="block truncate text-small font-medium text-text">
             {userName}
           </span>
-          <span className="block text-caption text-text-muted">
+          <span className="block text-caption font-medium text-text">
             {ROLE_LABELS[role]}
           </span>
         </span>

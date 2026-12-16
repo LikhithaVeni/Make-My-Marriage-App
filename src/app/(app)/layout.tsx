@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { LotusBackdrop } from "@/components/brand/LotusBackdrop";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { WeddingBrandProvider } from "@/components/layout/wedding-brand";
 import { readSession } from "@/lib/session";
@@ -27,10 +28,11 @@ export default async function AppLayout({
   };
   return (
     <WeddingBrandProvider brand={brand}>
-      <div className="flex min-h-dvh">
+      {/* The lotus backdrop, softened (decision 96). */}
+      <LotusBackdrop washed className="flex">
         <Sidebar brand={brand} />
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
-      </div>
+      </LotusBackdrop>
     </WeddingBrandProvider>
   );
 }

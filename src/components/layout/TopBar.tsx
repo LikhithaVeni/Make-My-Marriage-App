@@ -14,12 +14,14 @@ interface TopBarProps {
  */
 export function TopBar({ title, subtitle }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 md:px-8">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-surface/60 px-4 backdrop-blur-sm md:px-8">
       <MobileNav />
       <div className="min-w-0 flex-1">
-        <h1 className="truncate font-display text-heading">{title}</h1>
+        <h1 className="truncate font-display text-heading font-semibold text-text">
+          {title}
+        </h1>
         {subtitle && (
-          <p className="hidden truncate text-caption text-text-muted sm:block">
+          <p className="hidden truncate text-caption font-medium text-text sm:block">
             {subtitle}
           </p>
         )}

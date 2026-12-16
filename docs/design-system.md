@@ -9,7 +9,7 @@ The visual foundation for **Make My Marriage**, the product. Each wedding inside
 | `bg`            | `#FAF7F2` | `bg-bg`                    | Ivory page background                                                                                          |
 | `surface`       | `#FFFFFF` | `bg-surface`               | Cards, sidebar, top bar, menus; text on accent buttons                                                         |
 | `text`          | `#2D2423` | `text-text`                | Primary text                                                                                                   |
-| `text-muted`    | `#776B68` | `text-text-muted`          | Secondary text, hints, unavailable items                                                                       |
+| `text-muted`    | `#5F5350` | `text-text-muted`          | Secondary text, hints, unavailable items                                                                       |
 | `border`        | `#E8DFD9` | `border-border`            | Card, input and divider borders                                                                                |
 | `accent`        | `#7A263A` | `bg-accent`, `text-accent` | Brand maroon: primary buttons, links, active nav, focus                                                        |
 | `accent-hover`  | `#642033` | `hover:bg-accent-hover`    | Hovered primary buttons and links                                                                              |
@@ -24,7 +24,7 @@ The visual foundation for **Make My Marriage**, the product. Each wedding inside
 **Contrast (WCAG 2.2, measured).**
 
 - `text` (12.8–15.1:1) and `accent` (8.2–9.7:1) pass AAA on `bg`, `surface` and `accent-tint`. White on `accent` is 9.7:1 (AAA).
-- `text-muted` passes AA on `bg` (4.8:1) and `surface` (5.1:1), but **not on `accent-tint` (4.3:1)**, so don't put muted text on a tinted background.
+- `text-muted` (darkened in decision 96) passes AA on `bg` (6.9:1), `surface` (7.4:1), `accent-tint` (6.2:1) and the app's washed lotus backdrop (about 4.9:1).
 - `success`, `warning` and `danger` pass AA on `bg` and `surface`. `warning` falls short on `accent-tint` (4.2:1).
 - Status colours are for text, icons and borders; don't use them as large background fills.
 - `marigold` and `marigold-deep` are for illustrations only (the drawings on log in and sign up). They don't meet text contrast, so never use them for text, icons that carry meaning, or status.

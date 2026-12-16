@@ -96,14 +96,14 @@ function NavEntry({
       href={item.href}
       aria-current={active ? "page" : undefined}
       onClick={onNavigate}
-      className={`${itemClass} font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-        active ? "bg-accent-tint text-accent" : "text-text hover:bg-accent-tint"
+      className={`${itemClass} font-semibold text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+        active ? "bg-accent-tint" : "hover:bg-accent-tint"
       }`}
     >
       <span className="flex min-w-0 items-center gap-3">
         <Icon
           name={item.icon}
-          className={`size-5 ${active ? "text-accent" : "text-text-muted"}`}
+          className={`size-5 ${active ? "text-accent" : "text-text"}`}
         />
         <span className="truncate">{item.label}</span>
       </span>

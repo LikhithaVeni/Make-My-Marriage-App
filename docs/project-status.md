@@ -46,16 +46,20 @@ branch), **Next**, **Later**.
 | Storage and uploads (R2), part 1                | Done   | `feature/storage`                  | 2026-12-16 |
 | Gallery screens for organisers                  | Done   | `feature/gallery`                  | 2026-12-16 |
 | Event album covers                              | Done   | `feature/event-covers`             | 2026-12-16 |
-| Wedding website traditional look                | Done   | `feature/website-look`             | 2026-12-16 |
+| Wedding website and app traditional look        | Done   | `feature/website-look`             | 2026-12-16 |
 
 ## Log
 
-### 2026-12-16: Wedding website traditional look (Done)
+### 2026-12-16: Wedding website and app traditional look (Done)
 
 - **Built (decision 95):** `/w/<slug>` sits on the owner's lotus backdrop
   (kumkum red, fixed while scrolling). The couple's names are in script,
   the details on ivory cards, and Celebrations shows each event's album
   cover with its name and date underneath. "Coming soon" pages use the same backdrop.
+- **App (decision 96):** every signed-in page has the lotus backdrop, softened,
+  with the lotuses exactly in the top-right and bottom-left corners; the
+  sidebar and top bar let them show through, and menu names are black and
+  bold.
 - Tested: the website end-to-end tests on a 360 px phone, unchanged.
 - **Next:** guest-link and QR uploads.
 

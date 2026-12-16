@@ -231,6 +231,13 @@ test("organisers upload, view, download and delete event photos on a phone", asy
       })
     ).status(),
   ).toBe(200);
+  // The app on its lotus backdrop (decision 96), for a person to check.
+  if (shots) {
+    await admin.goto("/dashboard");
+    await admin.screenshot({ path: `${shots}/7-dashboard.png` });
+    await admin.setViewportSize({ width: 1280, height: 800 });
+    await admin.screenshot({ path: `${shots}/8-dashboard-desktop.png` });
+  }
   await admin.context().close();
   await manager.context().close();
 });

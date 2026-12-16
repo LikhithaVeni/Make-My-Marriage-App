@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
-import Image from "next/image";
 import { cache } from "react";
 
+import { LotusBackdrop } from "@/components/brand/LotusBackdrop";
 import { Monogram } from "@/components/brand/Monogram";
 import { AlbumCover } from "@/components/gallery/AlbumCover";
 import { Icon } from "@/components/ui/Icon";
@@ -16,8 +16,6 @@ import {
   enforceRateLimit,
   PUBLIC_RATE_LIMIT,
 } from "@/platform/rate-limit";
-
-import backdrop from "../../../../public/brand/website-background.jpg";
 
 type Loaded =
   | { kind: "site"; website: WebsiteView }
@@ -64,27 +62,9 @@ const card = "rounded-card border border-bg/60 bg-bg/95 shadow-lg";
 /** Ivory text on the maroon backdrop, lifted off its lighter patches. */
 const onBackdrop = "text-bg [text-shadow:0_1px_8px_rgb(0_0_0/0.35)]";
 
-/**
- * The traditional backdrop of every website page (decision 95): kumkum red
- * with lotuses in two corners, fixed while the page scrolls.
- */
+/** Every website page sits on the full-strength lotus backdrop. */
 function Backdrop({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="relative isolate min-h-dvh bg-kumkum">
-      <div aria-hidden="true" className="fixed inset-0 -z-10">
-        <Image
-          src={backdrop}
-          alt=""
-          fill
-          priority
-          placeholder="blur"
-          sizes="100vw"
-          className="object-cover"
-        />
-      </div>
-      {children}
-    </div>
-  );
+  return <LotusBackdrop>{children}</LotusBackdrop>;
 }
 
 /** A thin gold rule with a dot, like the line work on the backdrop. */
