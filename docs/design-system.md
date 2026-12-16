@@ -20,7 +20,8 @@ The visual foundation for **Make My Marriage**, the product. Each wedding inside
 | `marigold`      | `#E8A838` | `fill-marigold`            | Illustrations only: diya flames, the kalash                                                                      |
 | `marigold-deep` | `#C9761E` | `fill-marigold-deep`       | Illustrations only: diya bowls, shine lines                                                                      |
 | `kumkum`        | `#96141A` | `bg-kumkum`                | Wedding website only: the red woven panel behind its content (decision 98); text on it is `bg` ivory (about 8:1) |
-| `paper`         | `#F4EEEA` | `bg-paper`                 | The traditional backdrop's ivory paper, behind the app and the website (decision 98)                             |
+| `paper`         | `#F4EEEA` | `bg-paper`                 | The traditional backdrop's ivory paper, behind the organiser app (decision 98)                                   |
+| `maroon`        | `#4A0B10` | `bg-maroon`                | Wedding website only: under the page's red cloth (shown at 70%), making it maroon (decision 99)                  |
 
 **Contrast (WCAG 2.2, measured).**
 

@@ -24,6 +24,8 @@
   --color-kumkum: #96141a;
   /* The ivory paper of the traditional backdrop (decision 98). */
   --color-paper: #f4eeea;
+  /* Under the wedding website's red cloth, darkening it to maroon. */
+  --color-maroon: #4a0b10;
 
   --text-*: initial;
   /* The couple's names in script on the wedding website. */

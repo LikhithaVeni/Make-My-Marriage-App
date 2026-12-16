@@ -35,22 +35,30 @@ const pieces: { src: StaticImageData; className: string }[] = [
 ];
 
 /**
- * The owner's invitation design as a page (decision 99): an ivory sheet with
- * the red woven panel inset, framed by their ornaments, each from its own
+ * The owner's invitation design as a page (decision 99): the red woven panel, on the maroon cloth page, framed by their ornaments, each from its own
  * image and served as supplied (`unoptimized`) so nothing loses clarity.
  * The content sits on the red panel, above the ornaments; text on it is
- * ivory. The sheet is at most 640 px wide, centred on the paper.
+ * ivory. The sheet is at most 640 px wide, centred on the page.
  */
 export function InvitationSheet({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh overflow-x-clip bg-paper">
+    <div className="relative min-h-dvh overflow-x-clip bg-maroon">
+      {/* The whole page is the owner's red cloth, softened over deep maroon. */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 opacity-70"
+        style={{
+          backgroundImage: `url(${redWeave.src})`,
+          backgroundSize: "1128px auto",
+        }}
+      />
       <div className="@container relative isolate mx-auto w-full max-w-160">
         {/* The red woven panel, inset as in the design, with its kolam top
-            left (mirrored) and bottom right. Slightly see-through, so the
-            ivory paper softens it to a deep maroon. */}
+            left (mirrored) and bottom right, in the cloth's full red so it
+            stands out from the maroon page. */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-[10.8cqw] top-[18.2cqw] bottom-[18.3cqw] -z-10 bg-kumkum opacity-85 shadow-xl"
+          className="absolute inset-x-[10.8cqw] top-[18.2cqw] bottom-[18.3cqw] -z-10 bg-kumkum shadow-2xl"
           style={{
             backgroundImage: `url(${redWeave.src})`,
             backgroundSize: "1128px auto",
