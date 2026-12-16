@@ -60,6 +60,9 @@ branch), **Next**, **Later**.
   with the lotuses exactly in the top-right and bottom-left corners; the
   sidebar and top bar let them show through, and menu names are black and
   bold.
+- **Foreground (decision 97):** cards have a soft warm shadow; card titles,
+  the countdown and the dashboard totals are maroon; the Get started bar is
+  maroon.
 - Tested: the website end-to-end tests on a 360 px phone, unchanged.
 - **Next:** guest-link and QR uploads.
 

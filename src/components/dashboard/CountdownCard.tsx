@@ -38,11 +38,11 @@ export function CountdownCard({ countdown, tasks }: CountdownCardProps) {
         <div className="min-w-0">
           <h2
             id="card-countdown"
-            className="text-caption font-medium tracking-wider text-text-muted uppercase"
+            className="text-caption font-semibold tracking-wider text-accent uppercase"
           >
             Wedding countdown
           </h2>
-          <p className="mt-2 font-display text-title text-text">
+          <p className="mt-2 font-display text-title text-accent">
             {countdownLabel(countdown.daysLeft)}
           </p>
           <p className="mt-1 text-small wrap-anywhere text-text-muted">

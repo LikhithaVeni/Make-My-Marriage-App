@@ -443,3 +443,8 @@ The Stitch designs are in [`docs/stitch/`](stitch/README.md). The dashboard foll
     - **In the app:** the red is under an 80% ivory wash and the lotuses are at 60% opacity, fixed while the page scrolls. The sidebar (50% white) and the top bar (60% white, slightly blurred) let them show through. Cards stay white.
     - **Readable text:** the menu names, the wedding's title, the page title and the top bar's subtitle are black and semibold; the active menu item keeps its tint and maroon icon. `text-muted` is darkened from `#776B68` to `#5F5350` everywhere, so hints placed straight on the page keep AA contrast on the wash.
     - Log in, sign up and the landing page keep their own designs.
+97. **Foreground tuned to the lotus backdrop** (the owner asked for fonts and colours that look professional with the new background, decision 96). The app's palette stays the same; maroon (`accent`) now carries more of the page so it sits with the kumkum red:
+    - **Cards** have a soft, warm, maroon-tinted shadow (new `shadow-card` token) so they lift off the backdrop; the design system's "no shadow" rule is replaced.
+    - **Card titles** are Fraunces in maroon instead of near-black. The dashboard's countdown ("441 days to go"), its "Wedding countdown" label and the totals (events, vendors, guests, spent) are maroon too.
+    - **The Get started progress bar** is maroon instead of green; the green check marks and "done" notes stay, as they mean "done".
+    - Menu names, page titles and body text stay near-black and bold where the owner asked (decision 96), so the hierarchy is: black for navigation and reading, maroon for headings, numbers and actions.

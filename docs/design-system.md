@@ -53,7 +53,7 @@ Weights: regular (400) for text, medium (500) for buttons, links, active nav and
 
 ## Shape and spacing
 
-- Cards: 14px radius (`rounded-card`), 1px `border` border, `surface` background, no shadow.
+- Cards: 14px radius (`rounded-card`), 1px `border` border, `surface` background and a soft warm shadow (`shadow-card`: `0 1px 2px rgb(45 36 35 / 0.05), 0 10px 24px -10px rgb(122 38 58 / 0.22)`; decision 97). Card titles are Fraunces in `accent`.
 - Controls (buttons, inputs, nav items): 10px radius (`rounded-control`).
 - Circles (monogram, avatars): `rounded-full`.
 - Spacing uses Tailwind's default 4px scale. Page padding is 16px on mobile and 32px from 768px up.

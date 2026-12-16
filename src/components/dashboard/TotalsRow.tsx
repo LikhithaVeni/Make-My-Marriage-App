@@ -109,7 +109,7 @@ export function TotalsRow({ totals, money, upcomingEvents }: TotalsRowProps) {
                 <Icon name={tile.icon} />
               </div>
               <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="font-display text-title text-text">
+                <span className="font-display text-title text-accent">
                   {tile.value}
                 </span>
                 {tile.badge}

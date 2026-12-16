@@ -120,12 +120,7 @@ export function GettingStartedCard({
 
   return (
     <Card title="Get started" aside={`${done} of ${items.length} done`}>
-      <ProgressBar
-        value={done}
-        max={items.length}
-        label="Setup steps done"
-        tone="success"
-      />
+      <ProgressBar value={done} max={items.length} label="Setup steps done" />
       <ul className="mt-4 divide-y divide-border">
         {items.map((item) => (
           <li key={item.label} className="flex items-start gap-3 py-3">
