@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
+import Image from "next/image";
 import { cache } from "react";
 
 import {
+  kolam,
   redWeaveStyle,
   TraditionalBackdrop,
 } from "@/components/brand/TraditionalBackdrop";
@@ -109,8 +111,22 @@ function Website({
           ornaments, as in the owner's design. */}
       <main
         style={redWeaveStyle}
-        className="mx-3 my-16 flex max-w-2xl flex-col gap-8 rounded-card border border-marigold/50 bg-kumkum px-4 pt-10 pb-12 shadow-xl sm:mx-auto sm:my-20 sm:px-8"
+        className="relative isolate mx-3 my-16 flex max-w-2xl flex-col gap-8 overflow-hidden rounded-card border border-marigold/50 bg-kumkum px-4 pt-10 pb-12 shadow-xl sm:mx-auto sm:my-20 sm:px-8"
       >
+        {/* The kolam on the panel's edges, as in the owner's design. */}
+        <Image
+          src={kolam}
+          alt=""
+          unoptimized
+          priority
+          className="absolute top-28 left-0 -z-10 h-auto w-[min(18vw,120px)] -scale-x-100"
+        />
+        <Image
+          src={kolam}
+          alt=""
+          unoptimized
+          className="absolute right-0 bottom-28 -z-10 h-auto w-[min(18vw,120px)]"
+        />
         {website.preview && (
           <p
             role="status"
