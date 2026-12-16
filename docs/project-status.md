@@ -43,8 +43,24 @@ branch), **Next**, **Later**.
 | Headcount exports (per event, Excel and PDF)    | Done   | PR #39                             | 2026-12-07 |
 | WedHub name, logo, log-in page and landing page | Done   | PR #42 (released in PR #43)        | 2026-12-10 |
 | Email limit over any 24 hours                   | Done   | PR #45 (released in PR #46)        | 2026-12-12 |
+| Storage and uploads (R2), part 1                | Done   | `feature/storage`                  | 2026-12-16 |
 
 ## Log
+
+### 2026-12-16: Storage and uploads, part 1 (Done)
+
+- **R2 set up** (decision 92): private buckets `mmm-prod` and `mmm-preview`,
+  CORS for each site, one bucket-only token per environment (preview in
+  `.env.local`, production in Vercel).
+- **Built:** `src/platform/storage.ts` (signed links with aws4fetch), the
+  photos collection and its indexes, `POST /photos/uploads`,
+  `POST /photos/complete`, `GET /photos/{id}/download`,
+  `DELETE /photos/{id}`, the `PHOTO_PURGE` and `UPLOAD_CLEANUP` jobs, the
+  wedding's `storageBytes`, and event deletes moving photos to Unsorted.
+- Tested: unit tests for signing and the upload rules; an end-to-end test
+  that uploads from a browser tab straight to the real preview bucket.
+- **Next:** the gallery screens (upload, browse, download, delete), then
+  guest-link and QR uploads.
 
 ### 2026-12-12: Email limit released; background jobs set up
 
@@ -730,14 +746,14 @@ address>` shows the couple, tagline, date and city, the description
 
 ## Up next
 
-1. **Database indexes in production:** run
-   `pnpm db:indexes --database mmm_prod` (covers notifications, guests and
-   invitations). `JOB_SECRET` and the cron job are set up (2026-12-12).
+1. **Gallery screens** on top of storage part 1 (decision 92), then
+   guest-link and QR uploads. After its release, run
+   `pnpm db:indexes --database mmm_prod` for the photos indexes.
 2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
 3. **Publish the website** from the Website page when ready (production
    email is set up: Gmail `wedhub.invites@gmail.com`).
-4. **Phase 3:** storage and uploads (Cloudflare R2), then the gallery.
+4. **Phase 3, later:** photographer area, livestream, final exports, load test.
 
 ## Roadmap
 

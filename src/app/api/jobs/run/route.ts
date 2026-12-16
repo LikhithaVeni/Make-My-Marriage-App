@@ -4,6 +4,7 @@ import {
   notificationJobHandlers,
   notifyJobFailed,
 } from "@/modules/notifications";
+import { galleryJobHandlers } from "@/modules/gallery";
 import { invitationJobHandlers } from "@/modules/invitations";
 import { adminIdsOf } from "@/modules/wedding";
 import { getServerEnv, isConfigured } from "@/platform/env";
@@ -42,7 +43,11 @@ export async function POST(request: Request) {
       throw new AppError("NOT_FOUND", 404, "Not found.");
     }
     const result = await runJobs({
-      handlers: { ...notificationJobHandlers, ...invitationJobHandlers },
+      handlers: {
+        ...notificationJobHandlers,
+        ...invitationJobHandlers,
+        ...galleryJobHandlers,
+      },
       // A job that failed for good is shown to the wedding's Admins.
       onFailed: async (job) => {
         if (!job.weddingId) return;

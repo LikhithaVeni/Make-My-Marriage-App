@@ -20,6 +20,7 @@
     "db:indexes": "node --conditions=react-server --import tsx scripts/create-indexes.ts"
   },
   "dependencies": {
+    "aws4fetch": "1.0.20",
     "bcryptjs": "3.0.3",
     "exceljs": "4.4.0",
     "mongoose": "9.11.4",
