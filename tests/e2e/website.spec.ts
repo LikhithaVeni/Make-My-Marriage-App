@@ -147,6 +147,12 @@ test("coming soon until an Admin publishes; then names, date and, if chosen, eve
       path: `${process.env.WEBSITE_SHOTS}/website-phone.png`,
       fullPage: true,
     });
+    await visitor.setViewportSize({ width: 1280, height: 800 });
+    await visitor.screenshot({
+      path: `${process.env.WEBSITE_SHOTS}/website-desktop.png`,
+      fullPage: true,
+    });
+    await visitor.setViewportSize({ width: 360, height: 800 });
   }
 
   // The API says the same; an unknown address says so.

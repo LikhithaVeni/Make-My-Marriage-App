@@ -24,9 +24,9 @@ const pieces: { src: StaticImageData; className: string }[] = [
     src: kolam,
     className: "top-[33cqw] left-[11.3cqw] w-[17.8cqw] -scale-x-100",
   },
-  { src: kolam, className: "right-[9.7cqw] bottom-[26.7cqw] w-[22.6cqw]" },
+  { src: kolam, className: "right-[10.8cqw] bottom-[26.7cqw] w-[22.6cqw]" },
   // Bottom left: the banana plant behind Ganesha and the brass pots.
-  { src: banana, className: "bottom-[24cqw] -left-[22cqw] w-[62cqw]" },
+  { src: banana, className: "bottom-0 -left-[30cqw] w-[84cqw]" },
   { src: ganesha, className: "bottom-0 left-0 w-[33.4cqw]" },
   // Bottom right: a small and a large white lotus.
   { src: lotus, className: "right-[15.4cqw] -bottom-[2cqw] w-[12.6cqw]" },
@@ -49,8 +49,8 @@ const pieces: { src: StaticImageData; className: string }[] = [
  */
 export function InvitationSheet({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh bg-paper">
-      <div className="@container relative isolate mx-auto w-full max-w-160 overflow-hidden">
+    <div className="min-h-dvh overflow-x-clip bg-paper">
+      <div className="@container relative isolate mx-auto w-full max-w-160">
         {/* The red woven panel, inset as in the design. */}
         <div
           aria-hidden="true"
