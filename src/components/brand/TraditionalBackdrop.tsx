@@ -4,13 +4,9 @@ import banana from "../../../public/brand/banana-plant.webp";
 import frameLeft from "../../../public/brand/frame-left.webp";
 import frameRight from "../../../public/brand/frame-right.webp";
 import ganesha from "../../../public/brand/ganesha-pots.webp";
-import kolamImage from "../../../public/brand/kolam.webp";
+import kolam from "../../../public/brand/kolam.webp";
 import parrot from "../../../public/brand/parrot.webp";
-import redWeave from "../../../public/brand/red-weave.jpg";
 import lotus from "../../../public/brand/white-lotus.webp";
-
-/** The kolam, red cloth with a white pattern (decision 98). */
-export const kolam = kolamImage;
 
 /**
  * The owner's ornaments and where each sits on the screen, after their
@@ -84,8 +80,7 @@ const ornaments: { src: StaticImageData; className: string; app?: boolean }[] =
  * owner's ivory paper with their ornaments around the edges. The images are
  * served exactly as supplied (`unoptimized`), so nothing loses clarity. In
  * the organiser app the ornaments are softened so text near them stays easy
- * to read; the kolam pieces show on the screen's edges there, while the
- * wedding website places them on its red panel.
+ * to read. The wedding website uses InvitationSheet instead.
  */
 export function TraditionalBackdrop({
   soft = false,
@@ -116,13 +111,3 @@ export function TraditionalBackdrop({
     </div>
   );
 }
-
-/**
- * The red woven panel from the owner's image (decision 98), for content on
- * the wedding website: kumkum red cloth, tiled so it stays crisp at any
- * length. Text on it is ivory.
- */
-export const redWeaveStyle: React.CSSProperties = {
-  backgroundImage: `url(${redWeave.src})`,
-  backgroundSize: "440px auto",
-};

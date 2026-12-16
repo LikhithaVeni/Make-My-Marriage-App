@@ -67,6 +67,10 @@ branch), **Next**, **Later**.
   the lotuses: ivory paper with banana leaves, jasmine, the brass lamp,
   parrots, Ganesha and lotuses pinned to the four corners; the website's
   content sits on its red woven panel.
+- **Owner's pieces (decision 99):** the website is now the owner's invitation
+  design, rebuilt from their separate ornament images (frame, banana plant,
+  Ganesha and brass pots, white lotuses, parrots, kolam) placed as in their
+  full design, at full clarity; the app uses the same pieces at the edges.
 - Tested: the website end-to-end tests on a 360 px phone, unchanged.
 - **Next:** guest-link and QR uploads.
 

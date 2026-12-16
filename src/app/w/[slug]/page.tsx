@@ -1,14 +1,9 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
-import Image from "next/image";
 import { cache } from "react";
 
-import {
-  kolam,
-  redWeaveStyle,
-  TraditionalBackdrop,
-} from "@/components/brand/TraditionalBackdrop";
+import { InvitationSheet } from "@/components/brand/InvitationSheet";
 import { Monogram } from "@/components/brand/Monogram";
 import { AlbumCover } from "@/components/gallery/AlbumCover";
 import { Icon } from "@/components/ui/Icon";
@@ -62,14 +57,14 @@ export async function generateMetadata({
   return { title, robots: { index: false, follow: false } };
 }
 
-/** Ivory cards that sit on the lotus backdrop. */
+/** Ivory cards on the red panel. */
 const card = "rounded-card border border-bg/60 bg-bg/95 shadow-lg";
-/** Ivory text on the maroon backdrop, lifted off its lighter patches. */
+/** Ivory text on the red panel, lifted off its lighter threads. */
 const onBackdrop = "text-bg [text-shadow:0_1px_8px_rgb(0_0_0/0.35)]";
 
-/** Every website page sits on the traditional backdrop (decision 98). */
+/** Every website page is the owner's invitation design (decision 99). */
 function Backdrop({ children }: { children: React.ReactNode }) {
-  return <TraditionalBackdrop>{children}</TraditionalBackdrop>;
+  return <InvitationSheet>{children}</InvitationSheet>;
 }
 
 /** A thin gold rule with a dot, like the line work on the backdrop. */
@@ -86,7 +81,7 @@ function Flourish() {
 function Notice({ title, children }: { title: string; children: string }) {
   return (
     <Backdrop>
-      <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center px-4 py-12">
+      <main className="flex min-h-[60cqw] flex-col items-center justify-center">
         <div
           className={`flex flex-col items-center gap-3 p-6 text-center ${card}`}
         >
@@ -107,26 +102,7 @@ function Website({
 }) {
   return (
     <Backdrop>
-      {/* The content sits on the red woven panel, framed by the corner
-          ornaments, as in the owner's design. */}
-      <main
-        style={redWeaveStyle}
-        className="relative isolate mx-3 my-16 flex max-w-2xl flex-col gap-8 overflow-hidden rounded-card border border-marigold/50 bg-kumkum px-4 pt-10 pb-12 shadow-xl sm:mx-auto sm:my-20 sm:px-8"
-      >
-        {/* The kolam on the panel's edges, as in the owner's design. */}
-        <Image
-          src={kolam}
-          alt=""
-          unoptimized
-          priority
-          className="absolute top-28 left-0 -z-10 h-auto w-[min(18vw,120px)] -scale-x-100"
-        />
-        <Image
-          src={kolam}
-          alt=""
-          unoptimized
-          className="absolute right-0 bottom-28 -z-10 h-auto w-[min(18vw,120px)]"
-        />
+      <main className="flex flex-col gap-8">
         {website.preview && (
           <p
             role="status"
