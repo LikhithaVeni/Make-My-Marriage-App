@@ -56,7 +56,6 @@ export default async function GalleryPage() {
                         the floral frame with the event's name, or its own
                         cover photo (decision 94). */}
                     <AlbumCover
-                      title={album.name}
                       photoUrl={album.coverUrl}
                       sizes="(min-width: 1024px) 16vw, (min-width: 640px) 25vw, 33vw"
                       priority={index < 6}

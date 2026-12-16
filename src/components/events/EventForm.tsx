@@ -244,12 +244,7 @@ export function EventForm({
         ))}
       </datalist>
 
-      <CoverField
-        title={values.name.trim()}
-        savedUrl={coverUrl}
-        value={cover}
-        onChange={setCover}
-      />
+      <CoverField savedUrl={coverUrl} value={cover} onChange={setCover} />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField

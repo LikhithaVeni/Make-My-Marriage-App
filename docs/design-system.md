@@ -4,21 +4,22 @@ The visual foundation for **Make My Marriage**, the product. Each wedding inside
 
 ## Colour
 
-| Token           | Value     | Tailwind example           | Use                                                     |
-| --------------- | --------- | -------------------------- | ------------------------------------------------------- |
-| `bg`            | `#FAF7F2` | `bg-bg`                    | Ivory page background                                   |
-| `surface`       | `#FFFFFF` | `bg-surface`               | Cards, sidebar, top bar, menus; text on accent buttons  |
-| `text`          | `#2D2423` | `text-text`                | Primary text                                            |
-| `text-muted`    | `#776B68` | `text-text-muted`          | Secondary text, hints, unavailable items                |
-| `border`        | `#E8DFD9` | `border-border`            | Card, input and divider borders                         |
-| `accent`        | `#7A263A` | `bg-accent`, `text-accent` | Brand maroon: primary buttons, links, active nav, focus |
-| `accent-hover`  | `#642033` | `hover:bg-accent-hover`    | Hovered primary buttons and links                       |
-| `accent-tint`   | `#F4E9EC` | `bg-accent-tint`           | Active nav item, hovered secondary buttons and rows     |
-| `success`       | `#386A50` | `text-success`             | Positive status (Completed, Paid, Attending)            |
-| `warning`       | `#98651B` | `text-warning`             | Caution status (Pending, due soon)                      |
-| `danger`        | `#A23A3A` | `text-danger`              | Errors, Overdue, destructive actions                    |
-| `marigold`      | `#E8A838` | `fill-marigold`            | Illustrations only: diya flames, the kalash             |
-| `marigold-deep` | `#C9761E` | `fill-marigold-deep`       | Illustrations only: diya bowls, shine lines             |
+| Token           | Value     | Tailwind example           | Use                                                                                                            |
+| --------------- | --------- | -------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `bg`            | `#FAF7F2` | `bg-bg`                    | Ivory page background                                                                                          |
+| `surface`       | `#FFFFFF` | `bg-surface`               | Cards, sidebar, top bar, menus; text on accent buttons                                                         |
+| `text`          | `#2D2423` | `text-text`                | Primary text                                                                                                   |
+| `text-muted`    | `#776B68` | `text-text-muted`          | Secondary text, hints, unavailable items                                                                       |
+| `border`        | `#E8DFD9` | `border-border`            | Card, input and divider borders                                                                                |
+| `accent`        | `#7A263A` | `bg-accent`, `text-accent` | Brand maroon: primary buttons, links, active nav, focus                                                        |
+| `accent-hover`  | `#642033` | `hover:bg-accent-hover`    | Hovered primary buttons and links                                                                              |
+| `accent-tint`   | `#F4E9EC` | `bg-accent-tint`           | Active nav item, hovered secondary buttons and rows                                                            |
+| `success`       | `#386A50` | `text-success`             | Positive status (Completed, Paid, Attending)                                                                   |
+| `warning`       | `#98651B` | `text-warning`             | Caution status (Pending, due soon)                                                                             |
+| `danger`        | `#A23A3A` | `text-danger`              | Errors, Overdue, destructive actions                                                                           |
+| `marigold`      | `#E8A838` | `fill-marigold`            | Illustrations only: diya flames, the kalash                                                                    |
+| `marigold-deep` | `#C9761E` | `fill-marigold-deep`       | Illustrations only: diya bowls, shine lines                                                                    |
+| `kumkum`        | `#80372A` | `bg-kumkum`                | Wedding website only: the backdrop under its lotus image (decision 95); text on it is `bg` ivory (about 8.5:1) |
 
 **Contrast (WCAG 2.2, measured).**
 
@@ -30,22 +31,23 @@ The visual foundation for **Make My Marriage**, the product. Each wedding inside
 
 ## Typography
 
-| Font        | Role                                                              | Tailwind       |
-| ----------- | ----------------------------------------------------------------- | -------------- |
-| Fraunces    | Display and brand: the monogram, page titles, headings            | `font-display` |
-| Inter       | Interface: everything else (the default)                          | `font-sans`    |
-| Great Vibes | Script: the event name on gallery album covers only (decision 94) | `font-script`  |
+| Font        | Role                                                                                      | Tailwind       |
+| ----------- | ----------------------------------------------------------------------------------------- | -------------- |
+| Fraunces    | Display and brand: the monogram, page titles, headings                                    | `font-display` |
+| Inter       | Interface: everything else (the default)                                                  | `font-sans`    |
+| Great Vibes | Script: the couple's names, headings and event names on the wedding website (decision 95) | `font-script`  |
 
 All three are self-hosted through `next/font`, so browsers make no requests to Google.
 
-| Token     | Size / line height | Tailwind       | Use                                    |
-| --------- | ------------------ | -------------- | -------------------------------------- |
-| `display` | 48px / 1.1         | `text-display` | Landing hero (desktop)                 |
-| `title`   | 32px / 1.2         | `text-title`   | Page hero on mobile, empty-state title |
-| `heading` | 24px / 1.3         | `text-heading` | Top bar title, card and section titles |
-| `body`    | 16px / 1.5         | `text-body`    | Default text, inputs, buttons          |
-| `small`   | 14px / 1.5         | `text-small`   | Navigation, table cells, helper text   |
-| `caption` | 12px / 1.4         | `text-caption` | Badges, timestamps, "Soon" labels      |
+| Token     | Size / line height | Tailwind       | Use                                                                      |
+| --------- | ------------------ | -------------- | ------------------------------------------------------------------------ |
+| `script`  | 64px / 1.1         | `text-script`  | The couple's names in `font-script` on the wedding website (decision 95) |
+| `display` | 48px / 1.1         | `text-display` | Landing hero (desktop)                                                   |
+| `title`   | 32px / 1.2         | `text-title`   | Page hero on mobile, empty-state title                                   |
+| `heading` | 24px / 1.3         | `text-heading` | Top bar title, card and section titles                                   |
+| `body`    | 16px / 1.5         | `text-body`    | Default text, inputs, buttons                                            |
+| `small`   | 14px / 1.5         | `text-small`   | Navigation, table cells, helper text                                     |
+| `caption` | 12px / 1.4         | `text-caption` | Badges, timestamps, "Soon" labels                                        |
 
 Weights: regular (400) for text, medium (500) for buttons, links, active nav and the brand name.
 

@@ -141,6 +141,13 @@ test("coming soon until an Admin publishes; then names, date and, if chosen, eve
   expect(
     await visitor.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(360);
+  // The traditional look (decision 95), for a person to check by eye.
+  if (process.env.WEBSITE_SHOTS) {
+    await visitor.screenshot({
+      path: `${process.env.WEBSITE_SHOTS}/website-phone.png`,
+      fullPage: true,
+    });
+  }
 
   // The API says the same; an unknown address says so.
   const api = await visitor.request.get(`/api/v1/public/w/${wedding.slug}`);

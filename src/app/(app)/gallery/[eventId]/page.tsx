@@ -67,7 +67,6 @@ export default async function AlbumPage({
         </Link>
         <div className="flex items-center gap-4">
           <AlbumCover
-            title={summary.name}
             photoUrl={summary.coverUrl}
             sizes="96px"
             priority

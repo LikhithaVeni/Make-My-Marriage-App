@@ -46,14 +46,23 @@ branch), **Next**, **Later**.
 | Storage and uploads (R2), part 1                | Done   | `feature/storage`                  | 2026-12-16 |
 | Gallery screens for organisers                  | Done   | `feature/gallery`                  | 2026-12-16 |
 | Event album covers                              | Done   | `feature/event-covers`             | 2026-12-16 |
+| Wedding website traditional look                | Done   | `feature/website-look`             | 2026-12-16 |
 
 ## Log
+
+### 2026-12-16: Wedding website traditional look (Done)
+
+- **Built (decision 95):** `/w/<slug>` sits on the owner's lotus backdrop
+  (kumkum red, fixed while scrolling). The couple's names are in script,
+  the details on ivory cards, and Celebrations shows each event's album
+  cover with its name and date underneath. "Coming soon" pages use the same backdrop.
+- Tested: the website end-to-end tests on a 360 px phone, unchanged.
+- **Next:** guest-link and QR uploads.
 
 ### 2026-12-16: Event album covers (Done)
 
 - **Built (decision 94):** every event album in the gallery has a cover: the
-  owner's floral frame with the event's name in the middle in a script
-  font, or the event's own photo. Admins and Managers add or change it in
+  owner's floral frame or the event's own photo (no names on covers). Admins and Managers add or change it in
   **Add event**, **Edit details** or on the album page, and can go back to
   the frame. The event page shows the cover. Album cards are smaller (3
   across on a phone).
@@ -780,14 +789,12 @@ address>` shows the couple, tagline, date and city, the description
 
 1. **Release the gallery** (`dev` → `main`), then run
    `pnpm.cmd db:indexes --database mmm_prod` for the photos indexes.
-2. **Wedding website look:** the festive frame style on `/w/<slug>`, with
-   each event's cover.
-3. **Guest-link and QR uploads** (PRD F7), then the photographer area.
-4. **Production housekeeping:** a production-only Atlas user, and an
+2. **Guest-link and QR uploads** (PRD F7), then the photographer area.
+3. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-5. **Publish the website** from the Website page when ready (production
+4. **Publish the website** from the Website page when ready (production
    email is set up: Gmail `wedhub.invites@gmail.com`).
-6. **Phase 3, later:** livestream, final exports, load test.
+5. **Phase 3, later:** livestream, final exports, load test.
 
 ## Roadmap
 

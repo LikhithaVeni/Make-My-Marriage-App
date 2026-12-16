@@ -95,7 +95,6 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         {/* The event album's cover (decision 94). */}
         <div className="flex items-center gap-4">
           <AlbumCover
-            title={event.name}
             photoUrl={covers[event.id]}
             sizes="96px"
             priority

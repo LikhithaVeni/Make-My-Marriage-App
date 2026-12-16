@@ -20,8 +20,13 @@
   /* Illustration only: never for text or status (docs/design-system.md). */
   --color-marigold: #e8a838;
   --color-marigold-deep: #c9761e;
+  /* The wedding website's backdrop colour, under its lotus image. */
+  --color-kumkum: #80372a;
 
   --text-*: initial;
+  /* The couple's names in script on the wedding website. */
+  --text-script: 64px;
+  --text-script--line-height: 1.1;
   --text-display: 48px;
   --text-display--line-height: 1.1;
   --text-title: 32px;

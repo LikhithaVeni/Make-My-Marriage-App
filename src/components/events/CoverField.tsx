@@ -16,18 +16,14 @@ const linkButton =
 
 /**
  * The event's cover in the add and edit forms (decision 94): a preview of
- * the gallery album cover with the event's name in the middle, a photo to
- * choose, or the default floral frame. Nothing is uploaded until the form is
- * saved.
+ * the gallery album cover, a photo to choose, or the default floral frame.
+ * Nothing is uploaded until the form is saved.
  */
 export function CoverField({
-  title,
   savedUrl,
   value,
   onChange,
 }: {
-  /** The event's name as typed so far. */
-  title: string;
   /** The event's current cover photo; null when it uses the frame. */
   savedUrl: string | null;
   value: CoverChoice;
@@ -59,15 +55,14 @@ export function CoverField({
       </legend>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
         <AlbumCover
-          title={title || "Event name"}
           photoUrl={shownUrl}
           sizes="112px"
           className="w-28 shrink-0 rounded-control border border-border"
         />
         <div className="flex min-w-0 flex-col gap-2">
           <p id={hintId} className="text-small text-text-muted">
-            Shown on the event&apos;s photo album, with its name in the middle.
-            Without a photo, the album uses this floral frame.
+            Shown on the event&apos;s photo album. Without a photo, the album
+            uses this floral frame.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <label
