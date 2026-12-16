@@ -18,6 +18,9 @@ import {
   completeUploadsSchema,
   deletePhoto,
   galleryPolicy,
+  listPhotos,
+  listPhotosQuerySchema,
+  photoAlbums,
   photoDownloadUrl,
   photoEventLinks,
   purgePhoto,
@@ -488,5 +491,124 @@ describe.skipIf(!TEST_DB_URI)("photo uploads", () => {
     const moved = await photo(id);
     expect(moved).toMatchObject({ status: "READY" });
     expect(moved!.eventId).toBeUndefined();
+  });
+
+  it("lists an album's photos newest first, 60 a page, and summarises every album", async () => {
+    const own = await adminWithWedding("listing");
+    const { storage, files } = fakeStorage();
+    const mehendi = await eventIn(own, "Mehendi");
+    const pelli = await eventIn(own, "Pelli");
+    const ready = async (
+      eventId: string,
+      album: "GUEST" | "PRO",
+      n: number,
+    ) => {
+      const { uploads } = await reserve(
+        own,
+        {
+          eventId,
+          album,
+          files: Array.from({ length: n }, (_, i) => file(`f${i}`)),
+        },
+        storage,
+      );
+      for (const upload of uploads) {
+        files.set(new URL(upload.putUrl).pathname.slice(1), 1000);
+        files.set(new URL(upload.thumbPutUrl).pathname.slice(1), 100);
+      }
+      await complete(
+        own,
+        uploads.map((upload) => upload.photoId),
+        storage,
+      );
+      return uploads.map((upload) => upload.photoId);
+    };
+    const guest = [
+      ...(await ready(mehendi.id, "GUEST", 20)),
+      ...(await ready(mehendi.id, "GUEST", 20)),
+      ...(await ready(mehendi.id, "GUEST", 20)),
+      ...(await ready(mehendi.id, "GUEST", 5)),
+    ];
+    const pro = await ready(mehendi.id, "PRO", 2);
+
+    const query = (input: object) => listPhotosQuerySchema.parse(input);
+    const first = await listPhotos(
+      own,
+      query({ eventId: mehendi.id, album: "GUEST" }),
+      { storage },
+    );
+    expect(first.photos).toHaveLength(60);
+    expect(first.photos[0]).toMatchObject({
+      id: guest[64],
+      eventId: mehendi.id,
+      album: "GUEST",
+      uploader: { kind: "USER", name: "Likhitha" },
+      width: 2000,
+      height: 1333,
+      canDelete: true,
+    });
+    expect(first.photos[0]!.thumbUrl).toMatch(/_thumb\.jpg\?get&s=3600$/);
+    const second = await listPhotos(
+      own,
+      query({ eventId: mehendi.id, album: "GUEST", cursor: first.nextCursor }),
+      { storage },
+    );
+    expect(second.photos.map((p) => p.id)).toEqual(guest.slice(0, 5).reverse());
+    expect(second.nextCursor).toBeNull();
+
+    // Photographers see professional albums only, and delete only their own.
+    const photographer = {
+      ...own,
+      userId: "0123456789abcdef01234567",
+      role: "PHOTOGRAPHER" as const,
+    };
+    expect(
+      (
+        await failure(
+          listPhotos(photographer, query({ eventId: mehendi.id }), { storage }),
+        )
+      ).httpStatus,
+    ).toBe(403);
+    const proPage = await listPhotos(
+      photographer,
+      query({ eventId: mehendi.id, album: "PRO" }),
+      { storage },
+    );
+    expect(proPage.photos.map((p) => [p.id, p.canDelete])).toEqual([
+      [pro[1], false],
+      [pro[0], false],
+    ]);
+
+    // Albums in schedule order with counts and the newest photo as cover;
+    // Unsorted appears once it holds photos.
+    let albums = await photoAlbums(own, { storage });
+    expect(albums.map((a) => [a.name, a.guestCount, a.proCount])).toEqual([
+      ["Mehendi", 65, 2],
+      ["Pelli", 0, 0],
+    ]);
+    expect(albums[0]!.coverUrl).toContain(pro[1]);
+    expect(albums[1]!.coverUrl).toBeNull();
+
+    await deleteEvent(own, mehendi.id, [photoEventLinks]);
+    albums = await photoAlbums(own, { storage });
+    expect(
+      albums.map((a) => [a.eventId, a.name, a.guestCount, a.proCount]),
+    ).toEqual([
+      [pelli.id, "Pelli", 0, 0],
+      [null, "Unsorted", 65, 2],
+    ]);
+    const unsorted = await listPhotos(
+      own,
+      query({ eventId: "unsorted", album: "PRO" }),
+      { storage },
+    );
+    expect(unsorted.photos.map((p) => p.eventId)).toEqual([null, null]);
+
+    // Another wedding sees none of it.
+    const other = await adminWithWedding("listing-other");
+    expect(await photoAlbums(other, { storage })).toEqual([]);
+    expect((await listPhotos(other, query({}), { storage })).photos).toEqual(
+      [],
+    );
   });
 });

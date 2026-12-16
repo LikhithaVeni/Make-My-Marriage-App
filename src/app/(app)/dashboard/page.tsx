@@ -88,9 +88,9 @@ export default async function DashboardPage() {
           <ComingSoonCard
             title="Gallery"
             icon="gallery"
-            comesWith="Comes with the gallery in Phase 3"
-            description="Guest and professional photos, the latest uploads and event QR codes."
-            link={{ label: "Open gallery", href: "/gallery" }}
+            comesWith="Latest uploads come with guest uploads"
+            description="Albums per event are ready in the gallery; this card will show the latest uploads and event QR codes."
+            link={{ label: "Open gallery", href: "/gallery", available: true }}
             className="min-w-0"
           />
           <WebsiteCard website={dashboard.website} className="min-w-0" />

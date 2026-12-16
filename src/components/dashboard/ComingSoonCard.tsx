@@ -9,7 +9,8 @@ interface ComingSoonCardProps {
   comesWith: string;
   /** What the card will show once its feature exists. */
   description: string;
-  link: { label: string; href: string };
+  /** `available`: the page exists though the card's figures don't yet. */
+  link: { label: string; href: string; available?: boolean };
   className?: string;
 }
 
@@ -32,7 +33,11 @@ export function ComingSoonCard({
       className={className}
       aside={<Icon name={icon} />}
       footer={
-        <CardLink label={link.label} href={link.href} available={false} />
+        <CardLink
+          label={link.label}
+          href={link.href}
+          available={link.available ?? false}
+        />
       }
     >
       <EmptyState title={comesWith} description={description} />

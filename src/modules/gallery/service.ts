@@ -6,7 +6,7 @@
 // this module reach it only through index.ts.
 import "server-only";
 
-import type { ClientSession } from "mongoose";
+import { type ClientSession, Types } from "mongoose";
 
 import { quoted, recordActivity } from "@/modules/activity";
 import { findUsersByIds } from "@/modules/auth";
@@ -18,12 +18,19 @@ import { enqueueJob, type JobDoc, type JobHandlers } from "@/platform/jobs";
 import type { WeddingContext } from "@/platform/rbac";
 import { getStorage, type Storage } from "@/platform/storage";
 
-import { type Album, type PhotoDoc, photoModels } from "./model";
+import {
+  type Album,
+  type PhotoDoc,
+  photoModels,
+  type UploaderKind,
+} from "./model";
 import { galleryPolicy } from "./policy";
 import {
   type CompleteUploadsInput,
+  type ListPhotosQuery,
   MAX_PHOTO_BYTES,
   MAX_THUMB_BYTES,
+  PHOTO_PAGE_SIZE,
   PHOTO_TYPES,
   type PhotoType,
   type ReserveUploadsInput,
@@ -396,6 +403,163 @@ export async function deletePhoto(
     },
     did: `deleted a photo${eventName ? ` from ${quoted(eventName)}` : ""}`,
   });
+}
+
+// ---------------------------------------------------------------- viewing
+
+/** System Design: thumbnails are signed for 1 hour. */
+export const THUMB_LINK_SECONDS = 60 * 60;
+
+/** A photo in a gallery list (API Design "List item shape"). */
+export interface PhotoView {
+  id: string;
+  /** Null in the Unsorted album. */
+  eventId: string | null;
+  album: Album;
+  uploader: { kind: UploaderKind; name: string };
+  thumbUrl: string;
+  width: number;
+  height: number;
+  createdAt: string;
+  /** Whether the viewer may delete it. */
+  canDelete: boolean;
+}
+
+export interface PhotoPage {
+  photos: PhotoView[];
+  nextCursor: string | null;
+  limit: number;
+}
+
+function mayDelete(ctx: WeddingContext, photo: PhotoDoc): boolean {
+  return (
+    ctx.role === "ADMIN" ||
+    (ctx.role === "PHOTOGRAPHER" &&
+      photo.album === "PRO" &&
+      photo.uploader.id?.toString() === ctx.userId)
+  );
+}
+
+/**
+ * `GET /photos`: ready photos, newest first, 60 a page, each with a
+ * thumbnail link signed for an hour. Photographers see professional albums
+ * only.
+ */
+export async function listPhotos(
+  ctx: WeddingContext,
+  query: ListPhotosQuery,
+  { storage = getStorage() }: Pick<Options, "storage"> = {},
+): Promise<PhotoPage> {
+  if (ctx.role === "PHOTOGRAPHER" && query.album !== "PRO") {
+    throw forbidden("Photographers see the professional albums only.");
+  }
+  const limit = query.limit ?? PHOTO_PAGE_SIZE;
+  const filter: Record<string, unknown> = {
+    weddingId: ctx.weddingId,
+    status: "READY",
+  };
+  if (query.eventId === "unsorted") filter.eventId = { $exists: false };
+  else if (query.eventId) filter.eventId = query.eventId;
+  if (query.album) filter.album = query.album;
+  if (query.uploaderId) filter["uploader.id"] = query.uploaderId;
+  if (query.cursor) filter._id = { $lt: query.cursor };
+
+  const { Photo } = await models();
+  const docs = await Photo.find(filter)
+    .sort({ _id: -1 })
+    .limit(limit + 1);
+  const page = docs.slice(0, limit);
+  const photos = await Promise.all(
+    page.map(async (photo) => ({
+      id: photo._id.toString(),
+      eventId: photo.eventId?.toString() ?? null,
+      album: photo.album,
+      uploader: { kind: photo.uploader.kind, name: photo.uploader.name },
+      thumbUrl: await storage.signGet(photo.thumbKey, THUMB_LINK_SECONDS),
+      width: photo.width,
+      height: photo.height,
+      createdAt: photo.createdAt.toISOString(),
+      canDelete: mayDelete(ctx, photo),
+    })),
+  );
+  return {
+    photos,
+    nextCursor:
+      docs.length > limit ? page[page.length - 1]!._id.toString() : null,
+    limit,
+  };
+}
+
+/** One event's albums, or Unsorted (`eventId` null). */
+export interface AlbumSummary {
+  eventId: string | null;
+  name: string;
+  guestCount: number;
+  proCount: number;
+  /** The newest photo's thumbnail, signed for an hour. */
+  coverUrl: string | null;
+}
+
+/**
+ * `GET /photos/albums`: per event, in schedule order, its guest and
+ * professional photo counts and a cover; then Unsorted when it has photos.
+ */
+export async function photoAlbums(
+  ctx: WeddingContext,
+  { storage = getStorage() }: Pick<Options, "storage"> = {},
+): Promise<AlbumSummary[]> {
+  const { Photo } = await models();
+  const groups = await Photo.aggregate<{
+    _id: { eventId: Types.ObjectId | null; album: Album };
+    count: number;
+    newestId: Types.ObjectId;
+    newestThumb: string;
+  }>([
+    {
+      $match: {
+        weddingId: new Types.ObjectId(ctx.weddingId),
+        status: "READY",
+      },
+    },
+    { $sort: { _id: -1 } },
+    {
+      $group: {
+        _id: { eventId: { $ifNull: ["$eventId", null] }, album: "$album" },
+        count: { $sum: 1 },
+        newestId: { $first: "$_id" },
+        newestThumb: { $first: "$thumbKey" },
+      },
+    },
+  ]);
+  const albumOf = (eventId: string | null) => {
+    const mine = groups.filter(
+      (group) => (group._id.eventId?.toString() ?? null) === eventId,
+    );
+    const count = (album: Album) =>
+      mine.find((group) => group._id.album === album)?.count ?? 0;
+    const newest = mine.sort((a, b) =>
+      b.newestId.toString().localeCompare(a.newestId.toString()),
+    )[0];
+    return { guestCount: count("GUEST"), proCount: count("PRO"), newest };
+  };
+
+  const rows = (await eventNamesOf(ctx)).map((event) => ({
+    eventId: event.id as string | null,
+    name: event.name,
+    ...albumOf(event.id),
+  }));
+  const unsorted = albumOf(null);
+  if (unsorted.guestCount + unsorted.proCount > 0) {
+    rows.push({ eventId: null, name: "Unsorted", ...unsorted });
+  }
+  return Promise.all(
+    rows.map(async ({ newest, ...row }) => ({
+      ...row,
+      coverUrl: newest
+        ? await storage.signGet(newest.newestThumb, THUMB_LINK_SECONDS)
+        : null,
+    })),
+  );
 }
 
 // ------------------------------------------------------------------- jobs

@@ -41,7 +41,7 @@ test("every card shows, and unbuilt ones say what they come with", async ({
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }
   await expect(
-    page.getByText("Comes with the gallery in Phase 3"),
+    page.getByText("Latest uploads come with guest uploads"),
   ).toBeVisible();
   // The signed-in wedding heads the menu.
   await expect(page.getByText("E2E weds Test").first()).toBeVisible();

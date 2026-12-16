@@ -40,7 +40,7 @@ const mainItems: NavItem[] = [
     icon: "phone",
     available: true,
   },
-  { label: "Gallery", href: "/gallery", icon: "gallery", available: false },
+  { label: "Gallery", href: "/gallery", icon: "gallery", available: true },
   {
     label: "Website & livestream",
     href: "/website",

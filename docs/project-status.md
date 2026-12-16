@@ -44,8 +44,23 @@ branch), **Next**, **Later**.
 | WedHub name, logo, log-in page and landing page | Done   | PR #42 (released in PR #43)        | 2026-12-10 |
 | Email limit over any 24 hours                   | Done   | PR #45 (released in PR #46)        | 2026-12-12 |
 | Storage and uploads (R2), part 1                | Done   | `feature/storage`                  | 2026-12-16 |
+| Gallery screens for organisers                  | Done   | `feature/gallery`                  | 2026-12-16 |
 
 ## Log
+
+### 2026-12-16: Gallery screens for organisers (Done)
+
+- Storage part 1 merged in PR #48.
+- **Built (decision 93):** `/gallery` (an album per event, covers and
+  counts, Unsorted), `/gallery/{event}` (Guest and Professional tabs, photo
+  grid with Load more, full-size viewer with Download and, for Admins,
+  Delete), **Add photos** (shrunk in the browser to 2,000 px, uploaded
+  straight to R2), `GET /photos` and `GET /photos/albums`. The menu's
+  Gallery item and the dashboard card's link are live.
+- Tested: unit tests for paging, filters, Unsorted and the photographer's
+  limits; an end-to-end test on a 360 px phone that uploads real JPEGs to
+  the preview bucket, views, downloads and deletes.
+- **Next:** guest-link and QR uploads, then the photographer area.
 
 ### 2026-12-16: Storage and uploads, part 1 (Done)
 
@@ -746,14 +761,14 @@ address>` shows the couple, tagline, date and city, the description
 
 ## Up next
 
-1. **Gallery screens** on top of storage part 1 (decision 92), then
-   guest-link and QR uploads. After its release, run
-   `pnpm db:indexes --database mmm_prod` for the photos indexes.
-2. **Production housekeeping:** a production-only Atlas user, and an
+1. **Release the gallery** (`dev` → `main`), then run
+   `pnpm.cmd db:indexes --database mmm_prod` for the photos indexes.
+2. **Guest-link and QR uploads** (PRD F7), then the photographer area.
+3. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-3. **Publish the website** from the Website page when ready (production
+4. **Publish the website** from the Website page when ready (production
    email is set up: Gmail `wedhub.invites@gmail.com`).
-4. **Phase 3, later:** photographer area, livestream, final exports, load test.
+5. **Phase 3, later:** livestream, final exports, load test.
 
 ## Roadmap
 
@@ -765,7 +780,7 @@ it starts.
 | Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                         |
 | Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner ✔ → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
 | Phase 2 (May – Sep 2027)      | Guests and CSV import ✔ → invitations ✔ → public and personal website ✔ → RSVP ✔ → headcount exports ✔                                                     |
-| Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                    |
+| Phase 3 (Oct – Dec 2027)      | Storage and uploads ✔ → gallery (organisers ✔) and QR codes → photographer area → livestream → final exports → load test                                   |
 | Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                    |
 
 The dashboard UI and the landing page were built ahead of this order, at the
@@ -779,7 +794,6 @@ released on 2 December 2026 (PR #26), months ahead of plan.
 
 | What                                                                       | Goes away with                                         |
 | -------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Sidebar items marked "Soon": Gallery                                       | Their Phase 2 and 3 features                           |
 | Verification, reset and invite emails skip the job queue                   | A later change (decision 78)                           |
 | Receipts, vendor documents and the wedding's cover image can't be uploaded | File storage (R2, Phase 3)                             |
 | Wedding-day contacts list only vendors                                     | Phone numbers on accounts (not in Database Design yet) |
