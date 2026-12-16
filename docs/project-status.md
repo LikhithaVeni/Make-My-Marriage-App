@@ -63,6 +63,10 @@ branch), **Next**, **Later**.
 - **Foreground (decision 97):** cards have a soft warm shadow; card titles,
   the countdown and the dashboard totals are maroon; the Get started bar is
   maroon.
+- **New background (decision 98):** the owner's traditional design replaces
+  the lotuses: ivory paper with banana leaves, jasmine, the brass lamp,
+  parrots, Ganesha and lotuses pinned to the four corners; the website's
+  content sits on its red woven panel.
 - Tested: the website end-to-end tests on a 360 px phone, unchanged.
 - **Next:** guest-link and QR uploads.
 

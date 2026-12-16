@@ -3,7 +3,10 @@ import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
-import { LotusBackdrop } from "@/components/brand/LotusBackdrop";
+import {
+  redWeaveStyle,
+  TraditionalBackdrop,
+} from "@/components/brand/TraditionalBackdrop";
 import { Monogram } from "@/components/brand/Monogram";
 import { AlbumCover } from "@/components/gallery/AlbumCover";
 import { Icon } from "@/components/ui/Icon";
@@ -62,9 +65,9 @@ const card = "rounded-card border border-bg/60 bg-bg/95 shadow-lg";
 /** Ivory text on the maroon backdrop, lifted off its lighter patches. */
 const onBackdrop = "text-bg [text-shadow:0_1px_8px_rgb(0_0_0/0.35)]";
 
-/** Every website page sits on the full-strength lotus backdrop. */
+/** Every website page sits on the traditional backdrop (decision 98). */
 function Backdrop({ children }: { children: React.ReactNode }) {
-  return <LotusBackdrop>{children}</LotusBackdrop>;
+  return <TraditionalBackdrop>{children}</TraditionalBackdrop>;
 }
 
 /** A thin gold rule with a dot, like the line work on the backdrop. */
@@ -102,7 +105,12 @@ function Website({
 }) {
   return (
     <Backdrop>
-      <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 pt-14 pb-12">
+      {/* The content sits on the red woven panel, framed by the corner
+          ornaments, as in the owner's design. */}
+      <main
+        style={redWeaveStyle}
+        className="mx-3 my-16 flex max-w-2xl flex-col gap-8 rounded-card border border-marigold/50 bg-kumkum px-4 pt-10 pb-12 shadow-xl sm:mx-auto sm:my-20 sm:px-8"
+      >
         {website.preview && (
           <p
             role="status"

@@ -21,7 +21,9 @@
   --color-marigold: #e8a838;
   --color-marigold-deep: #c9761e;
   /* The wedding website's backdrop colour, under its lotus image. */
-  --color-kumkum: #80372a;
+  --color-kumkum: #96141a;
+  /* The ivory paper of the traditional backdrop (decision 98). */
+  --color-paper: #f4eeea;
 
   --text-*: initial;
   /* The couple's names in script on the wedding website. */

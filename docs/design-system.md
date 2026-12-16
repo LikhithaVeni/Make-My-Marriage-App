@@ -4,27 +4,28 @@ The visual foundation for **Make My Marriage**, the product. Each wedding inside
 
 ## Colour
 
-| Token           | Value     | Tailwind example           | Use                                                                                                            |
-| --------------- | --------- | -------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `bg`            | `#FAF7F2` | `bg-bg`                    | Ivory page background                                                                                          |
-| `surface`       | `#FFFFFF` | `bg-surface`               | Cards, sidebar, top bar, menus; text on accent buttons                                                         |
-| `text`          | `#2D2423` | `text-text`                | Primary text                                                                                                   |
-| `text-muted`    | `#5F5350` | `text-text-muted`          | Secondary text, hints, unavailable items                                                                       |
-| `border`        | `#E8DFD9` | `border-border`            | Card, input and divider borders                                                                                |
-| `accent`        | `#7A263A` | `bg-accent`, `text-accent` | Brand maroon: primary buttons, links, active nav, focus                                                        |
-| `accent-hover`  | `#642033` | `hover:bg-accent-hover`    | Hovered primary buttons and links                                                                              |
-| `accent-tint`   | `#F4E9EC` | `bg-accent-tint`           | Active nav item, hovered secondary buttons and rows                                                            |
-| `success`       | `#386A50` | `text-success`             | Positive status (Completed, Paid, Attending)                                                                   |
-| `warning`       | `#98651B` | `text-warning`             | Caution status (Pending, due soon)                                                                             |
-| `danger`        | `#A23A3A` | `text-danger`              | Errors, Overdue, destructive actions                                                                           |
-| `marigold`      | `#E8A838` | `fill-marigold`            | Illustrations only: diya flames, the kalash                                                                    |
-| `marigold-deep` | `#C9761E` | `fill-marigold-deep`       | Illustrations only: diya bowls, shine lines                                                                    |
-| `kumkum`        | `#80372A` | `bg-kumkum`                | Wedding website only: the backdrop under its lotus image (decision 95); text on it is `bg` ivory (about 8.5:1) |
+| Token           | Value     | Tailwind example           | Use                                                                                                              |
+| --------------- | --------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `bg`            | `#FAF7F2` | `bg-bg`                    | Ivory page background                                                                                            |
+| `surface`       | `#FFFFFF` | `bg-surface`               | Cards, sidebar, top bar, menus; text on accent buttons                                                           |
+| `text`          | `#2D2423` | `text-text`                | Primary text                                                                                                     |
+| `text-muted`    | `#5F5350` | `text-text-muted`          | Secondary text, hints, unavailable items                                                                         |
+| `border`        | `#E8DFD9` | `border-border`            | Card, input and divider borders                                                                                  |
+| `accent`        | `#7A263A` | `bg-accent`, `text-accent` | Brand maroon: primary buttons, links, active nav, focus                                                          |
+| `accent-hover`  | `#642033` | `hover:bg-accent-hover`    | Hovered primary buttons and links                                                                                |
+| `accent-tint`   | `#F4E9EC` | `bg-accent-tint`           | Active nav item, hovered secondary buttons and rows                                                              |
+| `success`       | `#386A50` | `text-success`             | Positive status (Completed, Paid, Attending)                                                                     |
+| `warning`       | `#98651B` | `text-warning`             | Caution status (Pending, due soon)                                                                               |
+| `danger`        | `#A23A3A` | `text-danger`              | Errors, Overdue, destructive actions                                                                             |
+| `marigold`      | `#E8A838` | `fill-marigold`            | Illustrations only: diya flames, the kalash                                                                      |
+| `marigold-deep` | `#C9761E` | `fill-marigold-deep`       | Illustrations only: diya bowls, shine lines                                                                      |
+| `kumkum`        | `#96141A` | `bg-kumkum`                | Wedding website only: the red woven panel behind its content (decision 98); text on it is `bg` ivory (about 8:1) |
+| `paper`         | `#F4EEEA` | `bg-paper`                 | The traditional backdrop's ivory paper, behind the app and the website (decision 98)                             |
 
 **Contrast (WCAG 2.2, measured).**
 
 - `text` (12.8–15.1:1) and `accent` (8.2–9.7:1) pass AAA on `bg`, `surface` and `accent-tint`. White on `accent` is 9.7:1 (AAA).
-- `text-muted` (darkened in decision 96) passes AA on `bg` (6.9:1), `surface` (7.4:1), `accent-tint` (6.2:1) and the app's washed lotus backdrop (about 4.9:1).
+- `text-muted` (darkened in decision 96) passes AA on `bg` (6.9:1), `surface` (7.4:1), `accent-tint` (6.2:1) and `paper` (6.4:1).
 - `success`, `warning` and `danger` pass AA on `bg` and `surface`. `warning` falls short on `accent-tint` (4.2:1).
 - Status colours are for text, icons and borders; don't use them as large background fills.
 - `marigold` and `marigold-deep` are for illustrations only (the drawings on log in and sign up). They don't meet text contrast, so never use them for text, icons that carry meaning, or status.
