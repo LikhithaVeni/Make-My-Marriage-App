@@ -19,12 +19,6 @@ const pieces: { src: StaticImageData; className: string }[] = [
   // Banana leaves and jasmine top left, the brass lamp and jasmine top
   // right, gold rails down both sides: one image, as supplied.
   { src: frame, className: "top-0 left-0 w-[97.7cqw]" },
-  // The kolam on the red panel: top left (mirrored) and bottom right.
-  {
-    src: kolam,
-    className: "top-[33cqw] left-[11.3cqw] w-[17.8cqw] -scale-x-100",
-  },
-  { src: kolam, className: "right-[10.8cqw] bottom-[26.7cqw] w-[22.6cqw]" },
   // Bottom left: the banana plant behind Ganesha and the brass pots.
   { src: banana, className: "bottom-0 -left-[30cqw] w-[84cqw]" },
   { src: ganesha, className: "bottom-0 left-0 w-[33.4cqw]" },
@@ -51,15 +45,32 @@ export function InvitationSheet({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh overflow-x-clip bg-paper">
       <div className="@container relative isolate mx-auto w-full max-w-160">
-        {/* The red woven panel, inset as in the design. */}
+        {/* The red woven panel, inset as in the design, with its kolam top
+            left (mirrored) and bottom right. Slightly see-through, so the
+            ivory paper softens it to a deep maroon. */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-[10.8cqw] top-[18.2cqw] bottom-[18.3cqw] -z-10 bg-kumkum shadow-xl"
+          className="absolute inset-x-[10.8cqw] top-[18.2cqw] bottom-[18.3cqw] -z-10 bg-kumkum opacity-85 shadow-xl"
           style={{
             backgroundImage: `url(${redWeave.src})`,
-            backgroundSize: "440px auto",
+            backgroundSize: "1128px auto",
           }}
-        />
+        >
+          <Image
+            src={kolam}
+            alt=""
+            unoptimized
+            priority
+            className="absolute top-[14.8cqw] left-[0.5cqw] h-auto w-[17.8cqw] -scale-x-100"
+          />
+          <Image
+            src={kolam}
+            alt=""
+            unoptimized
+            priority
+            className="absolute right-0 bottom-[8.4cqw] h-auto w-[22.6cqw]"
+          />
+        </div>
         <div aria-hidden="true" className="absolute inset-0 -z-10">
           {pieces.map((piece, index) => (
             <Image
