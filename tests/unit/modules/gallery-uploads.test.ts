@@ -11,6 +11,10 @@ import {
   createEvent,
   createEventSchema,
   deleteEvent,
+  eventCoverUrls,
+  removeEventCover,
+  reserveEventCover,
+  setEventCover,
 } from "@/modules/events";
 import {
   cleanUpUploads,
@@ -579,15 +583,15 @@ describe.skipIf(!TEST_DB_URI)("photo uploads", () => {
       [pro[0], false],
     ]);
 
-    // Albums in schedule order with counts and the newest photo as cover;
-    // Unsorted appears once it holds photos.
+    // Albums in schedule order with counts; with no cover photo set they
+    // show the floral frame (decision 94). Unsorted appears once it holds
+    // photos.
     let albums = await photoAlbums(own, { storage });
     expect(albums.map((a) => [a.name, a.guestCount, a.proCount])).toEqual([
       ["Mehendi", 65, 2],
       ["Pelli", 0, 0],
     ]);
-    expect(albums[0]!.coverUrl).toContain(pro[1]);
-    expect(albums[1]!.coverUrl).toBeNull();
+    expect(albums.map((a) => a.coverUrl)).toEqual([null, null]);
 
     await deleteEvent(own, mehendi.id, [photoEventLinks]);
     albums = await photoAlbums(own, { storage });
@@ -610,5 +614,122 @@ describe.skipIf(!TEST_DB_URI)("photo uploads", () => {
     expect((await listPhotos(other, query({}), { storage })).photos).toEqual(
       [],
     );
+  });
+});
+
+describe.skipIf(!TEST_DB_URI)("event album covers (decision 94)", () => {
+  it("uploads, swaps and removes an event's own cover; the frame otherwise", async () => {
+    const own = await adminWithWedding("covers");
+    const { storage, files, removed } = fakeStorage();
+    const sangeet = await eventIn(own, "Sangeet");
+    const haldi = await eventIn(own, "Haldi");
+    const now = new Date("2028-01-01T10:00:00Z");
+
+    // Step 1: a JPEG link for this event, valid 10 minutes; at most 10 MB.
+    const first = await reserveEventCover(
+      own,
+      sangeet.id,
+      { bytes: 300_000 },
+      { storage, now },
+    );
+    expect(first.key).toMatch(
+      new RegExp(
+        `^weddings/${own.weddingId}/covers/${sangeet.id}-[0-9a-f]{12}\.jpg$`,
+      ),
+    );
+    expect(first.putUrl).toContain("type=image/jpeg&s=600");
+    expect(first.expiresAt).toBe("2028-01-01T10:10:00.000Z");
+    expect(
+      (
+        await failure(
+          reserveEventCover(
+            own,
+            sangeet.id,
+            { bytes: 11 * 1024 * 1024 },
+            {
+              storage,
+            },
+          ),
+        )
+      ).code,
+    ).toBe("FILE_TOO_LARGE");
+
+    // Step 2 needs the file to be there, and only this event's key.
+    expect(
+      (await failure(setEventCover(own, sangeet.id, first.key, { storage })))
+        .code,
+    ).toBe("VALIDATION_FAILED");
+    files.set(first.key, 300_000);
+    expect(
+      (await failure(setEventCover(own, haldi.id, first.key, { storage })))
+        .code,
+    ).toBe("VALIDATION_FAILED");
+    await setEventCover(own, sangeet.id, first.key, { storage });
+
+    let albums = await photoAlbums(own, { storage });
+    expect(albums.map((a) => [a.name, a.coverUrl])).toEqual([
+      ["Sangeet", `https://r2.test/${first.key}?get&s=3600`],
+      ["Haldi", null],
+    ]);
+    expect(await eventCoverUrls(own, { storage })).toEqual({
+      [sangeet.id]: `https://r2.test/${first.key}?get&s=3600`,
+    });
+
+    // A new cover replaces the old one, whose file is deleted.
+    const second = await reserveEventCover(
+      own,
+      sangeet.id,
+      { bytes: 200_000 },
+      { storage },
+    );
+    files.set(second.key, 200_000);
+    await setEventCover(own, sangeet.id, second.key, { storage });
+    expect(removed).toEqual([first.key]);
+
+    // Back to the frame.
+    await removeEventCover(own, sangeet.id, { storage });
+    expect(removed).toEqual([first.key, second.key]);
+    albums = await photoAlbums(own, { storage });
+    expect(albums.map((a) => a.coverUrl)).toEqual([null, null]);
+
+    // Another wedding can't touch these events' covers.
+    const other = await adminWithWedding("covers-other");
+    expect(
+      (
+        await failure(
+          reserveEventCover(other, sangeet.id, { bytes: 1 }, { storage }),
+        )
+      ).httpStatus,
+    ).toBe(404);
+    expect(await eventCoverUrls(other, { storage })).toEqual({});
+  });
+
+  it("shows every event with the frame when storage can't sign covers", async () => {
+    const own = await adminWithWedding("covers-down");
+    const { storage, files } = fakeStorage();
+    const pelli = await eventIn(own, "Pelli");
+    const { key } = await reserveEventCover(
+      own,
+      pelli.id,
+      { bytes: 1000 },
+      { storage },
+    );
+    files.set(key, 1000);
+    await setEventCover(own, pelli.id, key, { storage });
+    const broken: Storage = {
+      ...storage,
+      signGet: async () => {
+        throw new Error("R2 is down");
+      },
+    };
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(await eventCoverUrls(own, { storage: broken })).toEqual({});
+      expect(
+        (await photoAlbums(own, { storage: broken })).map((a) => a.coverUrl),
+      ).toEqual([null]);
+    } finally {
+      quiet.mockRestore();
+    }
   });
 });

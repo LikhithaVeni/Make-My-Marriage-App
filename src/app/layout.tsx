@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Fraunces, Great_Vibes, Inter } from "next/font/google";
 
 import "./globals.css";
 
@@ -15,6 +15,15 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
 });
 
+// Album covers only (decision 94): the event name in script, as on a printed
+// invitation.
+const greatVibes = Great_Vibes({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-great-vibes",
+});
+
 export const metadata: Metadata = {
   title: "WedHub",
   description:
@@ -25,7 +34,10 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${fraunces.variable}`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${fraunces.variable} ${greatVibes.variable}`}
+    >
       <body className="bg-bg font-sans text-body text-text antialiased">
         {children}
       </body>

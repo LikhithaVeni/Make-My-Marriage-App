@@ -76,7 +76,7 @@ test("organisers upload, view, download and delete event photos on a phone", asy
     return page;
   };
   const admin = await member("ADMIN", "Likhitha");
-  await admin.request.post("/api/v1/events", {
+  const sangeet = await admin.request.post("/api/v1/events", {
     headers: csrf,
     data: {
       name: "Sangeet",
@@ -85,6 +85,8 @@ test("organisers upload, view, download and delete event photos on a phone", asy
       venue: { name: "Grand Ballroom", address: "HITEC City, Hyderabad" },
     },
   });
+  const sangeetId = ((await sangeet.json()) as { data: { id: string } }).data
+    .id;
 
   // The menu's Gallery item is live; the album starts empty.
   await admin.goto("/gallery");
@@ -168,9 +170,55 @@ test("organisers upload, view, download and delete event photos on a phone", asy
 
   await admin.getByRole("link", { name: "← All albums" }).click();
   await expect(admin.getByRole("link", { name: /Sangeet/ })).toContainText(
-    "1 guest photo · 0 professional photos",
+    "1 photo",
   );
   if (shots) await admin.screenshot({ path: `${shots}/4-albums.png` });
+
+  // A new event gets its cover photo while it's being added (decision 94):
+  // the preview shows the photo with the name typed so far.
+  await admin.goto("/events/new");
+  await admin.getByLabel("Event name").fill("Mehendi");
+  await admin.getByLabel("Choose cover photo").setInputFiles({
+    name: "mehendi-cover.jpg",
+    mimeType: "image/jpeg",
+    buffer: await makePhoto(admin, "#b7791f"),
+  });
+  await expect(admin.getByText("Change cover photo")).toBeVisible();
+  if (shots) await admin.screenshot({ path: `${shots}/5-new-event.png` });
+  await admin.getByLabel("Starts").fill("2028-02-27T10:00");
+  await admin.getByLabel("Ends").fill("2028-02-27T14:00");
+  await admin.getByLabel("Venue name").fill("Lawn");
+  await admin.getByLabel("Venue address").fill("Jubilee Hills, Hyderabad");
+  await admin.getByRole("button", { name: "Add event" }).click();
+  await expect(admin).toHaveURL(/\/events\/[0-9a-f]{24}$/, { timeout: 60_000 });
+  await expect(
+    admin.getByRole("link", { name: "Change cover photo" }),
+  ).toBeVisible();
+
+  // An existing event's cover is changed from its edit page.
+  await admin.goto(`/events/${sangeetId}`);
+  await admin.getByRole("link", { name: "Add cover photo" }).click();
+  await admin.getByLabel("Choose cover photo").setInputFiles({
+    name: "sangeet-cover.jpg",
+    mimeType: "image/jpeg",
+    buffer: await makePhoto(admin, "#2f855a"),
+  });
+  await admin.getByRole("button", { name: "Save changes" }).click();
+  await expect(admin).toHaveURL(new RegExp(`/events/${sangeetId}$`), {
+    timeout: 60_000,
+  });
+
+  // Both albums now show their own photo, loaded from R2.
+  await admin.goto("/gallery");
+  for (const name of [/Sangeet/, /Mehendi/]) {
+    const cover = admin
+      .getByRole("link", { name })
+      .locator('img[src*="/covers/"]');
+    await expect
+      .poll(() => cover.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  if (shots) await admin.screenshot({ path: `${shots}/6-albums-covers.png` });
 
   // Nobody can page past the end, and the job runner purges the deleted
   // photo's files.

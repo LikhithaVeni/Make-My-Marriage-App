@@ -10,7 +10,11 @@ import { type ClientSession, Types } from "mongoose";
 
 import { quoted, recordActivity } from "@/modules/activity";
 import { findUsersByIds } from "@/modules/auth";
-import { eventNamesOf, type EventLinks } from "@/modules/events";
+import {
+  eventCoverUrls,
+  eventNamesOf,
+  type EventLinks,
+} from "@/modules/events";
 import { addStorageBytes } from "@/modules/wedding";
 import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
@@ -496,70 +500,69 @@ export interface AlbumSummary {
   name: string;
   guestCount: number;
   proCount: number;
-  /** The newest photo's thumbnail, signed for an hour. */
+  /**
+   * The album's own cover photo, signed for an hour; null shows the floral
+   * frame with the event's name (decision 94).
+   */
   coverUrl: string | null;
 }
 
 /**
  * `GET /photos/albums`: per event, in schedule order, its guest and
- * professional photo counts and a cover; then Unsorted when it has photos.
+ * professional photo counts and its cover; then Unsorted when it has photos.
  */
 export async function photoAlbums(
   ctx: WeddingContext,
-  { storage = getStorage() }: Pick<Options, "storage"> = {},
+  { storage }: Pick<Options, "storage"> = {},
 ): Promise<AlbumSummary[]> {
   const { Photo } = await models();
-  const groups = await Photo.aggregate<{
-    _id: { eventId: Types.ObjectId | null; album: Album };
-    count: number;
-    newestId: Types.ObjectId;
-    newestThumb: string;
-  }>([
-    {
-      $match: {
-        weddingId: new Types.ObjectId(ctx.weddingId),
-        status: "READY",
+  const [groups, events, covers] = await Promise.all([
+    Photo.aggregate<{
+      _id: { eventId: Types.ObjectId | null; album: Album };
+      count: number;
+    }>([
+      {
+        $match: {
+          weddingId: new Types.ObjectId(ctx.weddingId),
+          status: "READY",
+        },
       },
-    },
-    { $sort: { _id: -1 } },
-    {
-      $group: {
-        _id: { eventId: { $ifNull: ["$eventId", null] }, album: "$album" },
-        count: { $sum: 1 },
-        newestId: { $first: "$_id" },
-        newestThumb: { $first: "$thumbKey" },
+      {
+        $group: {
+          _id: { eventId: { $ifNull: ["$eventId", null] }, album: "$album" },
+          count: { $sum: 1 },
+        },
       },
-    },
+    ]),
+    eventNamesOf(ctx),
+    eventCoverUrls(ctx, { storage }),
   ]);
-  const albumOf = (eventId: string | null) => {
-    const mine = groups.filter(
-      (group) => (group._id.eventId?.toString() ?? null) === eventId,
-    );
+  const counts = (eventId: string | null) => {
     const count = (album: Album) =>
-      mine.find((group) => group._id.album === album)?.count ?? 0;
-    const newest = mine.sort((a, b) =>
-      b.newestId.toString().localeCompare(a.newestId.toString()),
-    )[0];
-    return { guestCount: count("GUEST"), proCount: count("PRO"), newest };
+      groups.find(
+        (group) =>
+          (group._id.eventId?.toString() ?? null) === eventId &&
+          group._id.album === album,
+      )?.count ?? 0;
+    return { guestCount: count("GUEST"), proCount: count("PRO") };
   };
 
-  const rows = (await eventNamesOf(ctx)).map((event) => ({
-    eventId: event.id as string | null,
+  const albums: AlbumSummary[] = events.map((event) => ({
+    eventId: event.id,
     name: event.name,
-    ...albumOf(event.id),
+    ...counts(event.id),
+    coverUrl: covers[event.id] ?? null,
   }));
-  const unsorted = albumOf(null);
+  const unsorted = counts(null);
   if (unsorted.guestCount + unsorted.proCount > 0) {
-    rows.push({ eventId: null, name: "Unsorted", ...unsorted });
+    albums.push({
+      eventId: null,
+      name: "Unsorted",
+      ...unsorted,
+      coverUrl: null,
+    });
   }
-  return Promise.all(
-    rows.map(async ({ newest, ...row }) => ({
-      ...row,
-      coverUrl: newest
-        ? await storage.signGet(newest.newestThumb, THUMB_LINK_SECONDS)
-        : null,
-    })),
-  );
+  return albums;
 }
 
 // ------------------------------------------------------------------- jobs

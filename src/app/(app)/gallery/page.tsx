@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { AlbumCover } from "@/components/gallery/AlbumCover";
 import { TopBar } from "@/components/layout/TopBar";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { cardSurface } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { Icon } from "@/components/ui/Icon";
 import { photoAlbums } from "@/modules/gallery";
 
 import { can, galleryContext } from "./gallery-access";
@@ -45,34 +45,30 @@ export default async function GalleryPage() {
               An album per event, guest photos and the photographer&apos;s kept
               separate. Only your family and invited guests can see them.
             </p>
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {albums.map((album) => (
+            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+              {albums.map((album, index) => (
                 <li key={album.eventId ?? "unsorted"}>
                   <Link
                     href={`/gallery/${album.eventId ?? "unsorted"}`}
                     className={`group flex h-full flex-col overflow-hidden ${cardSurface} hover:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
                   >
-                    <div className="flex aspect-[3/2] items-center justify-center bg-accent-tint text-accent">
-                      {album.coverUrl ? (
-                        // Signed links change hourly; next/image adds nothing.
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={album.coverUrl}
-                          alt=""
-                          className="size-full object-cover"
-                        />
-                      ) : (
-                        <Icon name="gallery" className="size-8" />
-                      )}
-                    </div>
-                    <div className="flex flex-col gap-1 p-4">
-                      <span className="font-medium wrap-anywhere text-accent group-hover:text-accent-hover">
+                    {/* The album's cover, seen before it's opened:
+                        the floral frame with the event's name, or its own
+                        cover photo (decision 94). */}
+                    <AlbumCover
+                      title={album.name}
+                      photoUrl={album.coverUrl}
+                      sizes="(min-width: 1024px) 16vw, (min-width: 640px) 25vw, 33vw"
+                      priority={index < 6}
+                    />
+                    <div className="flex flex-col gap-0.5 p-2 sm:p-3">
+                      <span className="text-small font-medium wrap-anywhere text-accent group-hover:text-accent-hover">
                         {album.name}
                       </span>
-                      <span className="text-small text-text-muted">
+                      <span className="text-caption text-text-muted">
                         {album.guestCount + album.proCount === 0
                           ? "No photos yet"
-                          : `${plural(album.guestCount, "guest photo")} · ${plural(album.proCount, "professional photo")}`}
+                          : plural(album.guestCount + album.proCount, "photo")}
                       </span>
                     </div>
                   </Link>

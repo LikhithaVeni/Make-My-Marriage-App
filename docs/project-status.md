@@ -45,8 +45,25 @@ branch), **Next**, **Later**.
 | Email limit over any 24 hours                   | Done   | PR #45 (released in PR #46)        | 2026-12-12 |
 | Storage and uploads (R2), part 1                | Done   | `feature/storage`                  | 2026-12-16 |
 | Gallery screens for organisers                  | Done   | `feature/gallery`                  | 2026-12-16 |
+| Event album covers                              | Done   | `feature/event-covers`             | 2026-12-16 |
 
 ## Log
+
+### 2026-12-16: Event album covers (Done)
+
+- **Built (decision 94):** every event album in the gallery has a cover: the
+  owner's floral frame with the event's name in the middle in a script
+  font, or the event's own photo. Admins and Managers add or change it in
+  **Add event**, **Edit details** or on the album page, and can go back to
+  the frame. The event page shows the cover. Album cards are smaller (3
+  across on a phone).
+- New API: `POST /events/{id}/cover/uploads`, `PUT` and `DELETE
+/events/{id}/cover`.
+- Tested: unit tests for reserving, setting, replacing and removing a cover,
+  other weddings, and storage being down; the gallery end-to-end test adds
+  a cover while creating an event and changes one from the edit page, with
+  real uploads to the preview bucket.
+- **Next:** the wedding website in the same festive style.
 
 ### 2026-12-16: Gallery screens for organisers (Done)
 
@@ -763,12 +780,14 @@ address>` shows the couple, tagline, date and city, the description
 
 1. **Release the gallery** (`dev` → `main`), then run
    `pnpm.cmd db:indexes --database mmm_prod` for the photos indexes.
-2. **Guest-link and QR uploads** (PRD F7), then the photographer area.
-3. **Production housekeeping:** a production-only Atlas user, and an
+2. **Wedding website look:** the festive frame style on `/w/<slug>`, with
+   each event's cover.
+3. **Guest-link and QR uploads** (PRD F7), then the photographer area.
+4. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-4. **Publish the website** from the Website page when ready (production
+5. **Publish the website** from the Website page when ready (production
    email is set up: Gmail `wedhub.invites@gmail.com`).
-5. **Phase 3, later:** livestream, final exports, load test.
+6. **Phase 3, later:** livestream, final exports, load test.
 
 ## Roadmap
 

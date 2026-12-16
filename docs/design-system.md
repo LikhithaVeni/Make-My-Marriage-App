@@ -30,12 +30,13 @@ The visual foundation for **Make My Marriage**, the product. Each wedding inside
 
 ## Typography
 
-| Font     | Role                                                   | Tailwind       |
-| -------- | ------------------------------------------------------ | -------------- |
-| Fraunces | Display and brand: the monogram, page titles, headings | `font-display` |
-| Inter    | Interface: everything else (the default)               | `font-sans`    |
+| Font        | Role                                                              | Tailwind       |
+| ----------- | ----------------------------------------------------------------- | -------------- |
+| Fraunces    | Display and brand: the monogram, page titles, headings            | `font-display` |
+| Inter       | Interface: everything else (the default)                          | `font-sans`    |
+| Great Vibes | Script: the event name on gallery album covers only (decision 94) | `font-script`  |
 
-Both are self-hosted through `next/font`, so browsers make no requests to Google.
+All three are self-hosted through `next/font`, so browsers make no requests to Google.
 
 | Token     | Size / line height | Tailwind       | Use                                    |
 | --------- | ------------------ | -------------- | -------------------------------------- |

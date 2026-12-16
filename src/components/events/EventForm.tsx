@@ -5,11 +5,17 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useId, useState } from "react";
 
 import { FormAlert } from "@/components/auth/FormAlert";
+import { type CoverChoice, CoverField } from "@/components/events/CoverField";
 import { problemMessage } from "@/components/members/problem-message";
 import { buttonClass } from "@/components/ui/ButtonLink";
 import { TextAreaField } from "@/components/ui/TextAreaField";
 import { TextField } from "@/components/ui/TextField";
 import { ApiError, patchJson, postJson } from "@/lib/api-client";
+import {
+  CoverUploadError,
+  resetEventCover,
+  uploadEventCover,
+} from "@/lib/event-cover-upload";
 import { fromKolkataInput, toKolkataInput } from "@/lib/format";
 import type { EventView } from "@/modules/events";
 
@@ -112,10 +118,16 @@ interface EventFormProps {
   event?: EventView;
   /** Admins only (PRD "Events": the livestream link is set by an Admin). */
   canSetLivestream: boolean;
+  /** The event's cover photo, signed; null when it uses the frame. */
+  coverUrl?: string | null;
 }
 
 /** Add or edit an event (PRD "Events", key flow F3; API Design "Events"). */
-export function EventForm({ event, canSetLivestream }: EventFormProps) {
+export function EventForm({
+  event,
+  canSetLivestream,
+  coverUrl = null,
+}: EventFormProps) {
   const router = useRouter();
   const listId = useId();
   const saved = event ? valuesOf(event) : null;
@@ -123,12 +135,14 @@ export function EventForm({ event, canSetLivestream }: EventFormProps) {
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [problem, setProblem] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [cover, setCover] = useState<CoverChoice>({ kind: "keep" });
 
   const fields = FIELDS.filter(
     (field) => field !== "livestreamUrl" || canSetLivestream,
   );
   const body = bodyOf(values, saved, fields);
-  const hasChanges = !event || Object.keys(body).length > 0;
+  const hasChanges =
+    !event || Object.keys(body).length > 0 || cover.kind !== "keep";
   const cancelHref = event ? `/events/${event.id}` : "/events";
 
   function update(field: Field, value: string) {
@@ -143,7 +157,10 @@ export function EventForm({ event, canSetLivestream }: EventFormProps) {
     setPending(true);
     try {
       if (event) {
-        await patchJson<EventView>(`/api/v1/events/${event.id}`, body);
+        if (Object.keys(body).length > 0) {
+          await patchJson<EventView>(`/api/v1/events/${event.id}`, body);
+        }
+        await saveCover(event.id);
         router.push(`/events/${event.id}`);
       } else {
         // A new event sends every required field, even empty, so the server
@@ -159,7 +176,17 @@ export function EventForm({ event, canSetLivestream }: EventFormProps) {
             ...(body.venue as object | undefined),
           },
         });
-        router.push(`/events/${created.id}`);
+        // The event exists now; if its cover doesn't upload, the edit page
+        // says so and offers to try again.
+        const coverSaved = await saveCover(created.id).then(
+          () => true,
+          () => false,
+        );
+        router.push(
+          coverSaved
+            ? `/events/${created.id}`
+            : `/events/${created.id}/edit?cover=failed`,
+        );
       }
       router.refresh();
     } catch (error) {
@@ -178,10 +205,18 @@ export function EventForm({ event, canSetLivestream }: EventFormProps) {
         const first = FIELDS.find((name) => mapped[name]);
         if (first) document.getElementsByName(first)[0]?.focus();
         else setProblem(problemMessage(error));
+      } else if (error instanceof CoverUploadError) {
+        setProblem(error.message);
       } else {
         setProblem(problemMessage(error));
       }
     }
+  }
+
+  /** Uploads the chosen cover, or goes back to the frame (decision 94). */
+  async function saveCover(eventId: string) {
+    if (cover.kind === "photo") await uploadEventCover(eventId, cover.file);
+    else if (cover.kind === "default") await resetEventCover(eventId);
   }
 
   const field = (name: Field) => ({
@@ -208,6 +243,13 @@ export function EventForm({ event, canSetLivestream }: EventFormProps) {
           <option key={name} value={name} />
         ))}
       </datalist>
+
+      <CoverField
+        title={values.name.trim()}
+        savedUrl={coverUrl}
+        value={cover}
+        onChange={setCover}
+      />
 
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField

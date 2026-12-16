@@ -16,6 +16,13 @@ export {
   type EventView,
   type GuestEventView,
 } from "./service";
+export {
+  coverUrlsOf,
+  eventCoverUrls,
+  removeEventCover,
+  reserveEventCover,
+  setEventCover,
+} from "./covers";
 export { googleMapsSearch } from "@/lib/maps";
 export { createEventIndexes } from "./model";
 export { eventsPolicy } from "./policy";

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { DeleteEventButton } from "@/components/events/DeleteEventButton";
 import { HeadcountCard } from "@/components/events/HeadcountCard";
+import { AlbumCover } from "@/components/gallery/AlbumCover";
 import { TopBar } from "@/components/layout/TopBar";
 import { ExpenseList } from "@/components/expenses/ExpenseList";
 import { TaskList } from "@/components/tasks/TaskList";
@@ -18,6 +19,7 @@ import {
   kolkataDateOf,
   todayInKolkata,
 } from "@/lib/format";
+import { eventCoverUrls } from "@/modules/events";
 import { listExpenses, listExpensesQuerySchema } from "@/modules/expenses";
 import {
   eventHeadcount,
@@ -61,7 +63,7 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
   // PRD "Event detail": the event's tasks, expenses and headcount (photos
   // join with the gallery). Viewing an event and the headcount are both
   // Admin and Manager (API Design).
-  const [{ tasks }, { expenses }, headcount] = await Promise.all([
+  const [{ tasks }, { expenses }, headcount, covers] = await Promise.all([
     listTasks(
       ctx,
       listTasksQuerySchema.parse({ eventId: event.id, limit: 100 }),
@@ -71,7 +73,9 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
       listExpensesQuerySchema.parse({ eventId: event.id, limit: 100 }),
     ),
     eventHeadcount(ctx, event.id),
+    eventCoverUrls(ctx),
   ]);
+  const canEdit = can(ctx.role, "events.update");
   const spentPaise = expenses
     .filter((expense) => expense.status === "PAID")
     .reduce((sum, expense) => sum + expense.amountPaise, 0);
@@ -88,11 +92,37 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
           ← Events
         </Link>
 
+        {/* The event album's cover (decision 94). */}
+        <div className="flex items-center gap-4">
+          <AlbumCover
+            title={event.name}
+            photoUrl={covers[event.id]}
+            sizes="96px"
+            priority
+            className="w-24 shrink-0 rounded-control border border-border"
+          />
+          <div className="flex flex-col gap-1">
+            <p className="text-small text-text-muted">
+              {covers[event.id]
+                ? "Its own cover photo, shown on the event's photo album."
+                : "The floral cover, shown on the event's photo album."}
+            </p>
+            {canEdit && (
+              <Link
+                href={`/events/${event.id}/edit`}
+                className={`self-start text-small ${linkClass}`}
+              >
+                {covers[event.id] ? "Change cover photo" : "Add cover photo"}
+              </Link>
+            )}
+          </div>
+        </div>
+
         <Card
           title="Details"
           className="max-w-3xl"
           aside={
-            can(ctx.role, "events.update") ? (
+            canEdit ? (
               <ButtonLink href={`/events/${event.id}/edit`} variant="secondary">
                 Edit details
               </ButtonLink>

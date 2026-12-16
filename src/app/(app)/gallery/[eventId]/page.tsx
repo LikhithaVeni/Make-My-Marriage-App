@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { AlbumCover } from "@/components/gallery/AlbumCover";
+import { CoverPicker } from "@/components/gallery/CoverPicker";
 import { PhotoGrid } from "@/components/gallery/PhotoGrid";
 import { PhotoUploader } from "@/components/gallery/PhotoUploader";
 import { TopBar } from "@/components/layout/TopBar";
 import { cardSurface } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { eventsPolicy } from "@/modules/events";
 import { listPhotos, photoAlbums, type Album } from "@/modules/gallery";
 
 import { can, galleryContext } from "../gallery-access";
@@ -43,6 +46,10 @@ export default async function AlbumPage({
       ctx.role,
       album === "PRO" ? "gallery.uploadPro" : "gallery.uploadGuest",
     );
+  // The album cover is the event's: Admins and Managers change it.
+  const canEditCover = (
+    eventsPolicy["events.update"] as readonly string[]
+  ).includes(ctx.role);
   const tabs = [
     { album: "GUEST", label: "Guest photos", count: summary.guestCount },
     { album: "PRO", label: "Professional", count: summary.proCount },
@@ -58,6 +65,27 @@ export default async function AlbumPage({
         >
           ← All albums
         </Link>
+        <div className="flex items-center gap-4">
+          <AlbumCover
+            title={summary.name}
+            photoUrl={summary.coverUrl}
+            sizes="96px"
+            priority
+            className="w-24 shrink-0 rounded-control border border-border"
+          />
+          {summary.eventId && canEditCover ? (
+            <CoverPicker
+              eventId={summary.eventId}
+              hasPhoto={summary.coverUrl !== null}
+            />
+          ) : (
+            <p className="text-small text-text-muted">
+              {summary.guestCount + summary.proCount === 1
+                ? "1 photo"
+                : `${summary.guestCount + summary.proCount} photos`}
+            </p>
+          )}
+        </div>
         {unsorted && (
           <p className="text-text-muted">
             Photos from events that were deleted. They stay here until an Admin
