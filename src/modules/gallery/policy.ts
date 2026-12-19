@@ -7,6 +7,9 @@ export const galleryPolicy = {
   "gallery.upload": ["ADMIN", "MANAGER", "PHOTOGRAPHER"],
   "gallery.uploadGuest": ["ADMIN", "MANAGER"],
   "gallery.uploadPro": ["ADMIN", "PHOTOGRAPHER"],
+  /** Photographers see only the professional albums. */
+  "gallery.view": ["ADMIN", "MANAGER", "PHOTOGRAPHER"],
+  "gallery.albums": ["ADMIN", "MANAGER"],
   "gallery.download": ["ADMIN", "MANAGER"],
   /** Admins delete any photo; Photographers only their own PRO photos. */
   "gallery.delete": ["ADMIN", "PHOTOGRAPHER"],

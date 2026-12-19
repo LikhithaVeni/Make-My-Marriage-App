@@ -16,7 +16,9 @@ import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
 import { getPublicEnv } from "@/platform/public-env";
 import type { GuestContext, WeddingContext } from "@/platform/rbac";
+import { getStorage } from "@/platform/storage";
 
+import { coverUrlsOf } from "./covers";
 import { type EventDoc, eventModels } from "./model";
 import { eventsPolicy } from "./policy";
 import {
@@ -161,15 +163,23 @@ export async function eventsForGuest(
  */
 export async function publicEventsOf(
   ctx: Pick<WeddingContext, "weddingId">,
-): Promise<{ name: string; date: string }[]> {
+): Promise<{ name: string; date: string; coverUrl: string | null }[]> {
   const { Event } = await models();
   const events = await Event.find(
     { weddingId: ctx.weddingId },
-    { name: 1, startAt: 1 },
+    { name: 1, startAt: 1, coverKey: 1 },
   ).sort({ startAt: 1, sortOrder: 1, _id: 1 });
+  // Each event's own cover photo, if it has one (decision 94).
+  const covers = await coverUrlsOf(
+    events.map((event) => ({
+      id: event._id.toString(),
+      coverKey: event.coverKey,
+    })),
+  );
   return events.map((event) => ({
     name: event.name,
     date: kolkataDateOf(event.startAt),
+    coverUrl: covers[event._id.toString()] ?? null,
   }));
 }
 
@@ -493,6 +503,14 @@ export async function deleteEvent(
     });
   } finally {
     await transaction.endSession();
+  }
+  // Its cover photo goes too (decision 94); a leftover file is harmless.
+  if (event.coverKey) {
+    try {
+      await getStorage().remove(event.coverKey);
+    } catch (err) {
+      console.error("Couldn't remove an event cover:", err);
+    }
   }
   await recordActivity(ctx, {
     action: "DELETE",

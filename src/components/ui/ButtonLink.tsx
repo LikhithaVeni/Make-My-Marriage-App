@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 const variants = {
-  primary: "bg-accent text-surface hover:bg-accent-hover",
+  primary:
+    "border border-marigold/60 bg-accent text-surface shadow-sm hover:bg-accent-hover hover:shadow-md",
   secondary: "border border-accent bg-surface text-accent hover:bg-accent-tint",
 } as const;
 
@@ -13,7 +14,7 @@ export type ButtonVariant = keyof typeof variants;
  * view. Shared by ButtonLink and plain `<button>`s.
  */
 export function buttonClass(variant: ButtonVariant = "primary"): string {
-  return `inline-flex min-h-11 items-center justify-center rounded-control px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-70 ${variants[variant]}`;
+  return `inline-flex min-h-11 items-center justify-center rounded-control px-6 font-medium transition duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-70 ${variants[variant]}`;
 }
 
 interface ButtonLinkProps {

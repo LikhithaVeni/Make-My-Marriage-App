@@ -6,7 +6,14 @@ import { useState } from "react";
 import { postJson } from "@/lib/api-client";
 
 /** Ends this session and goes to the log-in page. */
-export function LogoutButton({ className = "" }: { className?: string }) {
+export function LogoutButton({
+  className = "",
+  onDark = false,
+}: {
+  className?: string;
+  /** Ivory, for the maroon menu (decision 100). */
+  onDark?: boolean;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -27,7 +34,7 @@ export function LogoutButton({ className = "" }: { className?: string }) {
       type="button"
       onClick={logout}
       disabled={pending}
-      className={`rounded-control font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-70 ${className}`}
+      className={`rounded-control font-medium focus-visible:outline-2 disabled:opacity-70 ${onDark ? "text-bg/85 hover:text-bg focus-visible:outline-bg" : "text-accent hover:text-accent-hover focus-visible:outline-accent"} ${className}`}
     >
       {pending ? "Logging out…" : "Log out"}
     </button>

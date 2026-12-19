@@ -1,6 +1,11 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { TraditionalBackdrop } from "@/components/brand/TraditionalBackdrop";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { SIDEBAR_COOKIE } from "@/components/layout/sidebar-cookie";
+import { SidebarContent } from "@/components/layout/SidebarContent";
+import { SidebarStateProvider } from "@/components/layout/sidebar-state";
 import { WeddingBrandProvider } from "@/components/layout/wedding-brand";
 import { readSession } from "@/lib/session";
 
@@ -25,12 +30,17 @@ export default async function AppLayout({
     userName: user.name,
     role: role ?? "MANAGER",
   };
+  // The desktop menu stays as the person left it (decision 101).
+  const sidebarOpen = (await cookies()).get(SIDEBAR_COOKIE)?.value !== "closed";
   return (
     <WeddingBrandProvider brand={brand}>
-      <div className="flex min-h-dvh">
-        <Sidebar brand={brand} />
-        <div className="flex min-w-0 flex-1 flex-col">{children}</div>
-      </div>
+      <SidebarStateProvider initialOpen={sidebarOpen}>
+        {/* The traditional backdrop, softened (decision 98). */}
+        <TraditionalBackdrop soft className="flex">
+          <Sidebar brand={brand} />
+          <SidebarContent>{children}</SidebarContent>
+        </TraditionalBackdrop>
+      </SidebarStateProvider>
     </WeddingBrandProvider>
   );
 }

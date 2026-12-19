@@ -53,3 +53,17 @@ export const completeUploadsSchema = z.object({
     .max(MAX_BATCH, `Up to ${MAX_BATCH} photos at a time`),
 });
 export type CompleteUploadsInput = z.infer<typeof completeUploadsSchema>;
+
+/** API Design: 60 photos a page by default. */
+export const PHOTO_PAGE_SIZE = 60;
+
+// `GET /photos`: `eventId` (or `unsorted`), `album`, `uploaderId`, newest
+// first, cursor paging.
+export const listPhotosQuerySchema = z.object({
+  eventId: z.union([z.literal("unsorted"), objectId]).optional(),
+  album: z.enum(ALBUMS).optional(),
+  uploaderId: objectId.optional(),
+  cursor: objectId.optional(),
+  limit: z.coerce.number().int().min(1).max(PHOTO_PAGE_SIZE).optional(),
+});
+export type ListPhotosQuery = z.infer<typeof listPhotosQuerySchema>;

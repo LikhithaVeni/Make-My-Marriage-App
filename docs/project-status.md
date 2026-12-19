@@ -44,8 +44,81 @@ branch), **Next**, **Later**.
 | WedHub name, logo, log-in page and landing page | Done   | PR #42 (released in PR #43)        | 2026-12-10 |
 | Email limit over any 24 hours                   | Done   | PR #45 (released in PR #46)        | 2026-12-12 |
 | Storage and uploads (R2), part 1                | Done   | `feature/storage`                  | 2026-12-16 |
+| Gallery screens for organisers                  | Done   | `feature/gallery`                  | 2026-12-16 |
+| Event album covers                              | Done   | `feature/event-covers`             | 2026-12-16 |
+| Wedding website and app traditional look        | Done   | `feature/website-look`             | 2026-12-19 |
 
 ## Log
+
+### 2026-12-16: Wedding website and app traditional look (Done)
+
+- **Built (decision 95):** `/w/<slug>` sits on the owner's lotus backdrop
+  (kumkum red, fixed while scrolling). The couple's names are in script,
+  the details on ivory cards, and Celebrations shows each event's album
+  cover with its name and date underneath. "Coming soon" pages use the same backdrop.
+- **App (decision 96):** every signed-in page has the lotus backdrop, softened,
+  with the lotuses exactly in the top-right and bottom-left corners; the
+  sidebar and top bar let them show through, and menu names are black and
+  bold.
+- **Foreground (decision 97):** cards have a soft warm shadow; card titles,
+  the countdown and the dashboard totals are maroon; the Get started bar is
+  maroon.
+- **New background (decision 98):** the owner's traditional design replaces
+  the lotuses: ivory paper with banana leaves, jasmine, the brass lamp,
+  parrots, Ganesha and lotuses pinned to the four corners; the website's
+  content sits on its red woven panel.
+- **Owner's pieces (decision 99):** the website is now the owner's invitation
+  design, rebuilt from their separate ornament images (frame, banana plant,
+  Ganesha and brass pots, white lotuses, parrots, kolam) placed as in their
+  full design, at full clarity; the app uses the same pieces at the edges.
+- **Red cloth website (decisions 99–100):** the whole wedding website is the
+  owner's red linen cloth, softened to maroon, with no ivory; the app stays
+  on the ivory paper.
+- **App shell (decisions 100–102, 109):** a see-through maroon menu with a
+  gold edge and grouped links (Plan, People, Money & vendors, Share); a
+  menu button in its top-left corner hides it, uncovering the artwork, and
+  the page re-centres with the ornaments showing on both sides; the top bar
+  has a gold hairline and buttons a gold edge.
+- **Dashboard (decisions 103–104, 106–108):** no "Get started" checklist
+  and no task progress bar; a large countdown with the wedding's name in
+  script and the owner's line drawing of the couple; a live Gallery card
+  with album covers; a centred "Add a task" when nothing is assigned; the
+  website link on one line with "Copy link".
+- **Landing page (decision 105):** maroon serif headings, the hero's
+  second line in script, gold accents, solid feature icons and a richer
+  closing banner.
+- Tested: typecheck, lint, format, unit tests and the dashboard, gallery,
+  website and landing end-to-end tests.
+- **Next:** guest-link and QR uploads.
+
+### 2026-12-16: Event album covers (Done)
+
+- **Built (decision 94):** every event album in the gallery has a cover: the
+  owner's floral frame or the event's own photo (no names on covers). Admins and Managers add or change it in
+  **Add event**, **Edit details** or on the album page, and can go back to
+  the frame. The event page shows the cover. Album cards are smaller (3
+  across on a phone).
+- New API: `POST /events/{id}/cover/uploads`, `PUT` and `DELETE
+/events/{id}/cover`.
+- Tested: unit tests for reserving, setting, replacing and removing a cover,
+  other weddings, and storage being down; the gallery end-to-end test adds
+  a cover while creating an event and changes one from the edit page, with
+  real uploads to the preview bucket.
+- **Next:** the wedding website in the same festive style.
+
+### 2026-12-16: Gallery screens for organisers (Done)
+
+- Storage part 1 merged in PR #48.
+- **Built (decision 93):** `/gallery` (an album per event, covers and
+  counts, Unsorted), `/gallery/{event}` (Guest and Professional tabs, photo
+  grid with Load more, full-size viewer with Download and, for Admins,
+  Delete), **Add photos** (shrunk in the browser to 2,000 px, uploaded
+  straight to R2), `GET /photos` and `GET /photos/albums`. The menu's
+  Gallery item and the dashboard card's link are live.
+- Tested: unit tests for paging, filters, Unsorted and the photographer's
+  limits; an end-to-end test on a 360 px phone that uploads real JPEGs to
+  the preview bucket, views, downloads and deletes.
+- **Next:** guest-link and QR uploads, then the photographer area.
 
 ### 2026-12-16: Storage and uploads, part 1 (Done)
 
@@ -746,14 +819,14 @@ address>` shows the couple, tagline, date and city, the description
 
 ## Up next
 
-1. **Gallery screens** on top of storage part 1 (decision 92), then
-   guest-link and QR uploads. After its release, run
-   `pnpm db:indexes --database mmm_prod` for the photos indexes.
-2. **Production housekeeping:** a production-only Atlas user, and an
+1. **Release the gallery** (`dev` → `main`), then run
+   `pnpm.cmd db:indexes --database mmm_prod` for the photos indexes.
+2. **Guest-link and QR uploads** (PRD F7), then the photographer area.
+3. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-3. **Publish the website** from the Website page when ready (production
+4. **Publish the website** from the Website page when ready (production
    email is set up: Gmail `wedhub.invites@gmail.com`).
-4. **Phase 3, later:** photographer area, livestream, final exports, load test.
+5. **Phase 3, later:** livestream, final exports, load test.
 
 ## Roadmap
 
@@ -765,7 +838,7 @@ it starts.
 | Foundation (Nov 2026)         | Scaffold ✔, rbac and rate limits ✔, Production on Vercel ✔ (Preview copies per PR)                                                                         |
 | Phase 1 (Dec 2026 – Apr 2027) | Auth ✔ → wedding and members ✔ → events ✔ → tasks ✔ → notifications and jobs runner ✔ → expenses ✔ → vendors ✔ → activity log ✔ → dashboard on real data ✔ |
 | Phase 2 (May – Sep 2027)      | Guests and CSV import ✔ → invitations ✔ → public and personal website ✔ → RSVP ✔ → headcount exports ✔                                                     |
-| Phase 3 (Oct – Dec 2027)      | Storage and uploads → gallery and QR codes → photographer area → livestream → final exports → load test                                                    |
+| Phase 3 (Oct – Dec 2027)      | Storage and uploads ✔ → gallery (organisers ✔) and QR codes → photographer area → livestream → final exports → load test                                   |
 | Jan 2028                      | Freeze on 1 Jan; fixes only until the wedding on 28 Jan                                                                                                    |
 
 The dashboard UI and the landing page were built ahead of this order, at the
@@ -779,7 +852,6 @@ released on 2 December 2026 (PR #26), months ahead of plan.
 
 | What                                                                       | Goes away with                                         |
 | -------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Sidebar items marked "Soon": Gallery                                       | Their Phase 2 and 3 features                           |
 | Verification, reset and invite emails skip the job queue                   | A later change (decision 78)                           |
 | Receipts, vendor documents and the wedding's cover image can't be uploaded | File storage (R2, Phase 3)                             |
 | Wedding-day contacts list only vendors                                     | Phone numbers on accounts (not in Database Design yet) |

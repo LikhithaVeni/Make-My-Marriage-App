@@ -59,7 +59,7 @@ export function NewMenu() {
         aria-expanded={open}
         aria-controls={menuId}
         onClick={() => setOpen((current) => !current)}
-        className="inline-flex min-h-11 items-center gap-1 rounded-control bg-accent px-3 text-small font-medium text-surface hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center gap-1 rounded-control border border-marigold/60 bg-accent px-3 text-small font-medium text-surface shadow-sm transition duration-150 hover:bg-accent-hover hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <Icon name="plus" />
         <span className="hidden sm:inline">New</span>
