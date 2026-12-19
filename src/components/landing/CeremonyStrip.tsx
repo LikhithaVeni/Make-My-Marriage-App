@@ -5,11 +5,11 @@ export function CeremonyStrip() {
   return (
     <section
       aria-labelledby="ceremonies-title"
-      className="border-y border-border bg-surface px-4 py-8"
+      className="border-y border-marigold/30 bg-surface px-4 py-10"
     >
       <h2
         id="ceremonies-title"
-        className="text-center text-caption font-medium tracking-wider text-text-muted uppercase"
+        className="text-center text-caption font-semibold tracking-widest text-text-muted uppercase"
       >
         Every ceremony, planned in one place
       </h2>
@@ -17,7 +17,7 @@ export function CeremonyStrip() {
         {ceremonies.map((name) => (
           <li
             key={name}
-            className="rounded-full border border-border bg-bg px-4 py-2 text-small text-text"
+            className="rounded-full border border-marigold/50 bg-bg px-5 py-2 font-display text-body text-accent"
           >
             {name}
           </li>

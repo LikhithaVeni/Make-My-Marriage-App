@@ -24,29 +24,29 @@ export function AccountFooter({
   onNavigate?: () => void;
 }) {
   return (
-    <div className="flex shrink-0 items-center gap-2 border-t border-border px-3 py-3">
+    <div className="flex shrink-0 items-center gap-2 border-t border-marigold/30 px-3 py-2">
       <Link
         href="/account"
         onClick={onNavigate}
         title="Your account"
-        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-control px-3 py-1 hover:bg-accent-tint focus-visible:outline-2 focus-visible:outline-accent"
+        className="flex min-h-11 min-w-0 flex-1 items-center gap-3 rounded-control px-3 py-1 hover:bg-bg/10 focus-visible:outline-2 focus-visible:outline-bg"
       >
         <span
           aria-hidden="true"
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-accent font-display text-small font-medium text-surface"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-bg font-display text-small font-semibold text-accent"
         >
           {userName.charAt(0).toUpperCase()}
         </span>
         <span className="min-w-0">
-          <span className="block truncate text-small font-medium text-text">
+          <span className="block truncate text-small font-semibold text-bg">
             {userName}
           </span>
-          <span className="block text-caption font-medium text-text">
+          <span className="block text-caption text-bg/70">
             {ROLE_LABELS[role]}
           </span>
         </span>
       </Link>
-      <LogoutButton className="min-h-11 shrink-0 px-2 text-small" />
+      <LogoutButton onDark className="min-h-11 shrink-0 px-2 text-small" />
     </div>
   );
 }

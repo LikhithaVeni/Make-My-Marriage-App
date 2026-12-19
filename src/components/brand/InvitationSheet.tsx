@@ -46,7 +46,7 @@ export function InvitationSheet({ children }: { children: React.ReactNode }) {
       {/* The whole page is the owner's red cloth, softened over deep maroon. */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 opacity-70"
+        className="absolute inset-0 opacity-85"
         style={{
           backgroundImage: `url(${redWeave.src})`,
           backgroundSize: "1128px auto",

@@ -125,10 +125,19 @@ export function MyTasksCard({
       )}
 
       {counts.open === 0 ? (
-        <EmptyState
-          title="No tasks assigned to you"
-          description="Tasks assigned to you will show here, overdue first."
-        />
+        <div className="flex h-full items-center justify-center">
+          <EmptyState
+            title="No tasks assigned to you"
+            description="Tasks assigned to you will show here, overdue first."
+          >
+            <Link
+              href="/tasks/new"
+              className="inline-flex min-h-11 items-center rounded-control border border-accent px-4 text-small font-medium text-accent transition-colors duration-150 hover:bg-accent-tint focus-visible:outline-2 focus-visible:outline-accent"
+            >
+              Add a task
+            </Link>
+          </EmptyState>
+        </div>
       ) : shown.length === 0 ? (
         <EmptyState
           title={

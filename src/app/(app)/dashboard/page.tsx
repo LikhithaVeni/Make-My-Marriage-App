@@ -1,12 +1,11 @@
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 
-import { ComingSoonCard } from "@/components/dashboard/ComingSoonCard";
+import { GalleryCard } from "@/components/dashboard/GalleryCard";
 import { InvitationsCard } from "@/components/dashboard/InvitationsCard";
 import { RsvpSummaryCard } from "@/components/dashboard/RsvpSummaryCard";
 import { WebsiteCard } from "@/components/dashboard/WebsiteCard";
 import { CountdownCard } from "@/components/dashboard/CountdownCard";
-import { GettingStartedCard } from "@/components/dashboard/GettingStartedCard";
 import { MyTasksCard } from "@/components/dashboard/MyTasksCard";
 import { PendingPaymentsCard } from "@/components/dashboard/PendingPaymentsCard";
 import { RecentActivityCard } from "@/components/dashboard/RecentActivityCard";
@@ -14,9 +13,9 @@ import { TotalsRow } from "@/components/dashboard/TotalsRow";
 import { UpcomingEventsCard } from "@/components/dashboard/UpcomingEventsCard";
 import { WeddingDayContactsCard } from "@/components/dashboard/WeddingDayContactsCard";
 import { TopBar } from "@/components/layout/TopBar";
-import { formatDate } from "@/lib/format";
 import { readSession } from "@/lib/session";
 import { dashboardPolicy, getDashboard } from "@/modules/dashboard";
+import { galleryPolicy, photoAlbums } from "@/modules/gallery";
 import { authorize } from "@/platform/rbac";
 
 /**
@@ -36,24 +35,27 @@ export default async function DashboardPage() {
     dashboardPolicy,
     "dashboard.view",
   );
-  const dashboard = await getDashboard(ctx);
+  // Albums for the Gallery card, for roles that can see the gallery.
+  const galleryRoles: readonly string[] = galleryPolicy["gallery.albums"];
+  const [dashboard, albums] = await Promise.all([
+    getDashboard(ctx),
+    galleryRoles.includes(ctx.role)
+      ? photoAlbums(
+          authorize(session?.context ?? null, galleryPolicy, "gallery.albums"),
+        )
+      : Promise.resolve([]),
+  ]);
   // One "today" for every card, taken from the data (docs/decisions.md, 40).
   const { today } = dashboard;
 
   return (
     <>
-      <TopBar
-        title="Dashboard"
-        subtitle={`${dashboard.countdown.title} · ${formatDate(dashboard.countdown.date)}`}
-      />
+      {/* The countdown card names the wedding and its date (decision 107). */}
+      <TopBar title="Dashboard" />
       <main className="flex flex-1 flex-col gap-6 p-4 md:p-8">
         <CountdownCard
           countdown={dashboard.countdown}
           tasks={dashboard.tasks}
-        />
-        <GettingStartedCard
-          dashboard={dashboard}
-          canInvite={ctx.role === "ADMIN"}
         />
         <TotalsRow
           totals={dashboard.totals}
@@ -85,14 +87,7 @@ export default async function DashboardPage() {
             today={today}
             className="min-w-0"
           />
-          <ComingSoonCard
-            title="Gallery"
-            icon="gallery"
-            comesWith="Latest uploads come with guest uploads"
-            description="Albums per event are ready in the gallery; this card will show the latest uploads and event QR codes."
-            link={{ label: "Open gallery", href: "/gallery", available: true }}
-            className="min-w-0"
-          />
+          <GalleryCard albums={albums} className="min-w-0" />
           <WebsiteCard website={dashboard.website} className="min-w-0" />
           <WeddingDayContactsCard
             contacts={dashboard.weddingDayContacts}

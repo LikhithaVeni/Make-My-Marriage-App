@@ -46,7 +46,7 @@ branch), **Next**, **Later**.
 | Storage and uploads (R2), part 1                | Done   | `feature/storage`                  | 2026-12-16 |
 | Gallery screens for organisers                  | Done   | `feature/gallery`                  | 2026-12-16 |
 | Event album covers                              | Done   | `feature/event-covers`             | 2026-12-16 |
-| Wedding website and app traditional look        | Done   | `feature/website-look`             | 2026-12-16 |
+| Wedding website and app traditional look        | Done   | `feature/website-look`             | 2026-12-19 |
 
 ## Log
 
@@ -71,7 +71,24 @@ branch), **Next**, **Later**.
   design, rebuilt from their separate ornament images (frame, banana plant,
   Ganesha and brass pots, white lotuses, parrots, kolam) placed as in their
   full design, at full clarity; the app uses the same pieces at the edges.
-- Tested: the website end-to-end tests on a 360 px phone, unchanged.
+- **Red cloth website (decisions 99–100):** the whole wedding website is the
+  owner's red linen cloth, softened to maroon, with no ivory; the app stays
+  on the ivory paper.
+- **App shell (decisions 100–102, 109):** a see-through maroon menu with a
+  gold edge and grouped links (Plan, People, Money & vendors, Share); a
+  menu button in its top-left corner hides it, uncovering the artwork, and
+  the page re-centres with the ornaments showing on both sides; the top bar
+  has a gold hairline and buttons a gold edge.
+- **Dashboard (decisions 103–104, 106–108):** no "Get started" checklist
+  and no task progress bar; a large countdown with the wedding's name in
+  script and the owner's line drawing of the couple; a live Gallery card
+  with album covers; a centred "Add a task" when nothing is assigned; the
+  website link on one line with "Copy link".
+- **Landing page (decision 105):** maroon serif headings, the hero's
+  second line in script, gold accents, solid feature icons and a richer
+  closing banner.
+- Tested: typecheck, lint, format, unit tests and the dashboard, gallery,
+  website and landing end-to-end tests.
 - **Next:** guest-link and QR uploads.
 
 ### 2026-12-16: Event album covers (Done)

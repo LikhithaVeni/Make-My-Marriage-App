@@ -40,9 +40,8 @@ test("every card shows, and unbuilt ones say what they come with", async ({
   ]) {
     await expect(page.getByRole("heading", { name: heading })).toBeVisible();
   }
-  await expect(
-    page.getByText("Latest uploads come with guest uploads"),
-  ).toBeVisible();
+  // The Gallery card is live (decision 104).
+  await expect(page.getByRole("link", { name: "Open gallery" })).toBeVisible();
   // The signed-in wedding heads the menu.
   await expect(page.getByText("E2E weds Test").first()).toBeVisible();
 });
@@ -66,12 +65,12 @@ test("a new wedding's dashboard fills in as events and tasks are added", async (
   expect(signedUp.status()).toBe(201);
   const adminId = (await signedUp.json()).data.user.id as string;
 
-  // Brand new: the checklist offers its first steps; nothing to list yet.
+  // Brand new: nothing to list yet. There's no "Get started" checklist
+  // (decision 103).
   await page.goto("/dashboard");
-  await expect(
-    page.getByRole("heading", { name: "Get started" }),
-  ).toBeVisible();
-  await expect(page.getByText("0 of 4 done")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Get started" })).toHaveCount(
+    0,
+  );
   await expect(page.getByText("No tasks assigned to you")).toBeVisible();
   await expect(page.getByText("No upcoming events")).toBeVisible();
 
@@ -100,7 +99,6 @@ test("a new wedding's dashboard fills in as events and tasks are added", async (
   const taskId = (await task.json()).data.id as string;
 
   await page.reload();
-  await expect(page.getByText("2 of 4 done")).toBeVisible();
   const myTasks = page.getByRole("region", { name: "My tasks" });
   await expect(myTasks.getByText("Book the DJ")).toBeVisible();
   await expect(myTasks.getByText("Due 10 Jan")).toBeVisible();
@@ -145,4 +143,32 @@ test("a new wedding's dashboard fills in as events and tasks are added", async (
   const anon = await playwright.request.newContext({ baseURL });
   expect((await anon.get("/api/v1/dashboard")).status()).toBe(401);
   await anon.dispose();
+});
+
+test("on a laptop the menu button hides the menu and brings it back, and the choice is kept", async ({
+  page,
+}) => {
+  // Decision 101.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await logIn(page.request);
+  await page.goto("/dashboard");
+  const menu = page.getByRole("navigation", { name: "Main" });
+  await expect(menu.getByRole("link", { name: "Events" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Hide menu" }).click();
+  await expect(menu.getByRole("link", { name: "Events" })).toBeHidden();
+  const show = page.getByRole("button", { name: "Show menu" });
+  await expect(show).toHaveAttribute("aria-expanded", "false");
+
+  // Still hidden after a reload and on another page.
+  await page.goto("/events");
+  await expect(page.getByRole("button", { name: "Show menu" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "Events" })).toBeHidden();
+  const shots = process.env.GALLERY_SHOTS;
+  if (shots) await page.screenshot({ path: `${shots}/10-menu-hidden.png` });
+
+  await page.getByRole("button", { name: "Show menu" }).click();
+  await menu.getByRole("link", { name: "Tasks" }).click();
+  await expect(page).toHaveURL(/\/tasks$/);
+  await expect(page.getByRole("button", { name: "Hide menu" })).toBeVisible();
 });

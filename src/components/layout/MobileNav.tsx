@@ -66,19 +66,19 @@ export function MobileNav() {
             close();
           }
         }}
-        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-border bg-surface p-0 text-text backdrop:bg-text/40 md:hidden"
+        className="m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-marigold/50 bg-linear-to-b from-accent/90 to-accent-hover/90 p-0 text-bg backdrop:bg-text/40 md:hidden"
       >
         <div className="flex h-full flex-col">
-          <div className="flex h-16 shrink-0 items-center gap-3 border-b border-border px-4">
-            <Monogram initials={brand.monogram} />
-            <span className="truncate font-display font-medium">
+          <div className="flex h-16 shrink-0 items-center gap-3 border-b border-marigold/30 px-4">
+            <Monogram initials={brand.monogram} onDark />
+            <span className="truncate font-display font-semibold tracking-wide">
               {brand.title}
             </span>
             <button
               type="button"
               aria-label="Close menu"
               onClick={close}
-              className={`${iconButtonClass} -mr-2 ml-auto`}
+              className="-mr-2 ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-control text-bg hover:bg-bg/10 focus-visible:outline-2 focus-visible:outline-bg"
             >
               <svg
                 aria-hidden="true"
@@ -93,7 +93,7 @@ export function MobileNav() {
               </svg>
             </button>
           </div>
-          <div className="flex flex-1 flex-col overflow-y-auto pt-4">
+          <div className="flex flex-1 flex-col overflow-y-auto pt-3">
             <NavLinks onNavigate={close} />
           </div>
           <AccountFooter

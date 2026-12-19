@@ -9,10 +9,36 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 // here is in the PRD; features still being built say "Coming soon".
 
 const section = "mx-auto max-w-6xl px-4 py-16 md:px-8 md:py-24";
-const eyebrow = "text-caption font-medium tracking-wider text-accent uppercase";
-const heading = "mt-3 font-display text-title text-text md:text-display";
+const heading = "mt-3 font-display text-title text-accent md:text-display";
 const linkClass =
   "rounded-control font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent";
+
+/**
+ * The small uppercase line above a heading, with a gold diamond, as in the
+ * app's top bar (decision 105).
+ */
+export function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="inline-flex items-center gap-2 text-caption font-semibold tracking-widest text-accent uppercase">
+      <span aria-hidden="true" className="size-1.5 rotate-45 bg-marigold" />
+      {children}
+    </p>
+  );
+}
+
+/** A short gold rule with a diamond, under section headings. */
+function Flourish() {
+  return (
+    <span
+      aria-hidden="true"
+      className="mt-5 flex items-center justify-center gap-2"
+    >
+      <span className="h-px w-12 bg-marigold/70" />
+      <span className="size-1.5 rotate-45 bg-marigold" />
+      <span className="h-px w-12 bg-marigold/70" />
+    </span>
+  );
+}
 
 function SectionTitle({
   id,
@@ -27,11 +53,16 @@ function SectionTitle({
 }) {
   return (
     <div className="mx-auto max-w-2xl text-center">
-      <p className={eyebrow}>{kicker}</p>
+      <Eyebrow>{kicker}</Eyebrow>
       <h2 id={id} className={heading}>
         {title}
       </h2>
-      {intro && <p className="mt-4 text-text-muted">{intro}</p>}
+      <Flourish />
+      {intro && (
+        <p className="mt-5 text-body leading-relaxed text-text-muted">
+          {intro}
+        </p>
+      )}
     </div>
   );
 }
@@ -65,14 +96,23 @@ export function WhyWedHub() {
       />
       <ul className="mt-12 grid gap-5 md:grid-cols-3">
         {reasons.map((reason, i) => (
-          <li key={reason.title} className={`p-6 ${cardSurface}`}>
-            <span className="font-display text-heading text-accent">
+          <li
+            key={reason.title}
+            className={`p-6 transition duration-200 hover:-translate-y-0.5 hover:border-marigold/60 ${cardSurface}`}
+          >
+            <span className="font-display text-title text-accent/80">
               0{i + 1}
             </span>
-            <h3 className="mt-3 font-display text-heading text-text">
+            <span
+              aria-hidden="true"
+              className="mt-2 block h-0.5 w-10 bg-marigold"
+            />
+            <h3 className="mt-4 font-display text-heading text-text">
               {reason.title}
             </h3>
-            <p className="mt-2 text-small text-text-muted">{reason.detail}</p>
+            <p className="mt-2 text-small leading-relaxed text-text-muted">
+              {reason.detail}
+            </p>
           </li>
         ))}
       </ul>
@@ -179,21 +219,21 @@ export function FeatureGrid() {
           {features.map((feature) => (
             <li
               key={feature.title}
-              className="flex gap-4 rounded-card border border-border bg-bg p-5"
+              className="flex gap-4 rounded-card border border-border bg-bg p-5 transition duration-200 hover:-translate-y-0.5 hover:border-marigold/60 hover:shadow-card"
             >
-              <span className="inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-tint text-accent">
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent text-surface ring-2 ring-marigold/40 ring-offset-2 ring-offset-bg">
                 <Icon name={feature.icon} />
               </span>
               <span className="min-w-0">
                 <span className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-medium text-text">{feature.title}</h3>
+                  <h3 className="font-semibold text-text">{feature.title}</h3>
                   {feature.soon && (
                     <span className="rounded-full border border-border bg-surface px-2 py-0.5 text-caption text-text-muted">
                       Coming soon
                     </span>
                   )}
                 </span>
-                <p className="mt-1 text-small text-text-muted">
+                <p className="mt-1 text-small leading-relaxed text-text-muted">
                   {feature.detail}
                 </p>
               </span>
@@ -241,14 +281,19 @@ export function HowItWorks() {
       />
       <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {steps.map((step, i) => (
-          <li key={step.title} className={`p-6 ${cardSurface}`}>
-            <span className="inline-flex size-9 items-center justify-center rounded-full bg-accent font-medium text-surface">
+          <li
+            key={step.title}
+            className={`p-6 transition duration-200 hover:-translate-y-0.5 hover:border-marigold/60 ${cardSurface}`}
+          >
+            <span className="inline-flex size-10 items-center justify-center rounded-full bg-accent font-display font-semibold text-surface ring-2 ring-marigold/50 ring-offset-2 ring-offset-surface">
               {i + 1}
             </span>
             <h3 className="mt-4 font-display text-heading text-text">
               {step.title}
             </h3>
-            <p className="mt-2 text-small text-text-muted">{step.detail}</p>
+            <p className="mt-2 text-small leading-relaxed text-text-muted">
+              {step.detail}
+            </p>
           </li>
         ))}
       </ol>
@@ -268,12 +313,12 @@ function InvitationPreview() {
   return (
     <div
       aria-hidden="true"
-      className={`mx-auto w-full max-w-sm p-5 ${cardSurface}`}
+      className={`mx-auto w-full max-w-sm border-t-4 border-t-marigold/70 p-5 ${cardSurface}`}
     >
       <p className="text-center text-caption tracking-wider text-text-muted uppercase">
         Ananya &amp; Rohan
       </p>
-      <p className="mt-2 text-center font-display text-heading text-text">
+      <p className="mt-2 text-center font-script text-title text-accent">
         Dear Sharma family,
       </p>
       <p className="mt-1 text-center text-small text-text-muted">
@@ -315,14 +360,11 @@ export function ForGuests() {
     >
       <div className={`grid items-center gap-12 lg:grid-cols-2 ${section}`}>
         <div className="min-w-0">
-          <p className={eyebrow}>For guests</p>
-          <h2
-            id="guests-title"
-            className="mt-3 font-display text-title text-text md:text-display"
-          >
+          <Eyebrow>For guests</Eyebrow>
+          <h2 id="guests-title" className={heading}>
             A personal invitation, one tap away
           </h2>
-          <p className="mt-4 text-text-muted">
+          <p className="mt-4 text-body leading-relaxed text-text-muted">
             Every household gets its own link. It opens in any phone&apos;s
             browser, with nothing to install and no password to remember.
           </p>
@@ -331,7 +373,7 @@ export function ForGuests() {
               <li key={point} className="flex gap-3 text-text">
                 <span
                   aria-hidden="true"
-                  className="mt-1 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-accent-tint text-caption text-accent"
+                  className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-caption text-surface"
                 >
                   ✓
                 </span>
@@ -383,15 +425,18 @@ export function LandingFaq() {
       />
       <div className="mx-auto mt-12 flex max-w-3xl flex-col gap-3">
         {questions.map((item) => (
-          <details key={item.q} className={`group p-5 ${cardSurface}`}>
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-control font-medium text-text focus-visible:outline-2 focus-visible:outline-accent">
+          <details
+            key={item.q}
+            className={`group p-5 transition-colors duration-200 open:border-marigold/60 ${cardSurface}`}
+          >
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 rounded-control font-semibold text-text group-open:text-accent focus-visible:outline-2 focus-visible:outline-accent">
               {item.q}
               <Icon
                 name="chevronDown"
                 className="size-5 shrink-0 text-text-muted transition-transform group-open:rotate-180"
               />
             </summary>
-            <p className="mt-2 text-text-muted">{item.a}</p>
+            <p className="mt-2 leading-relaxed text-text-muted">{item.a}</p>
           </details>
         ))}
       </div>
@@ -410,7 +455,15 @@ export function ClosingCta({
       aria-labelledby="cta-title"
       className="px-4 pb-16 md:px-8 md:pb-24"
     >
-      <div className="mx-auto max-w-4xl rounded-card bg-accent px-6 py-12 text-center md:px-12">
+      <div className="mx-auto max-w-4xl rounded-card border border-marigold/60 bg-linear-to-br from-accent to-accent-hover px-6 py-14 text-center shadow-card md:px-12">
+        <span
+          aria-hidden="true"
+          className="mb-5 flex items-center justify-center gap-2"
+        >
+          <span className="h-px w-12 bg-marigold/80" />
+          <span className="size-1.5 rotate-45 bg-marigold" />
+          <span className="h-px w-12 bg-marigold/80" />
+        </span>
         <h2
           id="cta-title"
           className="font-display text-title text-surface md:text-display"
@@ -452,7 +505,7 @@ export function ClosingCta({
 
 export function LandingFooter() {
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="border-t border-marigold/40 bg-surface">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-8">
         <div>
           <Wordmark />
@@ -490,7 +543,7 @@ export function LandingFooter() {
           </ul>
         </nav>
       </div>
-      <p className="border-t border-border px-4 py-4 text-center text-caption text-text-muted">
+      <p className="border-t border-marigold/30 px-4 py-4 text-center text-caption text-text-muted">
         © {new Date().getFullYear()} WedHub · Made for Indian weddings
       </p>
     </footer>

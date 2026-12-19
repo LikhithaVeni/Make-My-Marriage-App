@@ -38,3 +38,18 @@ test("visiting an app page renews the session cookie for 30 days", async ({
   expect(cookie).toContain("mmm_session=");
   expect(cookie).toContain("Max-Age=2592000");
 });
+
+// Screenshots of the landing page (decision 105), only when asked for.
+const shots = process.env.LANDING_SHOTS;
+test("the landing page on a laptop and a phone", async ({ page }) => {
+  test.skip(!shots, "set LANDING_SHOTS to a folder to take screenshots");
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/");
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({
+    path: `${shots}/landing-desktop.png`,
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.screenshot({ path: `${shots}/landing-phone.png`, fullPage: true });
+});

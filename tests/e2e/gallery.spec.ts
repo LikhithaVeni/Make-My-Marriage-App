@@ -236,7 +236,15 @@ test("organisers upload, view, download and delete event photos on a phone", asy
     await admin.goto("/dashboard");
     await admin.screenshot({ path: `${shots}/7-dashboard.png` });
     await admin.setViewportSize({ width: 1280, height: 800 });
-    await admin.screenshot({ path: `${shots}/8-dashboard-desktop.png` });
+    await admin.screenshot({
+      path: `${shots}/8-dashboard-desktop.png`,
+      fullPage: true,
+    });
+    // Other pages on the red cloth (decision 100).
+    for (const path of ["events", "tasks", "guests", "expenses", "website"]) {
+      await admin.goto(`/${path}`);
+      await admin.screenshot({ path: `${shots}/9-${path}.png` });
+    }
   }
   await admin.context().close();
   await manager.context().close();
