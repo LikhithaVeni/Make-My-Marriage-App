@@ -16,6 +16,7 @@ import { createActivityIndexes } from "@/modules/activity";
 import { createAuthIndexes } from "@/modules/auth";
 import { createEventIndexes } from "@/modules/events";
 import { createExpenseIndexes } from "@/modules/expenses";
+import { createPhotoIndexes } from "@/modules/gallery";
 import { createGuestIndexes } from "@/modules/guests";
 import { createNotificationIndexes } from "@/modules/notifications";
 import { createTaskIndexes } from "@/modules/tasks";
@@ -58,6 +59,7 @@ async function main() {
     await createVendorIndexes(mongoose);
     await createActivityIndexes(mongoose);
     await createGuestIndexes(mongoose);
+    await createPhotoIndexes(mongoose);
     await createNotificationIndexes(mongoose);
     await createJobIndexes(mongoose);
     await createRateLimitIndexes(mongoose);

@@ -13,7 +13,7 @@ const sections = [
 ];
 
 const linkClass =
-  "rounded-control px-3 py-2 text-small text-text-muted hover:text-text focus-visible:outline-2 focus-visible:outline-accent";
+  "rounded-control px-3 py-2 text-small font-medium text-text transition-colors duration-150 hover:text-accent focus-visible:outline-2 focus-visible:outline-accent";
 
 /**
  * Landing page header: product name, section links (from 768px), then Log in
@@ -22,7 +22,7 @@ const linkClass =
 export async function LandingHeader() {
   const account = await landingAccount();
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-surface">
+    <header className="sticky top-0 z-10 border-b border-marigold/40 bg-surface/90 shadow-sm backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 md:px-8">
         <Link
           href="/"

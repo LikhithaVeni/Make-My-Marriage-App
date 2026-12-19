@@ -4,6 +4,7 @@ import { cardSurface } from "@/components/ui/Card";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 
+import { Eyebrow } from "./LandingSections";
 import type { LandingAccount } from "./landing-account";
 
 // An illustration of an example wedding's dashboard, not live data: the
@@ -29,7 +30,10 @@ const preview = {
 
 function DashboardPreview() {
   return (
-    <div aria-hidden="true" className={`min-w-0 p-4 ${cardSurface}`}>
+    <div
+      aria-hidden="true"
+      className={`min-w-0 p-4 shadow-xl ring-1 ring-marigold/30 ${cardSurface}`}
+    >
       <div className="flex items-center gap-1.5 border-b border-border pb-3">
         <span className="size-2 rounded-full bg-border" />
         <span className="size-2 rounded-full bg-border" />
@@ -106,48 +110,52 @@ function DashboardPreview() {
  */
 export function Hero({ account }: { account: LandingAccount | null }) {
   return (
+    // A soft maroon glow behind the hero, fading into the page (decision 105).
     <section
       aria-labelledby="hero-title"
-      className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 md:px-8 md:py-20 lg:grid-cols-2"
+      className="bg-linear-to-b from-accent-tint to-bg"
     >
-      <div className="min-w-0">
-        <p className="text-caption font-medium tracking-wider text-accent uppercase">
-          Private wedding workspace
-        </p>
-        <h1
-          id="hero-title"
-          className="mt-4 font-display text-title text-text md:text-display"
-        >
-          From Haldi to Reception, nothing slips through.
-        </h1>
-        <p className="mt-4 max-w-lg text-text-muted">
-          WedHub is one private place where the couple and their families plan
-          the wedding together: every event, task, guest, rupee and memory, so
-          the wedding day feels easy.
-        </p>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          {account ? (
-            <ButtonLink href={account.href}>{account.label}</ButtonLink>
-          ) : (
-            <ButtonLink href="/signup">Create your wedding</ButtonLink>
-          )}
-          <ButtonLink href="#how-it-works" variant="secondary">
-            See how it works
-          </ButtonLink>
-        </div>
-        {!account && (
-          <p className="mt-4 text-small text-text-muted">
-            Already planning?{" "}
-            <Link
-              href="/login"
-              className="rounded-control font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent"
-            >
-              Log in
-            </Link>
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 md:px-8 md:py-24 lg:grid-cols-2">
+        <div className="min-w-0">
+          <Eyebrow>Private wedding workspace</Eyebrow>
+          <h1
+            id="hero-title"
+            className="mt-5 font-display text-title font-semibold tracking-tight text-accent md:text-display"
+          >
+            From Haldi to Reception,{" "}
+            <span className="block font-script text-display font-normal tracking-normal text-text md:mt-1 md:text-script">
+              nothing slips through.
+            </span>
+          </h1>
+          <p className="mt-6 max-w-lg text-body leading-relaxed text-text-muted">
+            WedHub is one private place where the couple and their families plan
+            the wedding together: every event, task, guest, rupee and memory, so
+            the wedding day feels easy.
           </p>
-        )}
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            {account ? (
+              <ButtonLink href={account.href}>{account.label}</ButtonLink>
+            ) : (
+              <ButtonLink href="/signup">Create your wedding</ButtonLink>
+            )}
+            <ButtonLink href="#how-it-works" variant="secondary">
+              See how it works
+            </ButtonLink>
+          </div>
+          {!account && (
+            <p className="mt-4 text-small text-text-muted">
+              Already planning?{" "}
+              <Link
+                href="/login"
+                className="rounded-control font-medium text-accent hover:text-accent-hover focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                Log in
+              </Link>
+            </p>
+          )}
+        </div>
+        <DashboardPreview />
       </div>
-      <DashboardPreview />
     </section>
   );
 }

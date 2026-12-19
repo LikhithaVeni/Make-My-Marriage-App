@@ -248,7 +248,7 @@ export type WebsiteView =
       date: string;
       city: string;
       /** Names and dates, when an Admin lists them; otherwise null. */
-      events: { name: string; date: string }[] | null;
+      events: { name: string; date: string; coverUrl: string | null }[] | null;
       /**
        * An organiser of this wedding is looking at a site that isn't
        * published yet (decision 85).

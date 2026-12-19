@@ -13,7 +13,8 @@ interface CardProps {
 }
 
 /** The card surface (docs/design-system.md, "Cards"), shared by every card-shaped panel. */
-export const cardSurface = "rounded-card border border-border bg-surface";
+export const cardSurface =
+  "rounded-card border border-border bg-surface shadow-card";
 
 function headingId(title: string): string {
   return `card-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -40,7 +41,7 @@ export function Card({
         <div className="min-w-0">
           <h2
             id={id}
-            className="font-display text-heading wrap-anywhere text-text"
+            className="font-display text-heading wrap-anywhere text-accent"
           >
             {title}
           </h2>

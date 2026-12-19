@@ -7,6 +7,7 @@ import {
   updateEventSchema,
 } from "@/modules/events";
 import { expenseEventLinks } from "@/modules/expenses";
+import { photoEventLinks } from "@/modules/gallery";
 import { guestEventLinks } from "@/modules/guests";
 import { taskEventLinks } from "@/modules/tasks";
 import { errorResponse, noContent, ok } from "@/platform/http";
@@ -61,6 +62,7 @@ export async function DELETE(
       taskEventLinks,
       expenseEventLinks,
       guestEventLinks,
+      photoEventLinks,
     ]);
     return noContent({ requestId, headers });
   } catch (err) {

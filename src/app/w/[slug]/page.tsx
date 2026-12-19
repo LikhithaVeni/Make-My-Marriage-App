@@ -3,7 +3,9 @@ import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { cache } from "react";
 
+import { InvitationSheet } from "@/components/brand/InvitationSheet";
 import { Monogram } from "@/components/brand/Monogram";
+import { AlbumCover } from "@/components/gallery/AlbumCover";
 import { Icon } from "@/components/ui/Icon";
 import { formatDate, formatDayHeading } from "@/lib/format";
 import { readSession } from "@/lib/session";
@@ -55,16 +57,41 @@ export async function generateMetadata({
   return { title, robots: { index: false, follow: false } };
 }
 
-const card = "rounded-card border border-border bg-surface";
+/** Ivory cards on the red panel. */
+const card = "rounded-card border border-bg/60 bg-bg/95 shadow-lg";
+/** Ivory text on the red panel, lifted off its lighter threads. */
+const onBackdrop = "text-bg [text-shadow:0_1px_8px_rgb(0_0_0/0.35)]";
+
+/** Every website page is the owner's invitation design (decision 99). */
+function Backdrop({ children }: { children: React.ReactNode }) {
+  return <InvitationSheet>{children}</InvitationSheet>;
+}
+
+/** A thin gold rule with a dot, like the line work on the backdrop. */
+function Flourish() {
+  return (
+    <span aria-hidden="true" className="flex items-center gap-2">
+      <span className="h-px w-14 bg-marigold/80" />
+      <span className="size-1.5 rotate-45 bg-marigold" />
+      <span className="h-px w-14 bg-marigold/80" />
+    </span>
+  );
+}
 
 function Notice({ title, children }: { title: string; children: string }) {
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-lg flex-col items-center justify-center gap-3 px-4 py-12 text-center">
-      <h1 className="font-display text-heading wrap-anywhere text-text">
-        {title}
-      </h1>
-      <p className="text-text-muted">{children}</p>
-    </main>
+    <Backdrop>
+      <main className="flex min-h-[60cqw] flex-col items-center justify-center">
+        <div
+          className={`flex flex-col items-center gap-3 p-6 text-center ${card}`}
+        >
+          <h1 className="font-display text-heading wrap-anywhere text-accent">
+            {title}
+          </h1>
+          <p className="text-text-muted">{children}</p>
+        </div>
+      </main>
+    </Backdrop>
   );
 }
 
@@ -74,79 +101,104 @@ function Website({
   website: Extract<WebsiteView, { published: true }>;
 }) {
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 pt-10 pb-12">
-      {website.preview && (
-        <p
-          role="status"
-          className="rounded-control border border-warning/40 bg-surface p-3 text-small text-warning"
-        >
-          Preview: the website isn&apos;t published yet, so visitors see
-          &ldquo;coming soon&rdquo;. Only the wedding&apos;s organisers see
-          this.
-        </p>
-      )}
-
-      <header className="flex flex-col items-center gap-3 text-center">
-        <Monogram initials={website.monogram} size="lg" />
-        <h1 className="font-display text-title wrap-anywhere text-text sm:text-display">
-          {website.brideName} &amp; {website.groomName}
-        </h1>
-        <p className="wrap-anywhere text-text-muted">{website.tagline}</p>
-        <p className="inline-flex items-center gap-2 rounded-full border border-border bg-surface px-3.5 py-1 text-small font-medium text-text-muted">
-          <Icon name="calendar" className="size-4 text-accent" />
-          {formatDate(website.date, "long")} · {website.city}
-        </p>
-        <span aria-hidden="true" className="mt-2 h-px w-20 bg-border" />
-      </header>
-
-      {website.description && (
-        <section
-          aria-label="About the wedding"
-          className={`p-5 sm:p-6 ${card}`}
-        >
-          <h2 className="font-display text-heading wrap-anywhere text-text">
-            {website.title}
-          </h2>
-          <p className="mt-3 wrap-anywhere whitespace-pre-line text-text">
-            {website.description}
+    <Backdrop>
+      <main className="flex flex-col gap-8">
+        {website.preview && (
+          <p
+            role="status"
+            className="rounded-control border border-warning/40 bg-surface p-3 text-small text-warning"
+          >
+            Preview: the website isn&apos;t published yet, so visitors see
+            &ldquo;coming soon&rdquo;. Only the wedding&apos;s organisers see
+            this.
           </p>
-        </section>
-      )}
+        )}
 
-      {website.events && website.events.length > 0 && (
-        <section
-          aria-labelledby="events-title"
-          className={`p-5 sm:p-6 ${card}`}
-        >
-          <h2 id="events-title" className="font-display text-heading text-text">
-            Celebrations
-          </h2>
-          <ul className="mt-3 divide-y divide-border">
-            {website.events.map((event, index) => (
-              <li
-                key={`${event.name}-${index}`}
-                className="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4"
-              >
-                <span className="font-medium wrap-anywhere text-text">
-                  {event.name}
-                </span>
-                <span className="shrink-0 text-small text-text-muted">
-                  {formatDayHeading(event.date)}
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-small text-text-muted">
-            Invited guests find times and venues on their personal invitation.
+        <header className="flex flex-col items-center gap-4 text-center">
+          <span className="rounded-full bg-bg p-1.5 shadow-lg">
+            <Monogram initials={website.monogram} size="lg" />
+          </span>
+          <Flourish />
+          <h1
+            className={`flex flex-col items-center font-script text-script wrap-anywhere ${onBackdrop}`}
+          >
+            <span>{website.brideName}</span>{" "}
+            <span className="text-title">&amp;</span>{" "}
+            <span>{website.groomName}</span>
+          </h1>
+          <p className={`max-w-md wrap-anywhere ${onBackdrop}`}>
+            {website.tagline}
           </p>
-        </section>
-      )}
+          <p className="inline-flex items-center gap-2 rounded-full bg-bg/95 px-4 py-1.5 text-small font-medium text-accent shadow-lg">
+            <Icon name="calendar" className="size-4" />
+            {formatDate(website.date, "long")} · {website.city}
+          </p>
+          <Flourish />
+        </header>
 
-      <footer className="mt-4 text-center text-caption text-text-muted">
-        <p className="wrap-anywhere">{website.title}</p>
-        <p>by WedHub</p>
-      </footer>
-    </main>
+        {website.description && (
+          <section
+            aria-label="About the wedding"
+            className={`p-5 text-center sm:p-8 ${card}`}
+          >
+            <h2 className="font-script text-title wrap-anywhere text-accent">
+              {website.title}
+            </h2>
+            <p className="mt-3 wrap-anywhere whitespace-pre-line text-text">
+              {website.description}
+            </p>
+          </section>
+        )}
+
+        {website.events && website.events.length > 0 && (
+          <section
+            aria-labelledby="events-title"
+            className="flex flex-col items-center gap-4"
+          >
+            <h2
+              id="events-title"
+              className={`font-script text-title ${onBackdrop}`}
+            >
+              Celebrations
+            </h2>
+            <ul className="grid w-full grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+              {website.events.map((event, index) => (
+                <li
+                  key={`${event.name}-${index}`}
+                  className={`flex flex-col overflow-hidden ${card}`}
+                >
+                  {/* Each event's album cover (decision 94). */}
+                  <AlbumCover
+                    photoUrl={event.coverUrl}
+                    sizes="(min-width: 640px) 210px, 45vw"
+                    priority={index < 2}
+                  />
+                  <div className="flex flex-col gap-0.5 p-2.5 text-center">
+                    <h3 className="font-script text-heading wrap-anywhere text-accent">
+                      {event.name}
+                    </h3>
+                    <p className="text-small text-text-muted">
+                      {formatDayHeading(event.date)}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <p className={`text-center text-small ${onBackdrop}`}>
+              Invited guests find times and venues on their personal invitation.
+            </p>
+          </section>
+        )}
+
+        <footer
+          className={`mt-4 flex flex-col items-center gap-1 text-center text-caption ${onBackdrop}`}
+        >
+          <Flourish />
+          <p className="mt-2 wrap-anywhere">{website.title}</p>
+          <p>by WedHub</p>
+        </footer>
+      </main>
+    </Backdrop>
   );
 }
 

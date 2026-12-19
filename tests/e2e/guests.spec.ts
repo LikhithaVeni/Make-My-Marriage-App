@@ -306,9 +306,8 @@ test("an Admin adds, finds, bulk-invites, edits and deletes households on a phon
   await expect(page).toHaveURL(/\/guests$/);
   await expect(list.getByText("Rao family")).toHaveCount(0);
 
-  // The dashboard counts them, and "Add guests" is done.
+  // The dashboard counts them (no "Get started" checklist, decision 103).
   await page.goto("/dashboard");
-  await expect(page.getByText("1 household added")).toBeVisible();
   await expect(
     page.getByText("household · 4 people", { exact: true }),
   ).toBeVisible();

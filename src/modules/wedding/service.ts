@@ -258,6 +258,29 @@ export async function getWedding(
 }
 
 /**
+ * Adds to (or, with a negative number, takes from) the wedding's stored
+ * bytes: System Design `storageBytes`, "updated on upload confirm and
+ * purge". Never goes below 0.
+ */
+export async function addStorageBytes(
+  weddingId: string,
+  delta: number,
+): Promise<void> {
+  if (delta === 0) return;
+  const { Wedding } = await models();
+  await Wedding.updateOne(
+    { _id: weddingId },
+    { $inc: { storageBytes: delta } },
+  );
+  if (delta < 0) {
+    await Wedding.updateOne(
+      { _id: weddingId, storageBytes: { $lt: 0 } },
+      { $set: { storageBytes: 0 } },
+    );
+  }
+}
+
+/**
  * Saves the setup fields an Admin changed (API Design `PATCH /wedding`).
  * Only the fields sent are written, so two Admins editing different fields
  * at once don't undo each other.

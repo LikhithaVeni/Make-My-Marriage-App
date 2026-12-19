@@ -9,17 +9,20 @@ interface TopBarProps {
 }
 
 /**
- * Page header: the mobile menu button, the page title, then the bell, the
+ * Page header: the menu button on phones (MobileNav; on desktop it's in the
+ * sidebar's corner, decision 109), the page title, then the bell, the
  * "+ New" menu and the account avatar (Stitch dashboard; decision 79).
  */
 export function TopBar({ title, subtitle }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b border-border bg-surface px-4 md:px-8">
+    <header className="sticky top-0 z-10 flex h-16 shrink-0 items-center gap-2 border-b border-marigold/40 bg-surface/90 px-4 shadow-sm backdrop-blur-sm md:px-8">
       <MobileNav />
       <div className="min-w-0 flex-1">
-        <h1 className="truncate font-display text-heading">{title}</h1>
+        <h1 className="truncate font-display text-heading font-semibold tracking-tight text-accent">
+          {title}
+        </h1>
         {subtitle && (
-          <p className="hidden truncate text-caption text-text-muted sm:block">
+          <p className="hidden truncate text-caption font-medium text-text-muted sm:block">
             {subtitle}
           </p>
         )}
