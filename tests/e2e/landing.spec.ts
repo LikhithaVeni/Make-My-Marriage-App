@@ -39,17 +39,25 @@ test("visiting an app page renews the session cookie for 30 days", async ({
   expect(cookie).toContain("Max-Age=2592000");
 });
 
-// Screenshots of the landing page (decision 105), only when asked for.
+// Screenshots of the landing page (decision 105), only when asked for. The
+// skip sits on the group, so it's decided before a browser is started: CI
+// installs none for the request-only tests here.
 const shots = process.env.LANDING_SHOTS;
-test("the landing page on a laptop and a phone", async ({ page }) => {
+test.describe("screenshots", () => {
   test.skip(!shots, "set LANDING_SHOTS to a folder to take screenshots");
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  await page.screenshot({
-    path: `${shots}/landing-desktop.png`,
-    fullPage: true,
+
+  test("the landing page on a laptop and a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({
+      path: `${shots}/landing-desktop.png`,
+      fullPage: true,
+    });
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.screenshot({
+      path: `${shots}/landing-phone.png`,
+      fullPage: true,
+    });
   });
-  await page.setViewportSize({ width: 360, height: 780 });
-  await page.screenshot({ path: `${shots}/landing-phone.png`, fullPage: true });
 });
