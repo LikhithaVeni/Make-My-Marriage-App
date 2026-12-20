@@ -9,46 +9,62 @@ branch), **Next**, **Later**.
 
 ## Summary
 
-| Feature                                         | Status | Branch / PR                        | Updated    |
-| ----------------------------------------------- | ------ | ---------------------------------- | ---------- |
-| Foundation scaffold                             | Done   | `dev` (first commits)              | 2026-11-03 |
-| Dashboard (sample data)                         | Done   | `feature/dashboard`, PR #1         | 2026-11-04 |
-| Landing page (homepage), sign-up and log-in UI  | Done   | `feature/landing`, PR #2           | 2026-11-05 |
-| Permission checks and rate limits (platform)    | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Accounts: database, sign-up and log-in API      | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Dashboard only after login (`proxy.ts`)         | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Create wedding (`/wedding/new`)                 | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Email verification and forgot password          | Done   | `feature/auth-api`, PR #3          | 2026-11-11 |
-| Landing page knows who's signed in              | Done   | `feature/landing-session`, PR #4   | 2026-11-11 |
-| Members and invites                             | Done   | `feature/members`, PR #5           | 2026-11-13 |
-| Email (Gmail, or Resend)                        | Done   | `feature/email`, PR #6             | 2026-11-15 |
-| Wedding settings (`/settings/wedding`)          | Done   | `feature/wedding-settings`, PR #7  | 2026-11-16 |
-| Deployment (Vercel, Production from `main`)     | Done   | `feature/deploy`, PR #8            | 2026-11-16 |
-| Database indexes in production (`db:indexes`)   | Done   | `fix/db-indexes`, PR #9            | 2026-11-16 |
-| Emailed links never use localhost on Vercel     | Done   | `fix/app-url`, PR #10              | 2026-11-17 |
-| Events (`/events`)                              | Done   | `feature/events`, PR #12           | 2026-11-17 |
-| Tasks (`/tasks`)                                | Done   | `feature/tasks`, PR #14            | 2026-11-17 |
-| Next.js security upgrade (16.4.3 → 16.4.5)      | Done   | `fix/next-security`, PR #16        | 2026-11-17 |
-| Dashboard on real data                          | Done   | `feature/dashboard-real`, PR #18   | 2026-11-18 |
-| Expenses (`/expenses`)                          | Done   | `feature/expenses`, PR #19         | 2026-11-18 |
-| Vendors (`/vendors`)                            | Done   | `feature/vendors`, PR #20          | 2026-11-18 |
-| Clearer "Get started" checklist                 | Done   | `fix/getting-started`, PR #22      | 2026-11-18 |
-| Activity log (`/activity`)                      | Done   | `feature/activity-log`, PR #23     | 2026-12-01 |
-| Notifications and jobs runner                   | Done   | `feature/notifications`, PR #25    | 2026-12-02 |
-| Dashboard matches the new Stitch design         | Done   | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
-| Guests (`/guests`)                              | Done   | PRs #28, #29, #30                  | 2026-12-03 |
-| Invitations (`/i/<token>`, sending)             | Done   | PRs #33, #34, #35                  | 2026-12-04 |
-| Wedding website (`/w/<slug>`)                   | Done   | PR #36                             | 2026-12-05 |
-| RSVP (answers on the invitation page)           | Done   | PR #38                             | 2026-12-06 |
-| Headcount exports (per event, Excel and PDF)    | Done   | PR #39                             | 2026-12-07 |
-| WedHub name, logo, log-in page and landing page | Done   | PR #42 (released in PR #43)        | 2026-12-10 |
-| Email limit over any 24 hours                   | Done   | PR #45 (released in PR #46)        | 2026-12-12 |
-| Storage and uploads (R2), part 1                | Done   | `feature/storage`                  | 2026-12-16 |
-| Gallery screens for organisers                  | Done   | `feature/gallery`                  | 2026-12-16 |
-| Event album covers                              | Done   | `feature/event-covers`             | 2026-12-16 |
-| Wedding website and app traditional look        | Done   | `feature/website-look`             | 2026-12-19 |
+| Feature                                         | Status      | Branch / PR                        | Updated    |
+| ----------------------------------------------- | ----------- | ---------------------------------- | ---------- |
+| Foundation scaffold                             | Done        | `dev` (first commits)              | 2026-11-03 |
+| Dashboard (sample data)                         | Done        | `feature/dashboard`, PR #1         | 2026-11-04 |
+| Landing page (homepage), sign-up and log-in UI  | Done        | `feature/landing`, PR #2           | 2026-11-05 |
+| Permission checks and rate limits (platform)    | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Accounts: database, sign-up and log-in API      | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Dashboard only after login (`proxy.ts`)         | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Create wedding (`/wedding/new`)                 | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Email verification and forgot password          | Done        | `feature/auth-api`, PR #3          | 2026-11-11 |
+| Landing page knows who's signed in              | Done        | `feature/landing-session`, PR #4   | 2026-11-11 |
+| Members and invites                             | Done        | `feature/members`, PR #5           | 2026-11-13 |
+| Email (Gmail, or Resend)                        | Done        | `feature/email`, PR #6             | 2026-11-15 |
+| Wedding settings (`/settings/wedding`)          | Done        | `feature/wedding-settings`, PR #7  | 2026-11-16 |
+| Deployment (Vercel, Production from `main`)     | Done        | `feature/deploy`, PR #8            | 2026-11-16 |
+| Database indexes in production (`db:indexes`)   | Done        | `fix/db-indexes`, PR #9            | 2026-11-16 |
+| Emailed links never use localhost on Vercel     | Done        | `fix/app-url`, PR #10              | 2026-11-17 |
+| Events (`/events`)                              | Done        | `feature/events`, PR #12           | 2026-11-17 |
+| Tasks (`/tasks`)                                | Done        | `feature/tasks`, PR #14            | 2026-11-17 |
+| Next.js security upgrade (16.4.3 → 16.4.5)      | Done        | `fix/next-security`, PR #16        | 2026-11-17 |
+| Dashboard on real data                          | Done        | `feature/dashboard-real`, PR #18   | 2026-11-18 |
+| Expenses (`/expenses`)                          | Done        | `feature/expenses`, PR #19         | 2026-11-18 |
+| Vendors (`/vendors`)                            | Done        | `feature/vendors`, PR #20          | 2026-11-18 |
+| Clearer "Get started" checklist                 | Done        | `fix/getting-started`, PR #22      | 2026-11-18 |
+| Activity log (`/activity`)                      | Done        | `feature/activity-log`, PR #23     | 2026-12-01 |
+| Notifications and jobs runner                   | Done        | `feature/notifications`, PR #25    | 2026-12-02 |
+| Dashboard matches the new Stitch design         | Done        | `feature/dashboard-stitch`, PR #25 | 2026-12-02 |
+| Guests (`/guests`)                              | Done        | PRs #28, #29, #30                  | 2026-12-03 |
+| Invitations (`/i/<token>`, sending)             | Done        | PRs #33, #34, #35                  | 2026-12-04 |
+| Wedding website (`/w/<slug>`)                   | Done        | PR #36                             | 2026-12-05 |
+| RSVP (answers on the invitation page)           | Done        | PR #38                             | 2026-12-06 |
+| Headcount exports (per event, Excel and PDF)    | Done        | PR #39                             | 2026-12-07 |
+| WedHub name, logo, log-in page and landing page | Done        | PR #42 (released in PR #43)        | 2026-12-10 |
+| Email limit over any 24 hours                   | Done        | PR #45 (released in PR #46)        | 2026-12-12 |
+| Storage and uploads (R2), part 1                | Done        | `feature/storage`                  | 2026-12-16 |
+| Gallery screens for organisers                  | Done        | `feature/gallery`                  | 2026-12-16 |
+| Event album covers                              | Done        | `feature/event-covers`             | 2026-12-16 |
+| Wedding website and app traditional look        | Done        | `feature/website-look`             | 2026-12-19 |
+| Guest uploads: event QR codes (U1)              | In progress | `feature/guest-uploads`            | 2026-12-20 |
 
 ## Log
+
+### 2026-12-20: Guest uploads, step U1: event QR codes (In progress)
+
+- Security upgrades merged in PR #52 and released with the gallery and the
+  new look in PR #51; production indexes rebuilt.
+- **Built (decision 111):** a "Photo upload QR code" card for Admins on each
+  event page (PNG and SVG downloads, the link with Copy, Replace QR code);
+  the upload-only page `/u/{token}` for guests with no account; the API for
+  the QR code, replacing it, and reserving and confirming QR uploads; 60
+  photos an hour per IP.
+- Tested: unit tests for the page lookup, replacing, the image formats,
+  uploads credited to "Guest", the per-IP limit and unknown codes; an
+  end-to-end test for the Admin card, a Manager being refused, replacing
+  the code, and a guest uploading from a phone.
+- **Next:** U2, uploads and viewing through the guest's personal link.
 
 ### 2026-12-16: Wedding website and app traditional look (Done)
 
@@ -819,14 +835,15 @@ address>` shows the couple, tagline, date and city, the description
 
 ## Up next
 
-1. **Release the gallery** (`dev` → `main`), then run
-   `pnpm.cmd db:indexes --database mmm_prod` for the photos indexes.
-2. **Guest-link and QR uploads** (PRD F7), then the photographer area.
-3. **Production housekeeping:** a production-only Atlas user, and an
+1. **Guest uploads** (PRD F7): U1 event QR codes (in progress), U2 the
+   guest's personal link (view, upload, download, delete own), U3 the
+   Admins' hourly summary; then run `db:indexes` on production for the new
+   photos index. Then the photographer area.
+2. **Production housekeeping:** a production-only Atlas user, and an
    uptime monitor on `/api/health` (decision 67).
-4. **Publish the website** from the Website page when ready (production
+3. **Publish the website** from the Website page when ready (production
    email is set up: Gmail `wedhub.invites@gmail.com`).
-5. **Phase 3, later:** livestream, final exports, load test.
+4. **Phase 3, later:** livestream, final exports, load test.
 
 ## Roadmap
 

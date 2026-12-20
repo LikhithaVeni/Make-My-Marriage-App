@@ -12,4 +12,6 @@ export const eventsPolicy = {
   /** The livestream link is set by an Admin (PRD "Events"). */
   "events.livestream": ["ADMIN"],
   "events.delete": ["ADMIN"],
+  /** The photo upload QR code: print it or replace it (API Design). */
+  "events.uploadQr": ["ADMIN"],
 } as const satisfies Policy;

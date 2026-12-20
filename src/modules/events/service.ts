@@ -5,8 +5,6 @@
 // only through index.ts.
 import "server-only";
 
-import { randomBytes } from "node:crypto";
-
 import type { ClientSession } from "mongoose";
 
 import { kolkataDateOf } from "@/lib/format";
@@ -14,11 +12,11 @@ import { googleMapsSearch } from "@/lib/maps";
 import { changesOf, quoted, recordActivity } from "@/modules/activity";
 import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
-import { getPublicEnv } from "@/platform/public-env";
 import type { GuestContext, WeddingContext } from "@/platform/rbac";
 import { getStorage } from "@/platform/storage";
 
 import { coverUrlsOf } from "./covers";
+import { newUploadToken, uploadUrlOf } from "./upload-qr";
 import { type EventDoc, eventModels } from "./model";
 import { eventsPolicy } from "./policy";
 import {
@@ -91,7 +89,7 @@ function toView(event: EventDoc, ctx: WeddingContext): EventView {
     instructions: event.instructions ?? null,
     livestreamUrl: event.livestreamUrl ?? null,
     ...(ctx.role === "ADMIN" && {
-      uploadUrl: `${getPublicEnv().appUrl}/u/${event.uploadToken}`,
+      uploadUrl: uploadUrlOf(event.uploadToken),
     }),
   };
 }
@@ -280,7 +278,7 @@ export async function createEvent(
     ...(input.dressCode && { dressCode: input.dressCode }),
     ...(input.instructions && { instructions: input.instructions }),
     ...(input.livestreamUrl && { livestreamUrl: input.livestreamUrl }),
-    uploadToken: randomBytes(24).toString("base64url"),
+    uploadToken: newUploadToken(),
     sortOrder,
     createdBy: ctx.userId,
     updatedBy: ctx.userId,

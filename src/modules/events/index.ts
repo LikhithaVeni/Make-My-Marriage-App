@@ -23,6 +23,12 @@ export {
   reserveEventCover,
   setEventCover,
 } from "./covers";
+export {
+  eventForUploadToken,
+  regenerateUploadToken,
+  uploadQrCode,
+  type QrFormat,
+} from "./upload-qr";
 export { googleMapsSearch } from "@/lib/maps";
 export { createEventIndexes } from "./model";
 export { eventsPolicy } from "./policy";

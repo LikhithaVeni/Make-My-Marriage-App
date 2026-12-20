@@ -94,6 +94,11 @@ export function photoModels(mongoose: Mongoose): { Photo: Model<PhotoDoc> } {
     { status: 1, createdAt: 1 },
     { partialFilterExpression: { status: "PENDING" } },
   );
+  // The QR page's 60 photos an hour per IP (decision 111).
+  schema.index(
+    { uploadIp: 1, createdAt: 1 },
+    { partialFilterExpression: { uploadIp: { $exists: true } } },
+  );
 
   return { Photo: mongoose.model<PhotoDoc>("Photo", schema, "photos") };
 }

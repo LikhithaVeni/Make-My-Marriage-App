@@ -252,7 +252,7 @@ describe.skipIf(!TEST_DB_URI)("events service", () => {
       },
     });
     // Only Admins see the upload link (it lets anyone upload).
-    expect(events[0]!.uploadUrl).toMatch(/\/u\/[\w-]{32}$/);
+    expect(events[0]!.uploadUrl).toMatch(/\/u\/[\w-]{43}$/);
     const asManager = await listEvents(context(weddingId, "MANAGER"));
     expect(asManager[0]!.uploadUrl).toBeUndefined();
   });

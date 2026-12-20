@@ -8,14 +8,19 @@ import "server-only";
 
 import { type ClientSession, Types } from "mongoose";
 
-import { quoted, recordActivity } from "@/modules/activity";
+import {
+  quoted,
+  recordActivity,
+  recordGuestActivity,
+} from "@/modules/activity";
 import { findUsersByIds } from "@/modules/auth";
 import {
   eventCoverUrls,
+  eventForUploadToken,
   eventNamesOf,
   type EventLinks,
 } from "@/modules/events";
-import { addStorageBytes } from "@/modules/wedding";
+import { addStorageBytes, getWedding } from "@/modules/wedding";
 import { connectDb } from "@/platform/db";
 import { AppError } from "@/platform/errors";
 import { enqueueJob, type JobDoc, type JobHandlers } from "@/platform/jobs";
@@ -32,6 +37,7 @@ import { galleryPolicy } from "./policy";
 import {
   type CompleteUploadsInput,
   type ListPhotosQuery,
+  type ReserveQrUploadsInput,
   MAX_PHOTO_BYTES,
   MAX_THUMB_BYTES,
   PHOTO_PAGE_SIZE,
@@ -93,25 +99,19 @@ export interface ReservedUpload {
   expiresAt: string;
 }
 
-/**
- * `POST /photos/uploads`: checks the album, event, types and sizes, records
- * each photo as PENDING and returns signed PUT links for the file and its
- * thumbnail, valid 10 minutes. Queues a cleanup for whatever is never
- * confirmed.
- */
-export async function reservePhotoUploads(
-  ctx: WeddingContext,
-  input: ReserveUploadsInput,
-  { storage = getStorage(), now = new Date() }: Options = {},
-): Promise<{ uploads: ReservedUpload[] }> {
-  if (!canUpload(ctx, input.album)) {
-    throw forbidden(
-      input.album === "PRO"
-        ? "Only Admins and the photographer can upload to the professional album."
-        : "Only Admins and Managers can upload to the guest album here.",
-    );
-  }
-  for (const file of input.files) {
+/** Who an upload is for and from: an organiser, a guest link or a QR code. */
+interface UploadTarget {
+  weddingId: string;
+  eventId: string;
+  album: Album;
+  uploader: { kind: UploaderKind; id?: string; name: string };
+  /** QR uploads only, for the per-IP limit (Database Design). */
+  uploadIp?: string;
+}
+
+/** 415 and 413 before anything is recorded (API Design). */
+function checkFiles(files: ReserveUploadsInput["files"]): void {
+  for (const file of files) {
     if (!(file.contentType in PHOTO_TYPES)) {
       throw new AppError(
         "UNSUPPORTED_FILE_TYPE",
@@ -129,34 +129,39 @@ export async function reservePhotoUploads(
       );
     }
   }
-  const events = await eventNamesOf(ctx);
-  if (!events.some((event) => event.id === input.eventId)) {
-    throw new AppError("VALIDATION_FAILED", 400, "Choose an event.", {
-      fields: { eventId: "Choose one of this wedding's events" },
-    });
-  }
-  const [user] = await findUsersByIds([ctx.userId]);
+}
 
+/**
+ * Records each photo as PENDING, queues the cleanup of whatever is never
+ * confirmed and returns signed PUT links for the file and its thumbnail,
+ * valid 10 minutes. The caller has checked who may upload where.
+ */
+async function reserveFor(
+  target: UploadTarget,
+  files: ReserveUploadsInput["files"],
+  { storage = getStorage(), now = new Date() }: Options,
+): Promise<{ uploads: ReservedUpload[] }> {
   const { Photo } = await models();
-  const docs = input.files.map((file) => {
+  const docs = files.map((file) => {
     const photo = new Photo({
-      weddingId: ctx.weddingId,
-      eventId: input.eventId,
-      album: input.album,
-      uploader: { kind: "USER", id: ctx.userId, name: user?.name ?? "Someone" },
+      weddingId: target.weddingId,
+      eventId: target.eventId,
+      album: target.album,
+      uploader: target.uploader,
       key: "-",
       thumbKey: "-",
       bytes: file.bytes + file.thumbBytes,
       width: file.width,
       height: file.height,
       status: "PENDING",
+      ...(target.uploadIp && { uploadIp: target.uploadIp }),
     });
     Object.assign(
       photo,
       keysOf(
-        ctx.weddingId,
-        input.eventId,
-        input.album,
+        target.weddingId,
+        target.eventId,
+        target.album,
         photo._id.toString(),
         file.contentType as PhotoType,
       ),
@@ -171,9 +176,9 @@ export async function reservePhotoUploads(
   await enqueueJob(
     {
       type: "UPLOAD_CLEANUP",
-      weddingId: ctx.weddingId,
-      payload: { weddingId: ctx.weddingId },
-      idempotencyKey: `UPLOAD_CLEANUP:${ctx.weddingId}:${hourStart}`,
+      weddingId: target.weddingId,
+      payload: { weddingId: target.weddingId },
+      idempotencyKey: `UPLOAD_CLEANUP:${target.weddingId}:${hourStart}`,
       runAfter: new Date(hourStart + HOUR_MS + PENDING_MAX_AGE_MS + 60_000),
     },
     { now },
@@ -184,7 +189,7 @@ export async function reservePhotoUploads(
   ).toISOString();
   const uploads = await Promise.all(
     docs.map(async (photo, i) => {
-      const file = input.files[i]!;
+      const file = files[i]!;
       const [putUrl, thumbPutUrl] = await Promise.all([
         storage.signPut(photo.key, file.contentType, UPLOAD_LINK_SECONDS),
         storage.signPut(photo.thumbKey, "image/jpeg", UPLOAD_LINK_SECONDS),
@@ -203,6 +208,44 @@ export async function reservePhotoUploads(
   return { uploads };
 }
 
+/**
+ * `POST /photos/uploads`: checks the album, event, types and sizes, records
+ * each photo as PENDING and returns signed PUT links for the file and its
+ * thumbnail, valid 10 minutes. Queues a cleanup for whatever is never
+ * confirmed.
+ */
+export async function reservePhotoUploads(
+  ctx: WeddingContext,
+  input: ReserveUploadsInput,
+  options: Options = {},
+): Promise<{ uploads: ReservedUpload[] }> {
+  if (!canUpload(ctx, input.album)) {
+    throw forbidden(
+      input.album === "PRO"
+        ? "Only Admins and the photographer can upload to the professional album."
+        : "Only Admins and Managers can upload to the guest album here.",
+    );
+  }
+  checkFiles(input.files);
+  const events = await eventNamesOf(ctx);
+  if (!events.some((event) => event.id === input.eventId)) {
+    throw new AppError("VALIDATION_FAILED", 400, "Choose an event.", {
+      fields: { eventId: "Choose one of this wedding's events" },
+    });
+  }
+  const [user] = await findUsersByIds([ctx.userId]);
+  return reserveFor(
+    {
+      weddingId: ctx.weddingId,
+      eventId: input.eventId,
+      album: input.album,
+      uploader: { kind: "USER", id: ctx.userId, name: user?.name ?? "Someone" },
+    },
+    input.files,
+    options,
+  );
+}
+
 export interface CompleteResult {
   /** Confirmed now or earlier. */
   ready: string[];
@@ -213,24 +256,24 @@ export interface CompleteResult {
 }
 
 /**
- * `POST /photos/complete`: checks each reserved photo's two files are in
- * storage (HEAD), marks it READY, adds its bytes to the wedding and writes
- * one activity entry per call. Confirming again is harmless. Only the person
- * who reserved a photo confirms it; anything else, or a reservation already
- * cleaned up, is 404, and the browser starts that photo over.
+ * Confirms the reserved photos matching `filter`: checks each one's two
+ * files are in storage (HEAD), marks it READY and adds its bytes to the
+ * wedding. Confirming again is harmless. Anything not matching, or a
+ * reservation already cleaned up, is 404, and the browser starts that photo
+ * over. Returns the photos confirmed by this call, for the activity log.
  */
-export async function completePhotoUploads(
-  ctx: WeddingContext,
-  input: CompleteUploadsInput,
-  { storage = getStorage(), now = new Date() }: Options = {},
-): Promise<CompleteResult> {
-  const ids = [...new Set(input.photoIds)];
+async function confirmUploads(
+  weddingId: string,
+  filter: Record<string, unknown>,
+  photoIds: string[],
+  { storage = getStorage(), now = new Date() }: Options,
+): Promise<{ result: CompleteResult; confirmed: PhotoDoc[] }> {
+  const ids = [...new Set(photoIds)];
   const { Photo } = await models();
   const photos = await Photo.find({
+    ...filter,
     _id: { $in: ids },
-    weddingId: ctx.weddingId,
-    "uploader.kind": "USER",
-    "uploader.id": ctx.userId,
+    weddingId,
     status: { $in: ["PENDING", "READY"] },
   });
   if (photos.length !== ids.length) {
@@ -287,17 +330,52 @@ export async function completePhotoUploads(
       }
     }),
   );
+  if (addedBytes > 0) await addStorageBytes(weddingId, addedBytes);
 
+  // Keep the caller's order.
+  const order = (list: string[]) => ids.filter((id) => list.includes(id));
+  return {
+    result: {
+      ready: order(result.ready),
+      missing: order(result.missing),
+      rejected: order(result.rejected),
+    },
+    confirmed,
+  };
+}
+
+/** "uploaded 3 photos to the guest album of 'Haldi'". */
+function uploadedWhat(confirmed: PhotoDoc[], eventName?: string): string {
+  const what =
+    confirmed.length === 1 ? "a photo" : `${confirmed.length} photos`;
+  const album =
+    confirmed[0]!.album === "PRO"
+      ? "the professional album"
+      : "the guest album";
+  return `uploaded ${what} to ${album}${eventName ? ` of ${quoted(eventName)}` : ""}`;
+}
+
+/**
+ * `POST /photos/complete`: confirms photos the caller reserved and writes
+ * one activity entry per call. Only the person who reserved a photo
+ * confirms it.
+ */
+export async function completePhotoUploads(
+  ctx: WeddingContext,
+  input: CompleteUploadsInput,
+  options: Options = {},
+): Promise<CompleteResult> {
+  const { result, confirmed } = await confirmUploads(
+    ctx.weddingId,
+    { "uploader.kind": "USER", "uploader.id": ctx.userId },
+    input.photoIds,
+    options,
+  );
   if (confirmed.length > 0) {
-    await addStorageBytes(ctx.weddingId, addedBytes);
     const first = confirmed[0]!;
     const eventName = (await eventNamesOf(ctx)).find(
       (event) => event.id === first.eventId?.toString(),
     )?.name;
-    const what =
-      confirmed.length === 1 ? "a photo" : `${confirmed.length} photos`;
-    const album =
-      first.album === "PRO" ? "the professional album" : "the guest album";
     await recordActivity(ctx, {
       action: "UPLOAD",
       entity: {
@@ -305,16 +383,123 @@ export async function completePhotoUploads(
         id: first._id.toString(),
         label: eventName ?? "Unsorted",
       },
-      did: `uploaded ${what} to ${album}${eventName ? ` of ${quoted(eventName)}` : ""}`,
+      did: uploadedWhat(confirmed, eventName),
     });
   }
-  // Keep the caller's order.
-  const order = (list: string[]) => ids.filter((id) => list.includes(id));
-  return {
-    ready: order(result.ready),
-    missing: order(result.missing),
-    rejected: order(result.rejected),
-  };
+  return result;
+}
+
+/** API Design: QR pages take at most 60 photos an hour per IP. */
+export const QR_PHOTOS_PER_HOUR = 60;
+/** How a QR upload is credited: there's no name behind a QR code. */
+export const QR_UPLOADER_NAME = "Guest";
+
+const unknownQr = () =>
+  new AppError("NOT_FOUND", 404, "This QR code isn't valid any more.");
+
+/** What the QR upload page shows (API Design `GET /public/u/{eventToken}`). */
+export interface QrUploadPage {
+  eventName: string;
+  weddingTitle: string;
+}
+
+/** The event and wedding behind a QR code, or null for an unknown one. */
+export async function qrUploadPage(
+  token: string,
+): Promise<QrUploadPage | null> {
+  const event = await eventForUploadToken(token);
+  if (!event) return null;
+  const wedding = await getWedding({ weddingId: event.weddingId });
+  return { eventName: event.name, weddingTitle: wedding.title };
+}
+
+/**
+ * `POST /public/u/{eventToken}/uploads`: like `POST /photos/uploads`, always
+ * to that event's guest album, with no account. Each IP may add 60 photos an
+ * hour (429 RATE_LIMITED), counted from its reservations.
+ */
+export async function reserveQrUploads(
+  token: string,
+  input: ReserveQrUploadsInput,
+  ip: string,
+  options: Options = {},
+): Promise<{ uploads: ReservedUpload[] }> {
+  const event = await eventForUploadToken(token);
+  if (!event) throw unknownQr();
+  checkFiles(input.files);
+
+  const now = options.now ?? new Date();
+  const { Photo } = await models();
+  const since = new Date(now.getTime() - HOUR_MS);
+  const recent = await Photo.find(
+    { uploadIp: ip, "uploader.kind": "QR", createdAt: { $gt: since } },
+    { createdAt: 1 },
+  )
+    .sort({ createdAt: 1 })
+    .limit(QR_PHOTOS_PER_HOUR);
+  if (recent.length + input.files.length > QR_PHOTOS_PER_HOUR) {
+    // Room frees up an hour after the oldest of the last hour's photos.
+    const oldest = recent[0]?.createdAt ?? now;
+    const retryAfterSeconds = Math.max(
+      60,
+      Math.ceil((oldest.getTime() + HOUR_MS - now.getTime()) / 1000),
+    );
+    const left = Math.max(0, QR_PHOTOS_PER_HOUR - recent.length);
+    throw new AppError(
+      "RATE_LIMITED",
+      429,
+      left > 0
+        ? `You can add ${left} more ${left === 1 ? "photo" : "photos"} this hour. Choose fewer, or try again later.`
+        : "You've added a lot of photos from this phone. Please try again in an hour.",
+      { retryAfterSeconds, remaining: left },
+    );
+  }
+
+  return reserveFor(
+    {
+      weddingId: event.weddingId,
+      eventId: event.eventId,
+      album: "GUEST",
+      uploader: { kind: "QR", name: QR_UPLOADER_NAME },
+      uploadIp: ip,
+    },
+    input.files,
+    { ...options, now },
+  );
+}
+
+/**
+ * `POST /public/u/{eventToken}/uploads/complete`: confirms QR uploads to
+ * that event, logged as "A guest uploaded … with the event QR code".
+ */
+export async function completeQrUploads(
+  token: string,
+  input: CompleteUploadsInput,
+  options: Options = {},
+): Promise<CompleteResult> {
+  const event = await eventForUploadToken(token);
+  if (!event) throw unknownQr();
+  const { result, confirmed } = await confirmUploads(
+    event.weddingId,
+    { eventId: event.eventId, album: "GUEST", "uploader.kind": "QR" },
+    input.photoIds,
+    options,
+  );
+  if (confirmed.length > 0) {
+    await recordGuestActivity(
+      { weddingId: event.weddingId, name: "A guest" },
+      {
+        action: "UPLOAD",
+        entity: {
+          type: "PHOTO",
+          id: confirmed[0]!._id.toString(),
+          label: event.name,
+        },
+        did: `${uploadedWhat(confirmed, event.name)} with the event QR code`,
+      },
+    );
+  }
+  return result;
 }
 
 async function findVisible(ctx: WeddingContext, id: string) {

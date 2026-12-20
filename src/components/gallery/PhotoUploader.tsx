@@ -63,18 +63,32 @@ async function inPool<T>(
   );
 }
 
+/** An organiser adding to an album, or a guest using an event QR code. */
+type Target = { eventId: string; album: "GUEST" | "PRO" } | { qrToken: string };
+
+/** Where to reserve and confirm, and what else the reserve call needs. */
+function endpointsOf(target: Target) {
+  if ("qrToken" in target) {
+    const base = `/api/v1/public/u/${encodeURIComponent(target.qrToken)}/uploads`;
+    return { reserve: base, complete: `${base}/complete`, fields: {} };
+  }
+  return {
+    reserve: "/api/v1/photos/uploads",
+    complete: "/api/v1/photos/complete",
+    fields: { eventId: target.eventId, album: target.album },
+  };
+}
+
 /**
- * "Add photos" for one event album (PRD "Photo gallery"): the browser
- * shrinks each photo, uploads it straight to storage and confirms it; the
- * page then shows it.
+ * "Add photos" for one event album (PRD "Photo gallery"), also used by the
+ * QR upload page (PRD F7): the browser shrinks each photo, uploads it
+ * straight to storage and confirms it; the page then shows it.
  */
 export function PhotoUploader({
-  eventId,
-  album,
-}: {
-  eventId: string;
-  album: "GUEST" | "PRO";
-}) {
+  label = "Add photos",
+  ...target
+}: Target & { label?: string }) {
+  const { reserve, complete, fields } = endpointsOf(target as Target);
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [progress, setProgress] = useState<{ done: number; total: number }>();
@@ -118,10 +132,9 @@ export function PhotoUploader({
         if (prepared.length === 0) continue;
 
         const { uploads } = await postJson<{ uploads: ReservedUpload[] }>(
-          "/api/v1/photos/uploads",
+          reserve,
           {
-            eventId,
-            album,
+            ...fields,
             files: prepared.map((photo, i) => ({
               clientId: String(i),
               contentType: "image/jpeg",
@@ -158,10 +171,9 @@ export function PhotoUploader({
         });
         if (sent.length === 0) continue;
 
-        const confirmed = await postJson<CompleteResult>(
-          "/api/v1/photos/complete",
-          { photoIds: sent },
-        );
+        const confirmed = await postJson<CompleteResult>(complete, {
+          photoIds: sent,
+        });
         for (const upload of uploads) {
           if (!sent.includes(upload.photoId)) continue;
           const name = prepared[Number(upload.clientId)]!.name;
@@ -193,7 +205,7 @@ export function PhotoUploader({
       <label
         className={`${buttonClass("primary")} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent has-disabled:cursor-not-allowed has-disabled:opacity-70`}
       >
-        {busy ? "Uploading…" : "Add photos"}
+        {busy ? "Uploading…" : label}
         <input
           ref={input}
           type="file"

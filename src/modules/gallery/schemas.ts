@@ -46,6 +46,13 @@ export const reserveUploadsSchema = z.object({
 });
 export type ReserveUploadsInput = z.infer<typeof reserveUploadsSchema>;
 
+// Uploads from an event QR code: no album (always GUEST) and no event (the
+// token names it), as API Design "Uploads by guests and QR" says.
+export const reserveQrUploadsSchema = reserveUploadsSchema.pick({
+  files: true,
+});
+export type ReserveQrUploadsInput = z.infer<typeof reserveQrUploadsSchema>;
+
 export const completeUploadsSchema = z.object({
   photoIds: z
     .array(objectId)

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { DeleteEventButton } from "@/components/events/DeleteEventButton";
 import { HeadcountCard } from "@/components/events/HeadcountCard";
+import { UploadQrCard } from "@/components/events/UploadQrCard";
 import { AlbumCover } from "@/components/gallery/AlbumCover";
 import { TopBar } from "@/components/layout/TopBar";
 import { ExpenseList } from "@/components/expenses/ExpenseList";
@@ -197,6 +198,15 @@ export default async function EventPage(props: PageProps<"/events/[id]">) {
         </Card>
 
         <HeadcountCard headcount={headcount} className="max-w-3xl" />
+
+        {event.uploadUrl && (
+          <UploadQrCard
+            eventId={event.id}
+            eventName={event.name}
+            uploadUrl={event.uploadUrl}
+            className="max-w-3xl"
+          />
+        )}
 
         <Card
           title="Tasks"
